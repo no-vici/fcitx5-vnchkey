@@ -98,6 +98,23 @@ app: rust
 		cp -f ../target/release/fcitx5-vnchkey-settings $(MACOS_DIR)/fcitx5-vnchkey-settings; \
 	fi
 	
+	# Regenerate AppIcon.icns from Resources/AppIcon.png on macOS
+	@if command -v sips >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1 && [ -f "Resources/AppIcon.png" ]; then \
+		rm -rf /tmp/VnCharKey.iconset && mkdir -p /tmp/VnCharKey.iconset; \
+		sips -z 16 16     Resources/AppIcon.png --out /tmp/VnCharKey.iconset/icon_16x16.png >/dev/null; \
+		sips -z 32 32     Resources/AppIcon.png --out /tmp/VnCharKey.iconset/icon_16x16@2x.png >/dev/null; \
+		sips -z 32 32     Resources/AppIcon.png --out /tmp/VnCharKey.iconset/icon_32x32.png >/dev/null; \
+		sips -z 64 64     Resources/AppIcon.png --out /tmp/VnCharKey.iconset/icon_32x32@2x.png >/dev/null; \
+		sips -z 128 128   Resources/AppIcon.png --out /tmp/VnCharKey.iconset/icon_128x128.png >/dev/null; \
+		sips -z 256 256   Resources/AppIcon.png --out /tmp/VnCharKey.iconset/icon_128x128@2x.png >/dev/null; \
+		sips -z 256 256   Resources/AppIcon.png --out /tmp/VnCharKey.iconset/icon_256x256.png >/dev/null; \
+		sips -z 512 512   Resources/AppIcon.png --out /tmp/VnCharKey.iconset/icon_256x256@2x.png >/dev/null; \
+		sips -z 512 512   Resources/AppIcon.png --out /tmp/VnCharKey.iconset/icon_512x512.png >/dev/null; \
+		sips -z 1024 1024 Resources/AppIcon.png --out /tmp/VnCharKey.iconset/icon_512x512@2x.png >/dev/null; \
+		iconutil -c icns /tmp/VnCharKey.iconset -o $(RESOURCES_DIR)/AppIcon.icns; \
+		rm -rf /tmp/VnCharKey.iconset; \
+	fi
+
 	# Ad-hoc code signing với identifier cố định và timestamp bảo toàn TCC Identity
 	codesign --force --deep --sign - --identifier com.vnchkey.macos $(APP_BUNDLE)
 	

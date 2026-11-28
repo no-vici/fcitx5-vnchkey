@@ -1207,6 +1207,7 @@ mod win_app {
         });
 
         ShowWindow(hwnd, SW_SHOW);
+        SetForegroundWindow(hwnd);
 
         let mut msg: MSG = std::mem::zeroed();
         while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
@@ -1217,6 +1218,14 @@ mod win_app {
 
     fn open_settings_panel() {
         if let Ok(exe_path) = std::env::current_exe() {
+            if let Some(dir) = exe_path.parent() {
+                let settings_exe = dir.join("fcitx5-vnchkey-settings.exe");
+                if settings_exe.exists() {
+                    if Command::new(&settings_exe).spawn().is_ok() {
+                        return;
+                    }
+                }
+            }
             let _ = Command::new(exe_path).arg("--settings").spawn();
         }
     }
