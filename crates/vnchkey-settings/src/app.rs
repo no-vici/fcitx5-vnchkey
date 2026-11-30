@@ -1796,6 +1796,7 @@ impl SettingsApp {
             if ui.button("Gộp preset phương ngữ").clicked() {
                 const PRESET: &str = include_str!("../../../presets/vietnamese-dialect-user-dict.txt");
                 let (added, total) = merge_user_vietnamese_words(&mut self.config.user_vietnamese_words, PRESET);
+                ui.data_mut(|d| d.insert_temp(vn_buf_id, self.config.user_vietnamese_words.join(", ")));
                 self.status_message = Some((
                     format!(
                         "Đã gộp preset phương ngữ: +{} từ mới (tổng {}). Nhớ bấm Lưu & Áp dụng để có hiệu lực.",
@@ -1812,6 +1813,7 @@ impl SettingsApp {
                     match std::fs::read_to_string(&path) {
                         Ok(content) => {
                             let (added, total) = merge_user_vietnamese_words(&mut self.config.user_vietnamese_words, &content);
+                            ui.data_mut(|d| d.insert_temp(vn_buf_id, self.config.user_vietnamese_words.join(", ")));
                             self.status_message = Some((
                                 format!(
                                     "Đã nhập {}: +{} từ mới (tổng {}). Nhớ bấm Lưu & Áp dụng để có hiệu lực.",

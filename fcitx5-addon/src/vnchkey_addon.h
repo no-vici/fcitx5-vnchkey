@@ -45,7 +45,7 @@ extern "C" {
     void fcitx5_vnchkey_load_macros(void* ctx, const char* path);
     void fcitx5_vnchkey_set_clipboard_text(void* ctx, const char* text);
     void fcitx5_vnchkey_load_dictionary(void* ctx, const char* path);
-    char* fcitx5_vnchkey_inspect_state(void* engine);
+    char* fcitx5_vnchkey_inspect_state(const void* ctx);
     void fcitx5_vnchkey_free_string(char* s);
     void fcitx5_vnchkey_set_method(void* ctx, uint32_t method);
     uint32_t fcitx5_vnchkey_get_method(void* ctx);
@@ -64,6 +64,8 @@ extern "C" {
     void fcitx5_vnchkey_set_w2u(void* ctx, uint32_t mode);
     void fcitx5_vnchkey_set_tone_style(void* ctx, uint32_t style);
     void fcitx5_vnchkey_set_auto_capitalize(void* ctx, bool enabled);
+    void fcitx5_vnchkey_set_auto_space_after_punctuation(void* ctx, bool enabled);
+    bool fcitx5_vnchkey_get_auto_space_after_punctuation(const void* ctx);
     void fcitx5_vnchkey_set_user_vietnamese_words(void* ctx, const char* words_csv);
     void fcitx5_vnchkey_set_backspace_by_syllable(void* ctx, bool enabled);
     void fcitx5_vnchkey_set_macro_preview(void* ctx, bool enabled);
@@ -169,6 +171,7 @@ private:
     bool config_collision_prefers_vietnamese_ = false;
     bool config_frequency_disambiguation_ = false;
     bool config_auto_capitalize_ = false;
+    bool config_auto_space_after_punctuation_ = false;
     std::string config_user_vietnamese_words_;
     bool config_backspace_by_syllable_ = false;
     bool config_macro_preview_ = false;

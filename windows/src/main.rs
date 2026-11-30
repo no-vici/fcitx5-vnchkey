@@ -60,7 +60,7 @@ mod win_app {
     const ID_TOGGLE_SENTENCE_MOMENTUM: usize = 1067;
     const ID_TOGGLE_MATH_CONTEXT: usize = 1068;
     const ID_TOGGLE_COLLISION_VIETNAMESE: usize = 1069;
-    const ID_TOGGLE_FREQUENCY_DISAMBIGUATION: usize = 1070;
+    const ID_TOGGLE_FREQUENCY_DISAMBIGUATION: usize = 1078;
     const ID_TOGGLE_MACRO: usize = 1034;
     const ID_TOGGLE_DICT: usize = 1035;
     const ID_TOGGLE_HABIT_LEARNING: usize = 1053;
@@ -94,7 +94,7 @@ mod win_app {
     const ID_OPEN_MACROS: usize = 1050;
     const ID_OPEN_DICT: usize = 1051;
     const ID_RELOAD_FILES: usize = 1052;
-    const ID_OPEN_SETTINGS: usize = 1069;
+    const ID_OPEN_SETTINGS: usize = 1079;
 
     type HANDLE = *mut std::ffi::c_void;
     const WM_APP_RELOAD_MACROS: u32 = 0x8002;

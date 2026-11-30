@@ -1399,7 +1399,7 @@ impl Engine {
         // Find the last word boundary in trimmed_trailing
         let split_pos = trimmed_trailing
             .rfind(|c: char| !c.is_alphanumeric())
-            .map(|idx| idx + trimmed_trailing[idx..].chars().next().unwrap().len_utf8())
+            .map(|idx| idx + trimmed_trailing[idx..].chars().next().map(|c| c.len_utf8()).unwrap_or(0))
             .unwrap_or(0);
 
         let preceding = &trimmed_trailing[..split_pos];

@@ -764,6 +764,29 @@ pub unsafe extern "C" fn fcitx5_vnchkey_set_auto_capitalize(
     }
 }
 
+/// Enables or disables automatic space insertion after sentence-ending punctuation (`.`, `?`, `!`).
+#[no_mangle]
+pub unsafe extern "C" fn fcitx5_vnchkey_set_auto_space_after_punctuation(
+    ctx: *mut Fcitx5VnchkeyContext,
+    enabled: bool,
+) {
+    if !ctx.is_null() {
+        (*ctx).engine.set_auto_space_after_punctuation(enabled);
+    }
+}
+
+/// Returns whether automatic space insertion after punctuation is enabled.
+#[no_mangle]
+pub unsafe extern "C" fn fcitx5_vnchkey_get_auto_space_after_punctuation(
+    ctx: *const Fcitx5VnchkeyContext,
+) -> bool {
+    if !ctx.is_null() {
+        (*ctx).engine.auto_space_after_punctuation()
+    } else {
+        false
+    }
+}
+
 /// Sets the user's personal Vietnamese dictionary (comma or newline separated words).
 #[no_mangle]
 pub unsafe extern "C" fn fcitx5_vnchkey_set_user_vietnamese_words(

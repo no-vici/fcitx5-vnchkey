@@ -967,6 +967,8 @@ void VnchkeyEngine::loadConfig() {
                 config_frequency_disambiguation_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
             } else if (line.rfind("AutoCapitalize=", 0) == 0 || line.rfind("auto_capitalize=", 0) == 0) {
                 config_auto_capitalize_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
+            } else if (line.rfind("AutoSpaceAfterPunctuation=", 0) == 0 || line.rfind("auto_space_after_punctuation=", 0) == 0) {
+                config_auto_space_after_punctuation_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
             } else if (line.rfind("UserVietnameseWords=", 0) == 0) {
                 config_user_vietnamese_words_ = line.substr(20);
             } else if (line.rfind("BackspaceBySyllable=", 0) == 0 || line.rfind("backspace_by_syllable=", 0) == 0) {
@@ -1016,6 +1018,7 @@ void VnchkeyEngine::loadConfig() {
         fcitx5_vnchkey_set_collision_prefers_vietnamese(ctx, config_collision_prefers_vietnamese_);
         fcitx5_vnchkey_set_frequency_disambiguation(ctx, config_frequency_disambiguation_);
         fcitx5_vnchkey_set_auto_capitalize(ctx, config_auto_capitalize_);
+        fcitx5_vnchkey_set_auto_space_after_punctuation(ctx, config_auto_space_after_punctuation_);
         fcitx5_vnchkey_set_user_vietnamese_words(ctx, config_user_vietnamese_words_.c_str());
         fcitx5_vnchkey_set_backspace_by_syllable(ctx, config_backspace_by_syllable_);
         fcitx5_vnchkey_set_macro_preview(ctx, config_macro_preview_);
@@ -1068,6 +1071,8 @@ void VnchkeyEngine::saveConfig() {
                     l.rfind("CollisionPrefersVietnamese=", 0) != 0 &&
                     l.rfind("FrequencyDisambiguation=", 0) != 0 &&
                     l.rfind("AutoCapitalize=", 0) != 0 &&
+                    l.rfind("AutoSpaceAfterPunctuation=", 0) != 0 &&
+                    l.rfind("auto_space_after_punctuation=", 0) != 0 &&
                     l.rfind("auto_capitalize=", 0) != 0 &&
                     l.rfind("UserVietnameseWords=", 0) != 0 &&
                     l.rfind("BackspaceBySyllable=", 0) != 0 &&
@@ -1116,6 +1121,7 @@ void VnchkeyEngine::saveConfig() {
         out << "CollisionPrefersVietnamese=" << (config_collision_prefers_vietnamese_ ? "True" : "False") << "\n";
         out << "FrequencyDisambiguation=" << (config_frequency_disambiguation_ ? "True" : "False") << "\n";
         out << "AutoCapitalize=" << (config_auto_capitalize_ ? "True" : "False") << "\n";
+        out << "AutoSpaceAfterPunctuation=" << (config_auto_space_after_punctuation_ ? "True" : "False") << "\n";
         out << "UserVietnameseWords=" << config_user_vietnamese_words_ << "\n";
         out << "BackspaceBySyllable=" << (config_backspace_by_syllable_ ? "True" : "False") << "\n";
         out << "MacroPreview=" << (config_macro_preview_ ? "True" : "False") << "\n";
