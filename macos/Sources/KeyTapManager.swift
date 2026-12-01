@@ -977,7 +977,11 @@ public class KeyTapManager {
         // Track Left (123) / Right (124) arrow keys for LabanKey-style caret editing
         if keyCode == 123 || keyCode == 124 {
             let mods = event.flags.intersection([.maskShift, .maskCommand, .maskControl, .maskAlternate])
-            let isComposing = !getCurrentWord().isEmpty
+            var isComposing = false
+            if let cwPtr = fcitx5_vnchkey_get_current_word(engine) {
+                isComposing = cwPtr[0] != 0
+                fcitx5_vnchkey_free_string(cwPtr)
+            }
             if mods.isEmpty && !isComposing {
                 if keyCode == 123 {
                     caretBack += 1
