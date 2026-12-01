@@ -191,6 +191,7 @@ private:
 
     bool is_forwarding_ = false;
     bool is_reopened_word_ = false;
+    size_t caret_back_ = 0;
 
     // Fcitx5 Tray & Status Menu
     std::unique_ptr<fcitx::SimpleAction> statusAction_;

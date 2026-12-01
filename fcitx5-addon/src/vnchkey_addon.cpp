@@ -1407,7 +1407,26 @@ void VnchkeyEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEve
         }
     }
 
-    // Pass through combination shortcuts (Ctrl, Alt, Super) and navigation/cursor keys
+    // Track Left / Right arrows for LabanKey-style post-commit caret editing (Direct Mode)
+    if (!isPreeditMode && (sym == FcitxKey_Left || sym == FcitxKey_Right)) {
+        const bool hasMod = states.test(fcitx::KeyState::Ctrl) ||
+                            states.test(fcitx::KeyState::Alt) ||
+                            states.test(fcitx::KeyState::Super) ||
+                            states.test(fcitx::KeyState::Shift);
+        if (!hasMod && !fcitx5_vnchkey_has_active_word(ctx)) {
+            if (sym == FcitxKey_Left) {
+                caret_back_ += 1;
+            } else if (caret_back_ > 0) {
+                caret_back_ -= 1;
+            }
+            return;
+        }
+        caret_back_ = 0;
+        fcitx5_vnchkey_reset(ctx);
+        return;
+    }
+
+    // Pass through combination shortcuts (Ctrl, Alt, Super) and other navigation/cursor keys
     if (states.test(fcitx::KeyState::Ctrl) ||
         states.test(fcitx::KeyState::Alt) ||
         states.test(fcitx::KeyState::Super) ||
@@ -1416,6 +1435,7 @@ void VnchkeyEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEve
         sym == FcitxKey_KP_Tab ||
         sym == FcitxKey_ISO_Left_Tab ||
         sym == FcitxKey_Delete) {
+        caret_back_ = 0;
         if (isPreeditMode && ic && fcitx5_vnchkey_has_active_word(ctx)) {
             // Commit preedit buffer before cursor navigation
             char* cur = fcitx5_vnchkey_get_current_word(ctx);
@@ -1762,6 +1782,48 @@ void VnchkeyEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEve
 
     size_t out_backspaces = 0;
     char* out_commit = nullptr;
+
+    if (!isPreeditMode && caret_back_ > 0) {
+        size_t edit_bs = 0;
+        size_t edit_fwd = 0;
+        char* edit_commit = nullptr;
+        size_t new_caret_back = 0;
+        if (fcitx5_vnchkey_edit_at_caret(
+                ctx, caret_back_, ch, &edit_bs, &edit_fwd, &edit_commit, &new_caret_back)) {
+            caret_back_ = new_caret_back;
+            if (ic) {
+                if (ic->capabilityFlags().test(fcitx::CapabilityFlag::SurroundingText) &&
+                    ic->surroundingText().isValid()) {
+                    if (edit_fwd > 0) {
+                        ic->deleteSurroundingText(0, static_cast<unsigned int>(edit_fwd));
+                    }
+                    if (edit_bs > 0) {
+                        ic->deleteSurroundingText(
+                            -static_cast<int>(edit_bs), static_cast<unsigned int>(edit_bs));
+                    }
+                } else {
+                    is_forwarding_ = true;
+                    for (size_t i = 0; i < edit_fwd; ++i) {
+                        ic->forwardKey(fcitx::Key(FcitxKey_Delete));
+                    }
+                    for (size_t i = 0; i < edit_bs; ++i) {
+                        ic->forwardKey(fcitx::Key(FcitxKey_BackSpace));
+                    }
+                    is_forwarding_ = false;
+                }
+                if (edit_commit && edit_commit[0] != '\0') {
+                    ic->commitString(edit_commit);
+                }
+            }
+            if (edit_commit) {
+                fcitx5_vnchkey_free_string(edit_commit);
+            }
+            keyEvent.filterAndAccept();
+            return;
+        }
+        caret_back_ = 0;
+        fcitx5_vnchkey_reset(ctx);
+    }
 
     int consumed = fcitx5_vnchkey_process_key(ctx, ch, timestamp_ms, &out_backspaces, &out_commit);
 
