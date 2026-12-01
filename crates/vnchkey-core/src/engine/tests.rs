@@ -1213,3 +1213,29 @@
         });
         assert_eq!(type_word(&mut engine, "this is a the "), "this is a the ");
     }
+
+    #[test]
+    fn test_edit_at_caret_diff_word_end_and_mid_word() {
+        let mut engine = Engine::new(EngineConfig {
+            method: InputMethod::Telex,
+            auto_restore_english: false,
+            ..EngineConfig::default()
+        });
+        // Type "don " -> committed in reopen_history
+        assert_eq!(type_word(&mut engine, "don "), "don ");
+        // Caret moved left by 1 (right before trailing space: "don| ")
+        let out = engine.edit_at_caret_diff(1, 's').expect("word-end edit");
+        assert_eq!(out.forward_deletes, 0);
+        assert_eq!(out.backspaces, 2); // "on" -> "ón"
+        assert_eq!(out.commit_text, "ón");
+        assert_eq!(out.new_caret_back, 1);
+
+        // Now type another word "ba " -> history is ["dón", "ba"]
+        assert_eq!(type_word(&mut engine, "ba "), "ba ");
+        // Caret moved left by 5: "ba " (3) + "n" (1) + "ó" (1) -> lands inside "dón" at "d|ón"
+        // Actually word_end for "dón" is 1 + 2 + 1 = 4, so caret_back = 5 is "dó|n"
+        let out_mid = engine.edit_at_caret_diff(5, 'd').expect("mid-word edit");
+        assert_eq!(out_mid.backspaces, 2); // "dó"
+        assert_eq!(out_mid.forward_deletes, 1); // "n"
+        assert_eq!(out_mid.new_caret_back, 4);
+    }

@@ -1,0 +1,11 @@
+[package]
+name = "vnchkey-host"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Platform-independent host policy and headless dispatcher for vnchKey."
+
+[dependencies]
+vnchkey-core = { path = "../vnchkey-core" }

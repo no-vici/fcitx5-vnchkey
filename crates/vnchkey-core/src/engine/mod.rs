@@ -539,6 +539,19 @@ pub use dev_code::{
     is_vietnamese_context_reset, is_vietnamese_loanword, to_composite_unicode, DevCodeState,
 };
 
+/// Output of `Engine::edit_at_caret_diff` for LabanKey-style post-commit caret editing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CaretEditOutput {
+    /// Number of characters to delete before the caret.
+    pub backspaces: usize,
+    /// Number of characters to delete after the caret (for mid-word edits).
+    pub forward_deletes: usize,
+    /// Replacement text to insert.
+    pub commit_text: String,
+    /// Updated caret offset from the end of the newest committed word.
+    pub new_caret_back: usize,
+}
+
 impl Engine {
     /// Formats an outgoing string according to the configured output charset.
     pub fn format_commit(&self, text: &str) -> String {
@@ -1018,6 +1031,100 @@ impl Engine {
         self.in_english_context = false;
         self.in_vietnamese_context = false;
         self.math_context_words_remaining = 0;
+    }
+
+    /// Edits a previously committed word in `reopen_history` at `caret_back` screen chars
+    /// from the end of the newest committed word (1 = right before the trailing space).
+    /// Returns `None` if `caret_back` does not land at the end of or inside any tracked word.
+    pub fn edit_at_caret_diff(&mut self, caret_back: usize, ch: char) -> Option<CaretEditOutput> {
+        if !self.current_word.is_empty() || self.reopen_history.is_empty() || caret_back == 0 {
+            return None;
+        }
+
+        let len = self.reopen_history.len();
+        let mut word_end = 1usize; // 1 char for the trailing space after the newest word
+        let mut target_idx = None;
+        let mut is_mid_word = false;
+        let mut pos_in_word = 0usize;
+
+        for i in 0..len {
+            let idx = len - 1 - i;
+            let word_len = self.reopen_history[idx].current_word.chars().count();
+            if caret_back == word_end {
+                target_idx = Some(idx);
+                is_mid_word = false;
+                pos_in_word = word_len;
+                break;
+            } else if caret_back > word_end && caret_back < word_end + word_len {
+                target_idx = Some(idx);
+                is_mid_word = true;
+                pos_in_word = word_len - (caret_back - word_end);
+                break;
+            }
+            word_end += word_len + 1;
+        }
+
+        let idx = target_idx?;
+        let entry = &self.reopen_history[idx];
+        let old_rendered = entry.current_word.clone();
+        let old_len = old_rendered.chars().count();
+
+        let mut new_raw = entry.raw_strokes.clone();
+        if !is_mid_word {
+            new_raw.push(ch);
+        } else {
+            // For mid-word edits, append tone/modifier keys at the end of raw_strokes,
+            // or insert literal chars at `pos_in_word` (clamped to raw_strokes).
+            let lower_ch = ch.to_ascii_lowercase();
+            let is_telex_mod = self.config.method == InputMethod::Telex
+                && matches!(lower_ch, 's' | 'f' | 'r' | 'x' | 'j' | 'w' | 'z');
+            let is_vni_mod = self.config.method == InputMethod::Vni
+                && matches!(lower_ch, '1'..='9' | '0');
+            if is_telex_mod || is_vni_mod {
+                new_raw.push(ch);
+            } else {
+                let byte_idx = new_raw
+                    .char_indices()
+                    .nth(pos_in_word)
+                    .map(|(b, _)| b)
+                    .unwrap_or(new_raw.len());
+                new_raw.insert(byte_idx, ch);
+            }
+        }
+
+        let mut scratch_cfg = self.config.clone();
+        scratch_cfg.auto_restore_english = false;
+        let mut scratch = Engine::new(scratch_cfg);
+        let mut ts = 100.0;
+        for c in new_raw.chars() {
+            scratch.process_key(c, ts);
+            ts += 25.0;
+        }
+        let new_rendered = scratch.current_word().to_string();
+        if new_rendered.is_empty() {
+            return None;
+        }
+
+        let entry_mut = &mut self.reopen_history[idx];
+        entry_mut.current_word = new_rendered.clone();
+        entry_mut.raw_strokes = new_raw;
+
+        if !is_mid_word {
+            let (backspaces, commit_text) = compare_and_split_strings(&old_rendered, &new_rendered);
+            Some(CaretEditOutput {
+                backspaces,
+                forward_deletes: 0,
+                commit_text,
+                new_caret_back: word_end,
+            })
+        } else {
+            Some(CaretEditOutput {
+                backspaces: pos_in_word,
+                forward_deletes: old_len - pos_in_word,
+                commit_text: new_rendered,
+                new_caret_back: word_end,
+            })
+        }
     }
 
     /// Retroactively restores up to 3 trailing English anchor words in `reopen_history`
