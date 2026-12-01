@@ -604,7 +604,7 @@ impl Engine {
             last_macro: None,
             pending_macro_preview: None,
             suppressed_macro: None,
-            reopen_history: std::collections::VecDeque::with_capacity(16),
+            reopen_history: std::collections::VecDeque::with_capacity(24),
             deleted_accented_candidate: None,
             last_delimiter: None,
             last_delimiter_spaced: false,
@@ -2288,7 +2288,7 @@ impl Engine {
                 }
             }
             if ch == ' ' && has_word && self.raw_strokes.len() <= 32 {
-                if self.reopen_history.len() >= 16 {
+                if self.reopen_history.len() >= 24 {
                     self.reopen_history.pop_front();
                 }
                 self.reopen_history.push_back(ReopenWordState {
