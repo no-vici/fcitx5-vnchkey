@@ -2268,7 +2268,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
 
             // Navigation keys
             if vk == VK_LEFT || vk == VK_RIGHT {
-                if st.engine.current_word().is_empty() && !shift && !ctrl && !alt {
+                if st.engine.current_word().is_empty() && !shift_down && !ctrl_down && !alt_down {
                     if vk == VK_LEFT {
                         st.caret_back = st.caret_back.saturating_add(1);
                     } else {
@@ -2293,13 +2293,8 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                 if st.caret_back > 0 {
                     if let Some(edit) = st.engine.edit_at_caret_diff(st.caret_back, ch) {
                         st.caret_back = edit.new_caret_back;
-                        if edit.forward_deletes > 0 {
-                            for _ in 0..edit.forward_deletes {
-                                send_key_vk(VK_DELETE.0);
-                            }
-                        }
                         if edit.backspaces > 0 || !edit.commit_text.is_empty() {
-                            send_replacement(edit.backspaces, &edit.commit_text);
+                            emit_output(edit.backspaces, &edit.commit_text);
                         }
                         return true;
                     }
