@@ -1076,9 +1076,9 @@ impl Engine {
             // For mid-word edits, append tone/modifier keys at the end of raw_strokes,
             // or insert literal chars at `pos_in_word` (clamped to raw_strokes).
             let lower_ch = ch.to_ascii_lowercase();
-            let is_telex_mod = self.config.method == InputMethod::Telex
+            let is_telex_mod = matches!(self.config.method, InputMethod::Telex | InputMethod::Auto)
                 && matches!(lower_ch, 's' | 'f' | 'r' | 'x' | 'j' | 'w' | 'z');
-            let is_vni_mod = self.config.method == InputMethod::Vni
+            let is_vni_mod = matches!(self.config.method, InputMethod::Vni | InputMethod::Auto)
                 && matches!(lower_ch, '1'..='9' | '0');
             if is_telex_mod || is_vni_mod {
                 new_raw.push(ch);
