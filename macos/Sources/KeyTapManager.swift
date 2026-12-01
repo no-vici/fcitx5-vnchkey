@@ -937,8 +937,9 @@ public class KeyTapManager {
             return Unmanaged.passRetained(event)
         }
 
-        // Xử lý phím điều hướng (Mũi tên, Home, End, PageUp, PageDown, Tab, Return/Enter): Reset từ đang gõ
-        if [123, 124, 125, 126, 115, 119, 116, 121, 48, 36, 76].contains(keyCode) {
+        // Xử lý phím điều hướng khác (Up, Down, Home, End, PageUp, PageDown, Tab, Return/Enter): Reset từ đang gõ
+        if [125, 126, 115, 119, 116, 121, 48, 36, 76].contains(keyCode) {
+            caretBack = 0
             resetEngine()
             return Unmanaged.passRetained(event)
         }
