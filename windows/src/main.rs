@@ -2291,7 +2291,8 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
 
             if let Some(ch) = vk_to_char(kbd.vkCode, kbd.scanCode) {
                 if st.caret_back > 0 {
-                    if let Some(edit) = st.engine.edit_at_caret_diff(st.caret_back, ch) {
+                    let cb = st.caret_back;
+                    if let Some(edit) = st.engine.edit_at_caret_diff(cb, ch) {
                         st.caret_back = edit.new_caret_back;
                         if edit.backspaces > 0 || !edit.commit_text.is_empty() {
                             emit_output(edit.backspaces, &edit.commit_text);
