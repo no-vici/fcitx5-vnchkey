@@ -4,6 +4,25 @@ Tất cả những thay đổi nổi bật của dự án **vnchKey** (**fcitx5-
 
 ---
 
+## [0.5.0] - 2026-12-01
+
+### 🚀 Tính Năng Mới & Kiến Trúc
+- **Sửa Từ Đã Gõ Khi Lùi Con Trỏ (`edit_at_caret_diff`)**:
+  - Hỗ trợ lùi con trỏ bằng phím mũi tên `←`/`→` vào cuối từ hoặc giữa từ đã commit để thêm/sửa dấu trực tiếp (LabanKey-style), hỗ trợ cả Telex, VNI và Auto mode.
+  - Bổ sung FFI `fcitx5_vnchkey_edit_at_caret` và nối tiếp trên macOS (`KeyTapManager.swift`), Linux (`vnchkey_addon.cpp`), và Windows (`windows/src/main.rs`).
+- **Crate `vnchkey-host` Độc Lập Hệ Điều Hành**:
+  - Tách `HostKey`, `InputAction`, `Dispatch`, và `HostDispatcher` ra crate riêng `crates/vnchkey-host`, cho phép chạy integration test headless không phụ thuộc OS.
+- **Đặc Trị macOS Spotlight (`com.apple.campo`) & `AXTextInjector`**:
+  - Thêm `macos/Sources/AXTextInjector.swift` sử dụng Accessibility API kèm cache `lastWrittenText` (tránh race condition đọc ngược `kAXValueAttribute`) cho `com.apple.Spotlight` và `com.apple.campo` (macOS 26 Tahoe).
+- **Ngữ Cảnh Song Ngữ & Từ Mượn (`is_vietnamese_loanword`)**:
+  - Bảo vệ ngữ cảnh tiếng Việt khi xen các từ mượn phổ biến (`ok`, `file`, `server`, `bug`, `fix`, `test`, `deploy`, ...), kèm `retro_restore_previous_anchors` lùi tối đa 3 từ anchor tiếng Anh.
+
+### ⚡ Hiệu Năng & Kiểm Thử
+- **Zero-Alloc Diff**: Loại bỏ cấp phát `Vec<char>` trong `compare_and_split_strings` (`vnchkey-core`).
+- **C-ABI Header Sync & Syllable Audit**: Thêm `cbindgen.toml`, test `abi_header_sync`, và `syllable_audit_tests.rs` quét Telex/VNI + Backspace walk-back.
+
+---
+
 ## [0.4.0] - 2026-11-22
 
 ### 🚀 Tính Năng Mới (Linux, Windows, macOS)
