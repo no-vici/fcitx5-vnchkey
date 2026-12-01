@@ -2602,18 +2602,32 @@ impl Engine {
 /// using Longest Common Prefix diffing (ported from `fcitx5-lilypad` `compareAndSplitStrings`).
 /// Returns `(backspaces_to_delete, suffix_to_commit)`.
 pub fn compare_and_split_strings(old_word: &str, new_word: &str) -> (usize, String) {
-    let old_chars: Vec<char> = old_word.chars().collect();
-    let new_chars: Vec<char> = new_word.chars().collect();
+    let mut old_chars = old_word.chars();
+    let mut new_indices = new_word.char_indices();
+    let mut new_byte_offset = new_word.len();
 
-    let mut common_len = 0;
-    let min_len = old_chars.len().min(new_chars.len());
-    while common_len < min_len && old_chars[common_len] == new_chars[common_len] {
-        common_len += 1;
+    while let Some(old_c) = old_chars.next() {
+        match new_indices.next() {
+            Some((idx, new_c)) if old_c == new_c => {
+                new_byte_offset = idx + new_c.len_utf8();
+            }
+            Some((idx, _)) => {
+                let backspaces = 1 + old_chars.count();
+                return (backspaces, new_word[idx..].to_string());
+            }
+            None => {
+                let backspaces = 1 + old_chars.count();
+                return (backspaces, String::new());
+            }
+        }
     }
 
-    let backspaces = old_chars.len() - common_len;
-    let commit_text: String = new_chars[common_len..].iter().collect();
-    (backspaces, commit_text)
+    // `old_word` is a prefix of `new_word` (or equal)
+    let commit_start = match new_indices.next() {
+        Some((idx, _)) => idx,
+        None => new_byte_offset,
+    };
+    (0, new_word[commit_start..].to_string())
 }
 
 #[cfg(test)]
