@@ -69,7 +69,7 @@ impl TelexEngine {
         raw_strokes: &str,
         w2u_mode: W2UType,
     ) -> (String, bool, bool) {
-        let mut letters: Vec<char> = word.chars().collect();
+        let mut letters = crate::StackChars::from_str(word);
         let current_tone = extract_tone(&letters);
         let lower = ch.to_ascii_lowercase();
 
@@ -956,7 +956,7 @@ pub fn can_modify_syllable(letters: &[char]) -> bool {
 
 /// Checks if `word` obeys Vietnamese orthographic & phonotactic rules (Chánh Tả).
 pub fn is_valid_vietnamese_syllable(word: &str) -> bool {
-    let letters: Vec<char> = word.chars().collect();
+    let letters = crate::StackChars::from_str(word);
     if letters.is_empty() {
         return true;
     }

@@ -44,7 +44,7 @@ impl VniEngine {
     /// Incrementally applies a single typed character `ch` to the current displayed `word`.
     /// Returns `(new_word, was_transformed, was_manual_undo)`.
     pub fn apply_key(&self, word: &str, ch: char) -> (String, bool, bool) {
-        let mut letters: Vec<char> = word.chars().collect();
+        let mut letters = crate::StackChars::from_str(word);
         let current_tone = extract_tone(&letters);
 
         // 1. Bracket transformation: [ -> ơ, ] -> ư, { -> Ơ, } -> Ư
