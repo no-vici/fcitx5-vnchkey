@@ -6,7 +6,7 @@ CONTENTS = $(APP_BUNDLE)/Contents
 MACOS_DIR = $(CONTENTS)/MacOS
 RESOURCES_DIR = $(CONTENTS)/Resources
 
-SWIFT_SOURCES = Sources/main.swift Sources/KeyTapManager.swift
+SWIFT_SOURCES = Sources/main.swift Sources/KeyTapManager.swift Sources/AXTextInjector.swift
 BRIDGING_HEADER = Bridging-Header.h
 DMG_NAME = $(BUILD_DIR)/$(APP_NAME)-0.4.0.dmg
 

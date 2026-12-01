@@ -42,6 +42,7 @@ extern "C" {
     );
     void fcitx5_vnchkey_reset(void* ctx);
     bool fcitx5_vnchkey_handle_backspace(void* ctx);
+    bool fcitx5_vnchkey_edit_at_caret(void* ctx, size_t caret_back, uint32_t ch, size_t* out_backspaces, size_t* out_forward_deletes, char** out_commit, size_t* out_new_caret_back);
     void fcitx5_vnchkey_load_macros(void* ctx, const char* path);
     void fcitx5_vnchkey_set_clipboard_text(void* ctx, const char* text);
     void fcitx5_vnchkey_load_dictionary(void* ctx, const char* path);
@@ -167,6 +168,7 @@ private:
     bool config_developer_mode_ = true;
     bool config_allow_vietnamese_in_backtick_ = false;
     bool config_sentence_momentum_ = false;
+    size_t caret_back_ = 0;
     bool config_math_context_ = false;
     bool config_collision_prefers_vietnamese_ = false;
     bool config_frequency_disambiguation_ = false;

@@ -250,6 +250,7 @@ mod win_app {
         chord_armed: bool,
         other_key_during_chord: bool,
         tracing_enabled: bool,
+        caret_back: usize,
         trace_log: std::collections::VecDeque<String>,
     }
 
@@ -285,6 +286,7 @@ mod win_app {
             chord_armed: false,
             other_key_during_chord: false,
             tracing_enabled: false,
+            caret_back: 0,
             trace_log: std::collections::VecDeque::with_capacity(200),
         });
     }
@@ -2265,15 +2267,41 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
             }
 
             // Navigation keys
+            if vk == VK_LEFT || vk == VK_RIGHT {
+                if st.engine.current_word().is_empty() && !shift_down && !ctrl_down && !alt_down {
+                    if vk == VK_LEFT {
+                        st.caret_back = st.caret_back.saturating_add(1);
+                    } else {
+                        st.caret_back = st.caret_back.saturating_sub(1);
+                    }
+                } else {
+                    st.engine.reset();
+                    st.caret_back = 0;
+                }
+                return false;
+            }
             if matches!(
                 vk,
-                VK_LEFT | VK_RIGHT | VK_UP | VK_DOWN | VK_HOME | VK_END | VK_PRIOR | VK_NEXT | VK_TAB | VK_RETURN
+                VK_UP | VK_DOWN | VK_HOME | VK_END | VK_PRIOR | VK_NEXT | VK_TAB | VK_RETURN
             ) {
                 st.engine.reset();
+                st.caret_back = 0;
                 return false;
             }
 
             if let Some(ch) = vk_to_char(kbd.vkCode, kbd.scanCode) {
+                if st.caret_back > 0 {
+                    let cb = st.caret_back;
+                    if let Some(edit) = st.engine.edit_at_caret_diff(cb, ch) {
+                        st.caret_back = edit.new_caret_back;
+                        if edit.backspaces > 0 || !edit.commit_text.is_empty() {
+                            emit_output(edit.backspaces, &edit.commit_text);
+                        }
+                        return true;
+                    }
+                    st.caret_back = 0;
+                    st.engine.reset();
+                }
                 if !ch.is_alphanumeric() && st.engine.macro_enabled() {
                     st.engine.set_clipboard_text(read_win32_clipboard_text());
                 }

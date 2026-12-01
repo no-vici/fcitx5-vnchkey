@@ -536,8 +536,21 @@ pub fn is_leading_slash_command_or_path_token(raw_lower: &str) -> bool {
 mod dev_code;
 pub use dev_code::{
     is_context_english_collision_word, is_english_context_anchor, is_math_function_anchor,
-    is_vietnamese_context_reset, to_composite_unicode, DevCodeState,
+    is_vietnamese_context_reset, is_vietnamese_loanword, to_composite_unicode, DevCodeState,
 };
+
+/// Output of `Engine::edit_at_caret_diff` for LabanKey-style post-commit caret editing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CaretEditOutput {
+    /// Number of characters to delete before the caret.
+    pub backspaces: usize,
+    /// Number of characters to delete after the caret (for mid-word edits).
+    pub forward_deletes: usize,
+    /// Replacement text to insert.
+    pub commit_text: String,
+    /// Updated caret offset from the end of the newest committed word.
+    pub new_caret_back: usize,
+}
 
 impl Engine {
     /// Formats an outgoing string according to the configured output charset.
@@ -1020,6 +1033,147 @@ impl Engine {
         self.math_context_words_remaining = 0;
     }
 
+    /// Edits a previously committed word in `reopen_history` at `caret_back` screen chars
+    /// from the end of the newest committed word (1 = right before the trailing space).
+    /// Returns `None` if `caret_back` does not land at the end of or inside any tracked word.
+    pub fn edit_at_caret_diff(&mut self, caret_back: usize, ch: char) -> Option<CaretEditOutput> {
+        if !self.current_word.is_empty() || self.reopen_history.is_empty() || caret_back == 0 {
+            return None;
+        }
+
+        let len = self.reopen_history.len();
+        let mut word_end = 1usize; // 1 char for the trailing space after the newest word
+        let mut target_idx = None;
+        let mut is_mid_word = false;
+        let mut pos_in_word = 0usize;
+
+        for i in 0..len {
+            let idx = len - 1 - i;
+            let word_len = self.reopen_history[idx].current_word.chars().count();
+            if caret_back == word_end {
+                target_idx = Some(idx);
+                is_mid_word = false;
+                pos_in_word = word_len;
+                break;
+            } else if caret_back > word_end && caret_back < word_end + word_len {
+                target_idx = Some(idx);
+                is_mid_word = true;
+                pos_in_word = word_len - (caret_back - word_end);
+                break;
+            }
+            word_end += word_len + 1;
+        }
+
+        let idx = target_idx?;
+        let entry = &self.reopen_history[idx];
+        let old_rendered = entry.current_word.clone();
+        let old_len = old_rendered.chars().count();
+
+        let mut new_raw = entry.raw_strokes.clone();
+        if !is_mid_word {
+            new_raw.push(ch);
+        } else {
+            // For mid-word edits, append tone/modifier keys at the end of raw_strokes,
+            // or insert literal chars at `pos_in_word` (clamped to raw_strokes).
+            let lower_ch = ch.to_ascii_lowercase();
+            let is_telex_mod = matches!(self.config.method, InputMethod::Telex | InputMethod::Auto)
+                && matches!(lower_ch, 's' | 'f' | 'r' | 'x' | 'j' | 'w' | 'z');
+            let is_vni_mod = matches!(self.config.method, InputMethod::Vni | InputMethod::Auto)
+                && matches!(lower_ch, '1'..='9' | '0');
+            if is_telex_mod || is_vni_mod {
+                new_raw.push(ch);
+            } else {
+                let byte_idx = new_raw
+                    .char_indices()
+                    .nth(pos_in_word)
+                    .map(|(b, _)| b)
+                    .unwrap_or(new_raw.len());
+                new_raw.insert(byte_idx, ch);
+            }
+        }
+
+        let mut scratch_cfg = self.config.clone();
+        scratch_cfg.auto_restore_english = false;
+        let mut scratch = Engine::new(scratch_cfg);
+        let mut ts = 100.0;
+        for c in new_raw.chars() {
+            scratch.process_key(c, ts);
+            ts += 25.0;
+        }
+        let new_rendered = scratch.current_word().to_string();
+        if new_rendered.is_empty() {
+            return None;
+        }
+
+        let entry_mut = &mut self.reopen_history[idx];
+        entry_mut.current_word = new_rendered.clone();
+        entry_mut.raw_strokes = new_raw;
+
+        if !is_mid_word {
+            let (backspaces, commit_text) = compare_and_split_strings(&old_rendered, &new_rendered);
+            Some(CaretEditOutput {
+                backspaces,
+                forward_deletes: 0,
+                commit_text,
+                new_caret_back: word_end,
+            })
+        } else {
+            Some(CaretEditOutput {
+                backspaces: pos_in_word,
+                forward_deletes: old_len - pos_in_word,
+                commit_text: new_rendered,
+                new_caret_back: word_end,
+            })
+        }
+    }
+
+    /// Retroactively restores up to 3 trailing English anchor words in `reopen_history`
+    /// that were previously accented as Vietnamese (e.g. "thí í a " -> "this is a ").
+    /// Returns `(extra_backspaces, replacement_prefix)` if at least one word was restored.
+    fn retro_restore_previous_anchors(&mut self) -> Option<(usize, String)> {
+        let len = self.reopen_history.len();
+        if len == 0 {
+            return None;
+        }
+        let max_lookback = len.min(3);
+        let mut count = 0;
+        let mut last_accented_count = 0;
+        for i in 0..max_lookback {
+            let entry = &self.reopen_history[len - 1 - i];
+            if entry.current_word == entry.raw_strokes {
+                if entry.raw_strokes.is_ascii()
+                    && is_english_context_anchor(&entry.raw_strokes.to_lowercase())
+                {
+                    count += 1;
+                    continue;
+                }
+                break;
+            }
+            if is_english_context_anchor(&entry.raw_strokes.to_lowercase()) {
+                count += 1;
+                last_accented_count = count;
+            } else {
+                break;
+            }
+        }
+        let count = last_accented_count;
+        if count == 0 {
+            return None;
+        }
+        let start = len - count;
+        let mut extra_bs = 0;
+        let mut prefix = String::new();
+        for idx in start..len {
+            let entry = &mut self.reopen_history[idx];
+            extra_bs += entry.current_word.chars().count() + 1; // +1 for trailing space
+            prefix.push_str(&entry.raw_strokes);
+            prefix.push(' ');
+            entry.current_word = entry.raw_strokes.clone();
+            entry.english_locked = true;
+        }
+        Some((extra_bs, prefix))
+    }
+
     fn update_sentence_context_after_word(
         &mut self,
         raw_lower: &str,
@@ -1036,6 +1190,10 @@ impl Engine {
         }
         let has_non_ascii = !final_word.is_ascii();
         let final_lower = final_word.to_lowercase();
+        if !has_non_ascii && is_vietnamese_loanword(raw_lower) {
+            self.prev_word_was_english = false;
+            return;
+        }
         let is_anchor = !has_non_ascii && is_english_context_anchor(raw_lower);
 
         if self.config.math_context {
@@ -2008,8 +2166,21 @@ impl Engine {
                         let target = format!("{}{}", restored_word, ch);
                         let formatted_old = self.format_commit(&self.current_word);
                         let formatted_target = self.format_commit(&target);
-                        let (backspaces, commit_text) =
+                        let (mut backspaces, mut commit_text) =
                             compare_and_split_strings(&formatted_old, &formatted_target);
+
+                        if ch == ' '
+                            && self.config.auto_restore_english
+                            && !is_vietnamese_loanword(&raw_lower)
+                        {
+                            if let Some((retro_bs, retro_prefix)) =
+                                self.retro_restore_previous_anchors()
+                            {
+                                backspaces = retro_bs + formatted_old.chars().count();
+                                commit_text = format!("{}{}", retro_prefix, formatted_target);
+                            }
+                        }
+
                         self.update_sentence_context_after_word(&raw_lower, &restored_word, true, ch);
                         self.reset_word_buffers();
                         self.preceded_by_tech_delimiter = next_tech_delim;
@@ -2072,6 +2243,40 @@ impl Engine {
             let was_english_locked_done = self.english_locked;
             let raw_target = format!("{}{}", self.current_word, ch);
             let formatted_target = self.format_commit(&raw_target);
+            if ch == ' '
+                && has_word
+                && self.config.auto_restore_english
+                && !is_vietnamese_loanword(&raw_lower_done)
+                && (self.auto_restore.is_english_keyword(&raw_lower_done)
+                    || is_english_context_anchor(&raw_lower_done)
+                    || (crate::english_frequency::scores(&raw_lower_done)
+                        .is_some_and(|(en, _)| en > 0)
+                        && !self.is_in_any_vietnamese_dictionary(&raw_lower_done)))
+            {
+                if let Some((retro_bs, retro_prefix)) = self.retro_restore_previous_anchors() {
+                    let formatted_old = self.format_commit(&self.current_word);
+                    let backspaces = retro_bs + formatted_old.chars().count();
+                    let commit_text = format!("{}{}", retro_prefix, formatted_target);
+                    self.update_sentence_context_after_word(
+                        &raw_lower_done,
+                        &completed_word_done,
+                        true,
+                        ch,
+                    );
+                    self.reset_word_buffers();
+                    self.preceded_by_tech_delimiter = next_tech_delim;
+                    self.preceded_by_leading_slash = next_leading_slash;
+                    self.last_completed_word = Some(formatted_target);
+                    return EngineOutput {
+                        backspaces,
+                        commit_text,
+                        consumed: true,
+                        auto_restored: true,
+                        macro_expanded: false,
+                        adaptive_delay_ms: 0,
+                    };
+                }
+            }
             if ch == ' ' && has_word && self.raw_strokes.len() <= 32 {
                 if self.reopen_history.len() >= 16 {
                     self.reopen_history.pop_front();
@@ -2602,18 +2807,32 @@ impl Engine {
 /// using Longest Common Prefix diffing (ported from `fcitx5-lilypad` `compareAndSplitStrings`).
 /// Returns `(backspaces_to_delete, suffix_to_commit)`.
 pub fn compare_and_split_strings(old_word: &str, new_word: &str) -> (usize, String) {
-    let old_chars: Vec<char> = old_word.chars().collect();
-    let new_chars: Vec<char> = new_word.chars().collect();
+    let mut old_chars = old_word.chars();
+    let mut new_indices = new_word.char_indices();
+    let mut new_byte_offset = new_word.len();
 
-    let mut common_len = 0;
-    let min_len = old_chars.len().min(new_chars.len());
-    while common_len < min_len && old_chars[common_len] == new_chars[common_len] {
-        common_len += 1;
+    while let Some(old_c) = old_chars.next() {
+        match new_indices.next() {
+            Some((idx, new_c)) if old_c == new_c => {
+                new_byte_offset = idx + new_c.len_utf8();
+            }
+            Some((idx, _)) => {
+                let backspaces = 1 + old_chars.count();
+                return (backspaces, new_word[idx..].to_string());
+            }
+            None => {
+                let backspaces = 1 + old_chars.count();
+                return (backspaces, String::new());
+            }
+        }
     }
 
-    let backspaces = old_chars.len() - common_len;
-    let commit_text: String = new_chars[common_len..].iter().collect();
-    (backspaces, commit_text)
+    // `old_word` is a prefix of `new_word` (or equal)
+    let commit_start = match new_indices.next() {
+        Some((idx, _)) => idx,
+        None => new_byte_offset,
+    };
+    (0, new_word[commit_start..].to_string())
 }
 
 #[cfg(test)]

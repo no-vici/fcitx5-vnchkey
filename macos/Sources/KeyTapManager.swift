@@ -139,6 +139,8 @@ public struct CustomToggleShortcut: Equatable {
 }
 
 public class KeyTapManager {
+    private let axInjector = AXTextInjector()
+    private var caretBack: Int = 0
     private var engine: OpaquePointer?
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
@@ -935,8 +937,9 @@ public class KeyTapManager {
             return Unmanaged.passRetained(event)
         }
 
-        // Xử lý phím điều hướng (Mũi tên, Home, End, PageUp, PageDown, Tab, Return/Enter): Reset từ đang gõ
-        if [123, 124, 125, 126, 115, 119, 116, 121, 48, 36, 76].contains(keyCode) {
+        // Xử lý phím điều hướng khác (Up, Down, Home, End, PageUp, PageDown, Tab, Return/Enter): Reset từ đang gõ
+        if [125, 126, 115, 119, 116, 121, 48, 36, 76].contains(keyCode) {
+            caretBack = 0
             resetEngine()
             return Unmanaged.passRetained(event)
         }
@@ -972,8 +975,52 @@ public class KeyTapManager {
         var chars = [UniChar](repeating: 0, count: 4)
         event.keyboardGetUnicodeString(maxStringLength: 4, actualStringLength: &length, unicodeString: &chars)
 
+        // Track Left (123) / Right (124) arrow keys for LabanKey-style caret editing
+        if keyCode == 123 || keyCode == 124 {
+            let mods = event.flags.intersection([.maskShift, .maskCommand, .maskControl, .maskAlternate])
+            let isComposing = fcitx5_vnchkey_has_active_word(engine)
+            if mods.isEmpty && !isComposing {
+                if keyCode == 123 {
+                    caretBack += 1
+                } else {
+                    caretBack = max(0, caretBack - 1)
+                }
+            } else {
+                caretBack = 0
+                fcitx5_vnchkey_reset(engine)
+            }
+            return Unmanaged.passRetained(event)
+        }
+
         guard length > 0, let scalar = UnicodeScalar(chars[0]) else {
             return Unmanaged.passRetained(event)
+        }
+
+        if caretBack > 0 {
+            var editBs: Int = 0
+            var editFwd: Int = 0
+            var editCommit: UnsafeMutablePointer<CChar>? = nil
+            var newCaretBack: Int = 0
+            if fcitx5_vnchkey_edit_at_caret(
+                engine,
+                caretBack,
+                scalar.value,
+                &editBs,
+                &editFwd,
+                &editCommit,
+                &newCaretBack
+            ) {
+                caretBack = newCaretBack
+                if editFwd > 0 {
+                    for _ in 0..<editFwd {
+                        postVirtualKey(src: eventSource, keyCode: 117) // Forward Delete
+                    }
+                }
+                emitOutput(backspaces: editBs, commitPtr: editCommit)
+                return nil
+            }
+            caretBack = 0
+            fcitx5_vnchkey_reset(engine)
         }
 
         var backspaces: Int = 0
@@ -1047,6 +1094,23 @@ public class KeyTapManager {
     }
 
     private func emitOutput(backspaces: Int, commitPtr: UnsafeMutablePointer<CChar>?) {
+        let commitStr: String
+        if let commitPtr = commitPtr {
+            commitStr = String(cString: commitPtr)
+            fcitx5_vnchkey_free_string(commitPtr)
+        } else {
+            commitStr = ""
+        }
+
+        let frontBundleID = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        if AXTextInjector.shouldUseAX(for: frontBundleID) {
+            if axInjector.injectReplacement(backspaces: backspaces, commitText: commitStr) {
+                return
+            }
+        } else {
+            axInjector.resetCache()
+        }
+
         let src = eventSource
 
         // 1. Giả lập phím Backspace để xóa ký tự cũ
@@ -1057,12 +1121,8 @@ public class KeyTapManager {
         }
 
         // 2. Chèn chuỗi commit mới
-        if let commitPtr = commitPtr {
-            let commitStr = String(cString: commitPtr)
-            if !commitStr.isEmpty {
-                postUnicodeString(src: src, string: commitStr)
-            }
-            fcitx5_vnchkey_free_string(commitPtr)
+        if !commitStr.isEmpty {
+            postUnicodeString(src: src, string: commitStr)
         }
     }
 

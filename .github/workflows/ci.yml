@@ -51,5 +51,5 @@ jobs:
         run: |
           cargo build --release -p fcitx5-vnchkey-ffi
           cd macos
-          swiftc -typecheck Sources/main.swift Sources/KeyTapManager.swift \
+          swiftc -typecheck Sources/main.swift Sources/KeyTapManager.swift Sources/AXTextInjector.swift \
             -import-objc-header Bridging-Header.h
