@@ -73,3 +73,30 @@ fn ffi_exports_present_in_cpp_header() {
         );
     }
 }
+
+#[test]
+fn ffi_exports_present_in_macos_bridging_header() {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let rust_src = fs::read_to_string(manifest_dir.join("src/lib.rs"))
+        .expect("read crates/fcitx5-vnchkey-ffi/src/lib.rs");
+    let bridging_src = fs::read_to_string(manifest_dir.join("../../macos/Bridging-Header.h"))
+        .expect("read macos/Bridging-Header.h");
+
+    let rust_fns = extract_rust_ffi_fns(&rust_src);
+    let header_fns = extract_header_ffi_fns(&bridging_src);
+
+    let extra_in_header: Vec<_> = header_fns.difference(&rust_fns).collect();
+    assert!(
+        extra_in_header.is_empty(),
+        "macOS Bridging-Header.h declares FFI functions missing from Rust lib.rs: {:?}",
+        extra_in_header
+    );
+
+    let missing_in_header: Vec<_> = rust_fns.difference(&header_fns).collect();
+    if !missing_in_header.is_empty() {
+        eprintln!(
+            "Info: Rust FFI functions not declared in macOS Bridging-Header.h: {:?}",
+            missing_in_header
+        );
+    }
+}
