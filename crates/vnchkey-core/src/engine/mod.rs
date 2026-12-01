@@ -536,7 +536,7 @@ pub fn is_leading_slash_command_or_path_token(raw_lower: &str) -> bool {
 mod dev_code;
 pub use dev_code::{
     is_context_english_collision_word, is_english_context_anchor, is_math_function_anchor,
-    is_vietnamese_context_reset, to_composite_unicode, DevCodeState,
+    is_vietnamese_context_reset, is_vietnamese_loanword, to_composite_unicode, DevCodeState,
 };
 
 impl Engine {
@@ -1020,6 +1020,53 @@ impl Engine {
         self.math_context_words_remaining = 0;
     }
 
+    /// Retroactively restores up to 3 trailing English anchor words in `reopen_history`
+    /// that were previously accented as Vietnamese (e.g. "thí í a " -> "this is a ").
+    /// Returns `(extra_backspaces, replacement_prefix)` if at least one word was restored.
+    fn retro_restore_previous_anchors(&mut self) -> Option<(usize, String)> {
+        let len = self.reopen_history.len();
+        if len == 0 {
+            return None;
+        }
+        let max_lookback = len.min(3);
+        let mut count = 0;
+        let mut last_accented_count = 0;
+        for i in 0..max_lookback {
+            let entry = &self.reopen_history[len - 1 - i];
+            if entry.current_word == entry.raw_strokes {
+                if entry.raw_strokes.is_ascii()
+                    && is_english_context_anchor(&entry.raw_strokes.to_lowercase())
+                {
+                    count += 1;
+                    continue;
+                }
+                break;
+            }
+            if is_english_context_anchor(&entry.raw_strokes.to_lowercase()) {
+                count += 1;
+                last_accented_count = count;
+            } else {
+                break;
+            }
+        }
+        let count = last_accented_count;
+        if count == 0 {
+            return None;
+        }
+        let start = len - count;
+        let mut extra_bs = 0;
+        let mut prefix = String::new();
+        for idx in start..len {
+            let entry = &mut self.reopen_history[idx];
+            extra_bs += entry.current_word.chars().count() + 1; // +1 for trailing space
+            prefix.push_str(&entry.raw_strokes);
+            prefix.push(' ');
+            entry.current_word = entry.raw_strokes.clone();
+            entry.english_locked = true;
+        }
+        Some((extra_bs, prefix))
+    }
+
     fn update_sentence_context_after_word(
         &mut self,
         raw_lower: &str,
@@ -1036,6 +1083,10 @@ impl Engine {
         }
         let has_non_ascii = !final_word.is_ascii();
         let final_lower = final_word.to_lowercase();
+        if !has_non_ascii && is_vietnamese_loanword(raw_lower) {
+            self.prev_word_was_english = false;
+            return;
+        }
         let is_anchor = !has_non_ascii && is_english_context_anchor(raw_lower);
 
         if self.config.math_context {
@@ -2008,8 +2059,21 @@ impl Engine {
                         let target = format!("{}{}", restored_word, ch);
                         let formatted_old = self.format_commit(&self.current_word);
                         let formatted_target = self.format_commit(&target);
-                        let (backspaces, commit_text) =
+                        let (mut backspaces, mut commit_text) =
                             compare_and_split_strings(&formatted_old, &formatted_target);
+
+                        if ch == ' '
+                            && self.config.auto_restore_english
+                            && !is_vietnamese_loanword(&raw_lower)
+                        {
+                            if let Some((retro_bs, retro_prefix)) =
+                                self.retro_restore_previous_anchors()
+                            {
+                                backspaces = retro_bs + formatted_old.chars().count();
+                                commit_text = format!("{}{}", retro_prefix, formatted_target);
+                            }
+                        }
+
                         self.update_sentence_context_after_word(&raw_lower, &restored_word, true, ch);
                         self.reset_word_buffers();
                         self.preceded_by_tech_delimiter = next_tech_delim;
@@ -2072,6 +2136,40 @@ impl Engine {
             let was_english_locked_done = self.english_locked;
             let raw_target = format!("{}{}", self.current_word, ch);
             let formatted_target = self.format_commit(&raw_target);
+            if ch == ' '
+                && has_word
+                && self.config.auto_restore_english
+                && !is_vietnamese_loanword(&raw_lower_done)
+                && (self.auto_restore.is_english_keyword(&raw_lower_done)
+                    || is_english_context_anchor(&raw_lower_done)
+                    || (crate::english_frequency::scores(&raw_lower_done)
+                        .is_some_and(|(en, _)| en > 0)
+                        && !self.is_in_any_vietnamese_dictionary(&raw_lower_done)))
+            {
+                if let Some((retro_bs, retro_prefix)) = self.retro_restore_previous_anchors() {
+                    let formatted_old = self.format_commit(&self.current_word);
+                    let backspaces = retro_bs + formatted_old.chars().count();
+                    let commit_text = format!("{}{}", retro_prefix, formatted_target);
+                    self.update_sentence_context_after_word(
+                        &raw_lower_done,
+                        &completed_word_done,
+                        true,
+                        ch,
+                    );
+                    self.reset_word_buffers();
+                    self.preceded_by_tech_delimiter = next_tech_delim;
+                    self.preceded_by_leading_slash = next_leading_slash;
+                    self.last_completed_word = Some(formatted_target);
+                    return EngineOutput {
+                        backspaces,
+                        commit_text,
+                        consumed: true,
+                        auto_restored: true,
+                        macro_expanded: false,
+                        adaptive_delay_ms: 0,
+                    };
+                }
+            }
             if ch == ' ' && has_word && self.raw_strokes.len() <= 32 {
                 if self.reopen_history.len() >= 16 {
                     self.reopen_history.pop_front();

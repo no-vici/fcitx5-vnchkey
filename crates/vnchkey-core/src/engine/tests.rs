@@ -1190,3 +1190,26 @@
         // Gõ "1.5" (số chấm số) không nên chèn space (prev_char là số)
         assert_eq!(type_word(&mut engine, "1.5 "), "1.5 ");
     }
+
+    #[test]
+    fn test_loanwords_do_not_flip_vietnamese_context() {
+        let mut engine = Engine::new(EngineConfig {
+            method: InputMethod::Telex,
+            auto_restore_english: true,
+            sentence_momentum: true,
+            ..EngineConfig::default()
+        });
+        assert_eq!(type_word(&mut engine, "file lats nuwax guwir "), "file lát nữa gửi ");
+        assert_eq!(type_word(&mut engine, "deploy server nos "), "deploy server nó ");
+    }
+
+    #[test]
+    #[ignore = "WIP: retro-restore on normal commit path"]
+    fn test_retro_restore_english_anchors() {
+        let mut engine = Engine::new(EngineConfig {
+            method: InputMethod::Telex,
+            auto_restore_english: true,
+            ..EngineConfig::default()
+        });
+        assert_eq!(type_word(&mut engine, "this is a the "), "this is a the ");
+    }

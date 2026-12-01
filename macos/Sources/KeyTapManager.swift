@@ -139,6 +139,7 @@ public struct CustomToggleShortcut: Equatable {
 }
 
 public class KeyTapManager {
+    private let axInjector = AXTextInjector()
     private var engine: OpaquePointer?
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
@@ -1047,6 +1048,23 @@ public class KeyTapManager {
     }
 
     private func emitOutput(backspaces: Int, commitPtr: UnsafeMutablePointer<CChar>?) {
+        let commitStr: String
+        if let commitPtr = commitPtr {
+            commitStr = String(cString: commitPtr)
+            fcitx5_vnchkey_free_string(commitPtr)
+        } else {
+            commitStr = ""
+        }
+
+        let frontBundleID = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        if AXTextInjector.shouldUseAX(for: frontBundleID) {
+            if axInjector.injectReplacement(backspaces: backspaces, commitText: commitStr) {
+                return
+            }
+        } else {
+            axInjector.resetCache()
+        }
+
         let src = eventSource
 
         // 1. Giả lập phím Backspace để xóa ký tự cũ
@@ -1057,12 +1075,8 @@ public class KeyTapManager {
         }
 
         // 2. Chèn chuỗi commit mới
-        if let commitPtr = commitPtr {
-            let commitStr = String(cString: commitPtr)
-            if !commitStr.isEmpty {
-                postUnicodeString(src: src, string: commitStr)
-            }
-            fcitx5_vnchkey_free_string(commitPtr)
+        if !commitStr.isEmpty {
+            postUnicodeString(src: src, string: commitStr)
         }
     }
 
