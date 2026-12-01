@@ -739,7 +739,7 @@ pub fn rebalance_tone(letters: &mut [char], tone: usize, tone_style: ToneStyle) 
         if !parsed.nucleus.is_empty() {
             let tone_mark = crate::syllable_parser::ToneMark::from_index(tone);
             let reconstructed = parsed.with_tone(tone_mark).reconstruct(tone_style);
-            let recon_chars: Vec<char> = reconstructed.chars().collect();
+            let recon_chars = crate::StackChars::from_str(&reconstructed);
             if recon_chars.len() == letters.len() {
                 letters.copy_from_slice(&recon_chars);
                 return;
@@ -1145,7 +1145,7 @@ pub fn is_valid_in_progress_syllable(letters: &[char]) -> bool {
 /// an adjacent word prefix) are attached to the buffer, this returns the index where the
 /// trailing Vietnamese syllable begins.
 pub fn extract_last_syllable_index(word: &str) -> usize {
-    let chars: Vec<char> = word.chars().collect();
+    let chars = crate::StackChars::from_str(word);
     let mut from_idx = 0;
 
     for i in 0..chars.len() {
@@ -1193,7 +1193,7 @@ pub fn is_valid_elongated_vietnamese_word_with_user_dict(
     word: &str,
     user_vietnamese_words: &std::collections::HashSet<String>,
 ) -> bool {
-    let chars: Vec<char> = word.chars().collect();
+    let chars = crate::StackChars::from_str(word);
     if chars.len() < 3 {
         return false;
     }

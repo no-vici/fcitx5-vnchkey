@@ -1006,6 +1006,7 @@ impl Engine {
     fn reset_word_buffers(&mut self) {
         self.current_word.clear();
         self.raw_strokes.clear();
+        self.pending_macro_preview = None;
         self.casing.reset();
         self.word_used_telex = false;
         self.word_used_vni = false;
@@ -1348,6 +1349,11 @@ impl Engine {
     /// Returns whether the engine is currently composing an active word.
     pub fn has_active_word(&self) -> bool {
         !self.current_word.is_empty()
+    }
+
+    /// Returns the active inline macro preview if available.
+    pub fn pending_macro_preview(&self) -> Option<&PendingMacroPreview> {
+        self.pending_macro_preview.as_ref()
     }
 
     /// Returns the last completed word if a word boundary was just reached.
