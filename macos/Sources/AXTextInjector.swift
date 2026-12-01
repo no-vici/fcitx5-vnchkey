@@ -16,7 +16,6 @@ final class AXTextInjector {
     ]
 
     private var lastWrittenText: String?
-    private weak var lastWrittenApp: NSRunningApplication?
 
     static func shouldUseAX(for bundleID: String?) -> Bool {
         guard let id = bundleID else { return false }
@@ -25,7 +24,6 @@ final class AXTextInjector {
 
     func resetCache() {
         lastWrittenText = nil
-        lastWrittenApp = nil
     }
 
     /// Replaces `backspaces` trailing characters with `commitText` in the currently

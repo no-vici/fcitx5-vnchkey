@@ -2022,7 +2022,11 @@ impl Engine {
                         // If macro preview is enabled, store the preview state for the addon to display a hint
                         if self.config.macro_preview {
                             self.pending_macro_preview = Some(PendingMacroPreview {
-                                trigger: self.current_word.clone(),
+                                trigger: self
+                                    .last_macro
+                                    .as_ref()
+                                    .map(|m| m.trigger.clone())
+                                    .unwrap_or_default(),
                                 expansion: expansion.clone(),
                             });
                         }
@@ -2835,6 +2839,5 @@ pub fn compare_and_split_strings(old_word: &str, new_word: &str) -> (usize, Stri
     (0, new_word[commit_start..].to_string())
 }
 
-#[cfg(test)]
 #[cfg(test)]
 mod tests;
