@@ -140,6 +140,7 @@ public struct CustomToggleShortcut: Equatable {
 
 public class KeyTapManager {
     private let axInjector = AXTextInjector()
+    private var caretBack: Int = 0
     private var engine: OpaquePointer?
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
@@ -973,8 +974,52 @@ public class KeyTapManager {
         var chars = [UniChar](repeating: 0, count: 4)
         event.keyboardGetUnicodeString(maxStringLength: 4, actualStringLength: &length, unicodeString: &chars)
 
+        // Track Left (123) / Right (124) arrow keys for LabanKey-style caret editing
+        if keyCode == 123 || keyCode == 124 {
+            let mods = event.flags.intersection([.maskShift, .maskCommand, .maskControl, .maskAlternate])
+            let isComposing = !getCurrentWord().isEmpty
+            if mods.isEmpty && !isComposing {
+                if keyCode == 123 {
+                    caretBack += 1
+                } else {
+                    caretBack = max(0, caretBack - 1)
+                }
+            } else {
+                caretBack = 0
+                fcitx5_vnchkey_reset(engine)
+            }
+            return Unmanaged.passRetained(event)
+        }
+
         guard length > 0, let scalar = UnicodeScalar(chars[0]) else {
             return Unmanaged.passRetained(event)
+        }
+
+        if caretBack > 0 {
+            var editBs: Int = 0
+            var editFwd: Int = 0
+            var editCommit: UnsafeMutablePointer<CChar>? = nil
+            var newCaretBack: Int = 0
+            if fcitx5_vnchkey_edit_at_caret(
+                engine,
+                caretBack,
+                scalar.value,
+                &editBs,
+                &editFwd,
+                &editCommit,
+                &newCaretBack
+            ) {
+                caretBack = newCaretBack
+                if editFwd > 0 {
+                    for _ in 0..<editFwd {
+                        postVirtualKey(src: eventSource, keyCode: 117) // Forward Delete
+                    }
+                }
+                emitOutput(backspaces: editBs, commitPtr: editCommit)
+                return nil
+            }
+            caretBack = 0
+            fcitx5_vnchkey_reset(engine)
         }
 
         var backspaces: Int = 0

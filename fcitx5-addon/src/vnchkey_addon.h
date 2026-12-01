@@ -168,6 +168,7 @@ private:
     bool config_developer_mode_ = true;
     bool config_allow_vietnamese_in_backtick_ = false;
     bool config_sentence_momentum_ = false;
+    size_t caret_back_ = 0;
     bool config_math_context_ = false;
     bool config_collision_prefers_vietnamese_ = false;
     bool config_frequency_disambiguation_ = false;
