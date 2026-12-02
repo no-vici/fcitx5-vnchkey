@@ -80,12 +80,15 @@ pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKe
     let len = env.get_array_length(&words).unwrap_or(0);
     let mut list = Vec::with_capacity(len.max(0) as usize);
     for i in 0..len {
-        if let Ok(obj) = env.get_object_array_element(&words, i) {
-            let jstr = JString::from(obj);
-            if let Ok(s) = env.get_string(&jstr) {
-                list.push(s.to_string_lossy().into_owned());
-            };
-        }
+        let _ = env.with_local_frame(8, |env| {
+            if let Ok(obj) = env.get_object_array_element(&words, i) {
+                let jstr = JString::from(obj);
+                if let Ok(s) = env.get_string(&jstr) {
+                    list.push(s.to_string_lossy().into_owned());
+                };
+            }
+            Ok::<(), jni::errors::Error>(())
+        });
     }
     engine.set_user_vietnamese_words(list);
 }
