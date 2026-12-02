@@ -154,3 +154,31 @@ pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKe
         .map(|s| s.into_raw())
         .unwrap_or(std::ptr::null_mut())
 }
+
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKey_nativeReplayKeys(
+    mut env: JNIEnv,
+    _class: JClass,
+    ptr: jlong,
+    keys: JString,
+) -> jstring {
+    if ptr == 0 {
+        return std::ptr::null_mut();
+    }
+    let engine = &mut *(ptr as *mut Engine);
+    engine.reset();
+
+    if !keys.is_null() {
+        if let Ok(java_str) = env.get_string(&keys) {
+            let raw = java_str.to_string_lossy();
+            for ch in raw.chars() {
+                engine.process_key(ch, 0.0);
+            }
+        }
+    }
+
+    let word = engine.current_word();
+    env.new_string(word)
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
+}
