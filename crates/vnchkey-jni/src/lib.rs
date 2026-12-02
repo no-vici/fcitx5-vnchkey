@@ -101,25 +101,33 @@ pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKe
     timestamp_ms: jdouble,
     out_commit_holder: JObjectArray,
 ) -> jni::sys::jintArray {
-    let mut meta = [0i32; 3];
-    if ptr != 0 {
-        if let Some(ch) = char::from_u32(code_point as u32) {
-            let engine = &mut *(ptr as *mut Engine);
-            let out = engine.process_key(ch, timestamp_ms);
-            meta[0] = if out.consumed { 1 } else { 0 };
-            meta[1] = out.backspaces as i32;
-            meta[2] = if out.auto_restored { 1 } else { 0 };
+    let meta = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let mut m = [0i32; 3];
+        if ptr != 0 {
+            if let Some(ch) = char::from_u32(code_point as u32) {
+                let engine = &mut *(ptr as *mut Engine);
+                let out = engine.process_key(ch, timestamp_ms);
+                m[0] = if out.consumed { 1 } else { 0 };
+                m[1] = out.backspaces as i32;
+                m[2] = if out.auto_restored { 1 } else { 0 };
 
-            if !out_commit_holder.is_null() {
-                if let Ok(j_commit) = env.new_string(&out.commit_text) {
-                    let _ = env.set_object_array_element(&out_commit_holder, 0, JObject::from(j_commit));
+                if !out_commit_holder.is_null() {
+                    if let Ok(j_commit) = env.new_string(&out.commit_text) {
+                        let _ = env.set_object_array_element(&out_commit_holder, 0, JObject::from(j_commit));
+                    }
                 }
             }
         }
+        m
+    }))
+    .unwrap_or([0, 0, 0]);
+    match env.new_int_array(3) {
+        Ok(arr) => {
+            let _ = env.set_int_array_region(&arr, 0, &meta);
+            arr.into_raw()
+        }
+        Err(_) => std::ptr::null_mut(),
     }
-    let arr = env.new_int_array(3).expect("allocate int[3]");
-    let _ = env.set_int_array_region(&arr, 0, &meta);
-    arr.into_raw()
 }
 
 #[no_mangle]
