@@ -960,6 +960,11 @@ public class KeyTapManager {
 
         // Xử lý phím Delete/Backspace (kVK_Delete = 51)
         if keyCode == 51 {
+            if caretBack > 0 {
+                caretBack = 0
+                fcitx5_vnchkey_reset(engine)
+                return Unmanaged.passRetained(event)
+            }
             var backspaces: Int = 0
             var outCommit: UnsafeMutablePointer<CChar>? = nil
             if fcitx5_vnchkey_undo_macro(engine, &backspaces, &outCommit) == 1 {

@@ -1590,6 +1590,11 @@ void VnchkeyEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEve
 
     // Backspace handling
     if (sym == FcitxKey_BackSpace) {
+        if (caret_back_ > 0) {
+            caret_back_ = 0;
+            fcitx5_vnchkey_reset(ctx);
+            return;
+        }
         // Macro Undo (OpenViet style): if previous action was a macro expansion and user presses Backspace immediately,
         // revert the expansion back to the original abbreviation strokes.
         size_t undo_bs = 0;

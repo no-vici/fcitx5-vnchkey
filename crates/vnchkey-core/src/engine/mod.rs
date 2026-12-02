@@ -2191,6 +2191,19 @@ impl Engine {
                             }
                         }
 
+                        if ch == ' ' && self.raw_strokes.len() <= 32 {
+                            if self.reopen_history.len() >= 24 {
+                                self.reopen_history.pop_front();
+                            }
+                            self.reopen_history.push_back(ReopenWordState {
+                                current_word: restored_word.clone(),
+                                raw_strokes: self.raw_strokes.clone(),
+                                word_used_telex: self.word_used_telex,
+                                word_used_vni: self.word_used_vni,
+                                manual_undo: self.manual_undo,
+                                english_locked: true,
+                            });
+                        }
                         self.update_sentence_context_after_word(&raw_lower, &restored_word, true, ch);
                         self.reset_word_buffers();
                         self.preceded_by_tech_delimiter = next_tech_delim;

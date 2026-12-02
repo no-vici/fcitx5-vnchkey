@@ -1260,3 +1260,22 @@
         });
         assert_eq!(type_word(&mut vni, "Yen61 "), "Yến ");
     }
+
+    #[test]
+    fn test_edit_at_caret_diff_after_auto_restored_english_word() {
+        let mut engine = Engine::new(EngineConfig {
+            method: InputMethod::Telex,
+            auto_restore_english: true,
+            ..EngineConfig::default()
+        });
+
+        assert_eq!(type_word(&mut engine, "don text "), "don text ");
+
+        let out = engine
+            .edit_at_caret_diff(6, 's')
+            .expect("edit 'don' before auto-restored 'text'");
+        assert_eq!(out.forward_deletes, 0);
+        assert_eq!(out.backspaces, 2);
+        assert_eq!(out.commit_text, "ón");
+        assert_eq!(out.new_caret_back, 6);
+    }
