@@ -1,5 +1,5 @@
-use jni::objects::{JClass, JObject, JString};
-use jni::sys::{jboolean, jdouble, jint, jlong, jobjectArray, jstring, JNI_FALSE, JNI_TRUE};
+use jni::objects::{JClass, JObject, JObjectArray, JString};
+use jni::sys::{jboolean, jdouble, jint, jlong, jstring, JNI_FALSE, JNI_TRUE};
 use jni::JNIEnv;
 use vnchkey_core::engine::{Charset, Engine, EngineConfig, InputMethod, ToneStyle};
 
@@ -71,17 +71,16 @@ pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKe
     mut env: JNIEnv,
     _class: JClass,
     ptr: jlong,
-    words: jobjectArray,
+    words: JObjectArray,
 ) {
     if ptr == 0 || words.is_null() {
         return;
     }
     let engine = &mut *(ptr as *mut Engine);
-    let array = jni::objects::JObjectArray::from_raw(words);
-    let len = env.get_array_length(&array).unwrap_or(0);
+    let len = env.get_array_length(&words).unwrap_or(0);
     let mut list = Vec::with_capacity(len.max(0) as usize);
     for i in 0..len {
-        if let Ok(obj) = env.get_object_array_element(&array, i) {
+        if let Ok(obj) = env.get_object_array_element(&words, i) {
             let jstr = JString::from(obj);
             if let Ok(s) = env.get_string(&jstr) {
                 list.push(s.to_string_lossy().into_owned());
@@ -100,7 +99,7 @@ pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKe
     ptr: jlong,
     code_point: jint,
     timestamp_ms: jdouble,
-    out_commit_holder: jobjectArray,
+    out_commit_holder: JObjectArray,
 ) -> jni::sys::jintArray {
     let mut meta = [0i32; 3];
     if ptr != 0 {
@@ -113,8 +112,7 @@ pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKe
 
             if !out_commit_holder.is_null() {
                 if let Ok(j_commit) = env.new_string(&out.commit_text) {
-                    let holder = jni::objects::JObjectArray::from_raw(out_commit_holder);
-                    let _ = env.set_object_array_element(&holder, 0, JObject::from(j_commit));
+                    let _ = env.set_object_array_element(&out_commit_holder, 0, JObject::from(j_commit));
                 }
             }
         }
