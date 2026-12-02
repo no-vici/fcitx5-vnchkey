@@ -741,7 +741,13 @@ pub fn rebalance_tone(letters: &mut [char], tone: usize, tone_style: ToneStyle) 
             let reconstructed = parsed.with_tone(tone_mark).reconstruct(tone_style);
             let recon_chars = crate::StackChars::from_str(&reconstructed);
             if recon_chars.len() == letters.len() {
+                let first_upper = letters.first().is_some_and(|c| c.is_uppercase());
                 letters.copy_from_slice(&recon_chars);
+                if first_upper {
+                    if let Some(first) = letters.first_mut() {
+                        *first = first.to_uppercase().next().unwrap_or(*first);
+                    }
+                }
                 return;
             }
         }

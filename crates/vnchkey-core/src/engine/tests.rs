@@ -1239,3 +1239,24 @@
         assert_eq!(out_mid.forward_deletes, 1); // "n"
         assert_eq!(out_mid.new_caret_back, 4);
     }
+
+    #[test]
+    fn test_capitalized_leading_vowel_words() {
+        let mut telex = Engine::new(EngineConfig {
+            method: InputMethod::Telex,
+            ..EngineConfig::default()
+        });
+        assert_eq!(type_word(&mut telex, "Yeens "), "Yến ");
+        assert_eq!(type_word(&mut telex, "Anhs "), "Ánh ");
+        assert_eq!(type_word(&mut telex, "Aans "), "Ấn ");
+        assert_eq!(type_word(&mut telex, "Eechs "), "Ếch ");
+        assert_eq!(type_word(&mut telex, "Oocs "), "Ốc ");
+        assert_eq!(type_word(&mut telex, "Uts "), "Út ");
+        assert_eq!(type_word(&mut telex, "Its "), "Ít ");
+
+        let mut vni = Engine::new(EngineConfig {
+            method: InputMethod::Vni,
+            ..EngineConfig::default()
+        });
+        assert_eq!(type_word(&mut vni, "Yen61 "), "Yến ");
+    }
