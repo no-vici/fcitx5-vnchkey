@@ -1879,6 +1879,40 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
     /// Backspace out of order, resulting in swallowed characters or mangled words (e.g. "T ờiơ").
     /// Splitting Backspaces into Stage 1, followed by a 1-2ms micro-pause, guarantees that
     /// the host application has fully cleared the old characters before Stage 2 injects the new glyphs.
+    unsafe fn emit_forward_deletes(count: usize) {
+        if count == 0 {
+            return;
+        }
+        let mut inputs: Vec<INPUT> = Vec::with_capacity(count * 2);
+        for _ in 0..count {
+            inputs.push(INPUT {
+                r#type: INPUT_KEYBOARD,
+                Anonymous: INPUT_0 {
+                    ki: KEYBDINPUT {
+                        wVk: VK_DELETE,
+                        wScan: 0x53,
+                        dwFlags: KEYEVENTF_EXTENDEDKEY,
+                        time: 0,
+                        dwExtraInfo: VNCHARKEY_INJECTED_TAG,
+                    },
+                },
+            });
+            inputs.push(INPUT {
+                r#type: INPUT_KEYBOARD,
+                Anonymous: INPUT_0 {
+                    ki: KEYBDINPUT {
+                        wVk: VK_DELETE,
+                        wScan: 0x53,
+                        dwFlags: KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP,
+                        time: 0,
+                        dwExtraInfo: VNCHARKEY_INJECTED_TAG,
+                    },
+                },
+            });
+        }
+        SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
+    }
+
     unsafe fn emit_output(backspaces: usize, commit_text: &str) {
         let utf16: Vec<u16> = commit_text.encode_utf16().collect();
         if backspaces == 0 && utf16.is_empty() {
@@ -2286,6 +2320,9 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                     let cb = st.caret_back;
                     if let Some(edit) = st.engine.edit_at_caret_diff(cb, ch) {
                         st.caret_back = edit.new_caret_back;
+                        if edit.forward_deletes > 0 {
+                            emit_forward_deletes(edit.forward_deletes);
+                        }
                         if edit.backspaces > 0 || !edit.commit_text.is_empty() {
                             emit_output(edit.backspaces, &edit.commit_text);
                         }

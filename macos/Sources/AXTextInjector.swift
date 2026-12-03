@@ -34,12 +34,16 @@ final class AXTextInjector {
         }
 
         let currentText: String
-        if let cached = lastWrittenText {
+        if let cached = lastWrittenText, isCaretAtEnd(element: element, textLenUtf16: cached.utf16.count) {
             currentText = cached
         } else {
+            lastWrittenText = nil
             var valueRef: CFTypeRef?
             let err = AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &valueRef)
             guard err == .success, let str = valueRef as? String else {
+                return false
+            }
+            if !isCaretAtEnd(element: element, textLenUtf16: str.utf16.count) {
                 return false
             }
             currentText = str
@@ -64,6 +68,23 @@ final class AXTextInjector {
 
         lastWrittenText = updated
         return true
+    }
+
+    private func isCaretAtEnd(element: AXUIElement, textLenUtf16: Int) -> Bool {
+        var rangeRef: CFTypeRef?
+        let err = AXUIElementCopyAttributeValue(
+            element,
+            kAXSelectedTextRangeAttribute as CFString,
+            &rangeRef
+        )
+        guard err == .success, let ref = rangeRef else {
+            return false
+        }
+        var range = CFRange(location: 0, length: 0)
+        guard AXValueGetValue(ref as! AXValue, .cfRange, &range) else {
+            return false
+        }
+        return range.length == 0 && range.location == textLenUtf16
     }
 
     private func focusedTextElement() -> AXUIElement? {

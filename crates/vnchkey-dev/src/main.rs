@@ -278,7 +278,7 @@ fn regex_lite_replace(haystack: &str, pattern: &str, replacement: &str, max_repl
         return result;
     }
 
-    if pattern.starts_with("project(fcitx5-vnchkey-addon VERSION") {
+    if pattern.starts_with(r"project\(fcitx5-vnchkey-addon VERSION") {
         let mut result = String::new();
         for line in haystack.lines() {
             if line.contains("project(fcitx5-vnchkey-addon VERSION") {
