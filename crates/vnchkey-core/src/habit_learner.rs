@@ -144,6 +144,11 @@ impl HabitLearner {
         let clean = word.trim().to_lowercase();
         self.promoted_words.remove(&clean);
         self.correction_counts.remove(&clean);
+        if let Some(ref path) = self.log_path {
+            if let Ok(mut file) = fs::OpenOptions::new().create(true).append(true).open(path) {
+                let _ = writeln!(file, "0\tUNLEARN\t{}\t\t0\tUNLEARNED", clean);
+            }
+        }
     }
 
     /// Configures the habit log file path and replays historical correction counts from disk.
@@ -154,6 +159,8 @@ impl HabitLearner {
 
     /// Reads historical correction events from the habit log file to warm up in-memory counters.
     fn load_counts_from_log(&mut self, path: &str) {
+        self.correction_counts.clear();
+        self.promoted_words.clear();
         let Ok(content) = fs::read_to_string(path) else {
             return;
         };
@@ -165,10 +172,13 @@ impl HabitLearner {
             // Format: timestamp_ms\tKIND\traw_word\taccented_word\tcount\tSTATUS
             let mut parts = line.split('\t');
             let _ts = parts.next();
-            let _kind = parts.next();
+            let kind = parts.next();
             if let Some(raw) = parts.next() {
                 let clean = raw.trim().to_lowercase();
-                if clean.len() >= 2 {
+                if kind == Some("UNLEARN") {
+                    self.promoted_words.remove(&clean);
+                    self.correction_counts.remove(&clean);
+                } else if clean.len() >= 2 {
                     let entry = self.correction_counts.entry(clean.clone()).or_insert(0);
                     *entry = entry.saturating_add(1);
                     if self.promote_threshold > 0 && *entry >= self.promote_threshold {

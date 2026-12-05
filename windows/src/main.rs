@@ -1056,7 +1056,12 @@ mod win_app {
                 out.push_str(&format!("{}={}\n", k, v));
             }
         }
-        let _ = fs::write(&path, out);
+        if let Err(e) = fs::write(&path, out) {
+            let err_msg = to_wstring(&format!("Không thể lưu cấu hình vào {}:\n{}", path.display(), e));
+            let title = to_wstring("VnCharKey Settings");
+            MessageBoxW(hwnd, err_msg.as_ptr(), title.as_ptr(), MB_OK | MB_ICONERROR);
+            return;
+        }
         notify_running_instance_reload();
 
         let msg = to_wstring("Đã lưu cấu hình. Ứng dụng VnCharKey đang chạy sẽ tự tải lại.");

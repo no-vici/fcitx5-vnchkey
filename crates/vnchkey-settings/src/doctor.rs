@@ -394,7 +394,7 @@ pub fn scan_electron_processes(is_wayland: bool) -> Vec<ElectronProcReport> {
             exe_name: app_label.to_string(),
             has_wayland_ime_flag: has_wayland_ime,
             cmdline_preview: if full_cmd.len() > 90 {
-                format!("{}...", &full_cmd[..90])
+                format!("{}...", full_cmd.chars().take(90).collect::<String>())
             } else {
                 full_cmd
             },

@@ -2132,7 +2132,14 @@ class VnchKeyIPCServer {
             if bytesRead > 0 {
                 let cmd = String(decoding: buffer[0..<bytesRead], as: UTF8.self)
                 self.onCommand(cmd)
-                let reply = "OK\n"
+                let trimmedCmd = cmd.trimmingCharacters(in: .whitespacesAndNewlines)
+                let reply: String
+                if trimmedCmd == "status" {
+                    let enabled = UserDefaults.standard.object(forKey: "vnchkey.enabled") as? Bool ?? true
+                    reply = enabled ? "ON\n" : "OFF\n"
+                } else {
+                    reply = "OK\n"
+                }
                 reply.withCString {
                     #if os(macOS)
                     var nosig: Int32 = 1
