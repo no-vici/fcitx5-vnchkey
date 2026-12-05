@@ -34,6 +34,26 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Update Homebrew Cask
+        run: |
+          DMG_PATH=$(ls macos/build/*.dmg | head -n 1)
+          SHA256=$(shasum -a 256 "$DMG_PATH" | awk '{print $1}')
+          VERSION="${GITHUB_REF_NAME#v}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+          CASK_FILE=$(ls Casks/*.rb | head -n 1)
+          if [ -n "$CASK_FILE" ] && [ -f "$CASK_FILE" ]; then
+            sed -i '' -E "s/version \"[^\"]+\"/version \"$VERSION\"/" "$CASK_FILE"
+            sed -i '' -E "s/sha256 .*/sha256 \"$SHA256\"/" "$CASK_FILE"
+            if ! git diff --quiet "$CASK_FILE"; then
+              git add "$CASK_FILE"
+              git commit -m "chore(cask): update $CASK_FILE to v$VERSION"
+              git push origin main
+            fi
+          fi
+
   build-release:
     name: Build & Package Debian/Ubuntu (.deb)
     runs-on: ubuntu-22.04

@@ -27,6 +27,7 @@ EXCLUDE_DIRS = {
     ".vscode",
     ".cache",
     "debian/.debhelper",
+    "Casks",
 }
 
 EXCLUDE_EXTENSIONS = {
