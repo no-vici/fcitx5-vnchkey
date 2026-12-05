@@ -1915,7 +1915,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                 },
             });
         }
-        SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
+        SendInput(inputs.len() as u32, inputs.as_ptr(), std::mem::size_of::<INPUT>() as i32);
     }
 
     unsafe fn emit_output(backspaces: usize, commit_text: &str) {

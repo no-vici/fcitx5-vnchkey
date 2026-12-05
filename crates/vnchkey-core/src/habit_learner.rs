@@ -43,6 +43,12 @@ impl CorrectionKind {
     }
 }
 
+#[cfg(not(test))]
+enum LogMsg {
+    Write(String, String, u64),
+    Flush(std::sync::mpsc::SyncSender<()>),
+}
+
 /// Adaptive habit learner tracking correction counts and managing persistent whitelist & habit log.
 #[derive(Debug, Clone)]
 pub struct HabitLearner {
@@ -159,6 +165,8 @@ impl HabitLearner {
 
     /// Reads historical correction events from the habit log file to warm up in-memory counters.
     fn load_counts_from_log(&mut self, path: &str) {
+        #[cfg(not(test))]
+        Self::flush_log_worker();
         self.correction_counts.clear();
         self.promoted_words.clear();
         let Ok(content) = fs::read_to_string(path) else {
@@ -316,29 +324,11 @@ impl HabitLearner {
 
         #[cfg(not(test))]
         {
-            static LOG_TX: std::sync::OnceLock<std::sync::mpsc::Sender<(String, String, u64)>> =
-                std::sync::OnceLock::new();
-            let tx = LOG_TX.get_or_init(|| {
-                let (tx, rx) = std::sync::mpsc::channel::<(String, String, u64)>();
-                std::thread::spawn(move || {
-                    while let Ok((path_str, entry_line, max_bytes)) = rx.recv() {
-                        let p = Path::new(&path_str);
-                        if let Some(parent) = p.parent() {
-                            let _ = fs::create_dir_all(parent);
-                        }
-                        if let Ok(meta) = fs::metadata(p) {
-                            if meta.len() >= max_bytes {
-                                Self::rotate_log_file_static(p);
-                            }
-                        }
-                        if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(p) {
-                            let _ = file.write_all(entry_line.as_bytes());
-                        }
-                    }
-                });
-                tx
-            });
-            let _ = tx.send((log_path.clone(), line, self.max_log_bytes));
+            let _ = Self::log_sender().send(LogMsg::Write(
+                log_path.clone(),
+                line,
+                self.max_log_bytes,
+            ));
             return;
         }
 
@@ -355,6 +345,49 @@ impl HabitLearner {
             if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
                 let _ = file.write_all(line.as_bytes());
             }
+        }
+    }
+
+    #[cfg(not(test))]
+    fn log_sender() -> &'static std::sync::mpsc::Sender<LogMsg> {
+        static LOG_TX: std::sync::OnceLock<std::sync::mpsc::Sender<LogMsg>> =
+            std::sync::OnceLock::new();
+        LOG_TX.get_or_init(|| {
+            let (tx, rx) = std::sync::mpsc::channel::<LogMsg>();
+            std::thread::spawn(move || {
+                while let Ok(msg) = rx.recv() {
+                    match msg {
+                        LogMsg::Write(path_str, entry_line, max_bytes) => {
+                            let p = Path::new(&path_str);
+                            if let Some(parent) = p.parent() {
+                                let _ = fs::create_dir_all(parent);
+                            }
+                            if let Ok(meta) = fs::metadata(p) {
+                                if meta.len() >= max_bytes {
+                                    Self::rotate_log_file_static(p);
+                                }
+                            }
+                            if let Ok(mut file) =
+                                OpenOptions::new().create(true).append(true).open(p)
+                            {
+                                let _ = file.write_all(entry_line.as_bytes());
+                            }
+                        }
+                        LogMsg::Flush(ack) => {
+                            let _ = ack.send(());
+                        }
+                    }
+                }
+            });
+            tx
+        })
+    }
+
+    #[cfg(not(test))]
+    fn flush_log_worker() {
+        let (ack_tx, ack_rx) = std::sync::mpsc::sync_channel(1);
+        if Self::log_sender().send(LogMsg::Flush(ack_tx)).is_ok() {
+            let _ = ack_rx.recv();
         }
     }
 
