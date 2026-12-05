@@ -287,17 +287,8 @@ impl HabitLearner {
         let Some(ref log_path) = self.log_path else {
             return;
         };
+        #[cfg(test)]
         let path = Path::new(log_path);
-        if let Some(parent) = path.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-
-        // Check log file size against max_log_bytes (default 100 MB)
-        if let Ok(meta) = fs::metadata(path) {
-            if meta.len() >= self.max_log_bytes {
-                self.rotate_log_file(path);
-            }
-        }
 
         let status = if promoted {
             "WHITELISTED"
@@ -313,22 +304,62 @@ impl HabitLearner {
             0
         };
 
-        if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
-            let _ = writeln!(
-                file,
-                "{}\t{}\t{}\t{}\tcount={}\t{}",
-                ts,
-                kind.as_str(),
-                clean_raw,
-                accented.trim(),
-                count,
-                status
-            );
+        let line = format!(
+            "{}\t{}\t{}\t{}\tcount={}\t{}\n",
+            ts,
+            kind.as_str(),
+            clean_raw,
+            accented.trim(),
+            count,
+            status
+        );
+
+        #[cfg(not(test))]
+        {
+            static LOG_TX: std::sync::OnceLock<std::sync::mpsc::Sender<(String, String, u64)>> =
+                std::sync::OnceLock::new();
+            let tx = LOG_TX.get_or_init(|| {
+                let (tx, rx) = std::sync::mpsc::channel::<(String, String, u64)>();
+                std::thread::spawn(move || {
+                    while let Ok((path_str, entry_line, max_bytes)) = rx.recv() {
+                        let p = Path::new(&path_str);
+                        if let Some(parent) = p.parent() {
+                            let _ = fs::create_dir_all(parent);
+                        }
+                        if let Ok(meta) = fs::metadata(p) {
+                            if meta.len() >= max_bytes {
+                                Self::rotate_log_file_static(p);
+                            }
+                        }
+                        if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(p) {
+                            let _ = file.write_all(entry_line.as_bytes());
+                        }
+                    }
+                });
+                tx
+            });
+            let _ = tx.send((log_path.clone(), line, self.max_log_bytes));
+            return;
+        }
+
+        #[cfg(test)]
+        {
+            if let Some(parent) = path.parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            if let Ok(meta) = fs::metadata(path) {
+                if meta.len() >= self.max_log_bytes {
+                    Self::rotate_log_file_static(path);
+                }
+            }
+            if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
+                let _ = file.write_all(line.as_bytes());
+            }
         }
     }
 
     /// FIFO rotation when the log reaches `max_log_bytes` (100 MB): keeps the newest 70% of lines.
-    fn rotate_log_file(&self, path: &Path) {
+    fn rotate_log_file_static(path: &Path) {
         if let Ok(bytes) = fs::read(path) {
             let keep_from = bytes.len() * 3 / 10; // Drop oldest 30%, keep newest 70%
             if let Some(nl_offset) = bytes[keep_from..].iter().position(|&b| b == b'\n') {

@@ -227,6 +227,17 @@ mod tests {
     }
 
     #[test]
+    fn test_loanword_p_and_oong_phonology() {
+        for word in ["pác", "pin", "pô", "xoong", "boong"] {
+            assert!(
+                !has_phonology_violation(word),
+                "Expected '{}' not to trigger phonology violation",
+                word
+            );
+        }
+    }
+
+    #[test]
     fn test_tay_nguyen_and_rare_words_dictionary() {
         // Apostrophe normalization
         assert_eq!(normalize_apostrophe("M’Đrắk"), "M'Đrắk");
