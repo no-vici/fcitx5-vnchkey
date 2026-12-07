@@ -50,6 +50,7 @@ pub struct VnchkeyConfig {
     pub allow_vietnamese_in_backtick: bool,
     #[serde(default)]
     pub sentence_momentum: bool,
+    pub allow_foreign_consonants: bool,
     #[serde(default)]
     pub math_context: bool,
     #[serde(default)]
@@ -113,6 +114,7 @@ impl Default for VnchkeyConfig {
             developer_mode: true,
             allow_vietnamese_in_backtick: false,
             sentence_momentum: false,
+            allow_foreign_consonants: true,
             math_context: false,
             collision_prefers_vietnamese: false,
             frequency_disambiguation: false,
@@ -281,6 +283,7 @@ impl ConfigManager {
             if let Some(v) = map.get("DeveloperMode") { cfg.developer_mode = v.eq_ignore_ascii_case("true"); }
             if let Some(v) = map.get("AllowVietnameseInBacktick") { cfg.allow_vietnamese_in_backtick = v.eq_ignore_ascii_case("true"); }
             if let Some(v) = map.get("SentenceMomentum") { cfg.sentence_momentum = v.eq_ignore_ascii_case("true"); }
+            if let Some(v) = map.get("AllowForeignConsonants") { cfg.allow_foreign_consonants = v.eq_ignore_ascii_case("true"); }
             if let Some(v) = map.get("MathContext") { cfg.math_context = v.eq_ignore_ascii_case("true"); }
             if let Some(v) = map.get("CollisionPrefersVietnamese") { cfg.collision_prefers_vietnamese = v.eq_ignore_ascii_case("true"); }
             if let Some(v) = map.get("FrequencyDisambiguation") { cfg.frequency_disambiguation = v.eq_ignore_ascii_case("true"); }
@@ -347,6 +350,7 @@ impl ConfigManager {
         lines.push(format!("DeveloperMode={}", if cfg.developer_mode { "True" } else { "False" }));
         lines.push(format!("AllowVietnameseInBacktick={}", if cfg.allow_vietnamese_in_backtick { "True" } else { "False" }));
         lines.push(format!("SentenceMomentum={}", if cfg.sentence_momentum { "True" } else { "False" }));
+        lines.push(format!("AllowForeignConsonants={}", if cfg.allow_foreign_consonants { "True" } else { "False" }));
         lines.push(format!("MathContext={}", if cfg.math_context { "True" } else { "False" }));
         lines.push(format!("CollisionPrefersVietnamese={}", if cfg.collision_prefers_vietnamese { "True" } else { "False" }));
         lines.push(format!("FrequencyDisambiguation={}", if cfg.frequency_disambiguation { "True" } else { "False" }));

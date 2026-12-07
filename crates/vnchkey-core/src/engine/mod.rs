@@ -109,6 +109,8 @@ pub struct EngineConfig {
     pub collision_prefers_vietnamese: bool,
     /// Use English/Vietnamese frequency data at word boundaries for ambiguous collisions. Defaults to false.
     pub frequency_disambiguation: bool,
+    /// Allow foreign initial consonants (`f`, `w`, `z`, `dz`) for teen-code / slang typing. Defaults to false.
+    pub allow_foreign_consonants: bool,
 }
 
 impl Default for EngineConfig {
@@ -144,6 +146,7 @@ impl Default for EngineConfig {
             math_context: false,
             collision_prefers_vietnamese: false,
             frequency_disambiguation: false,
+            allow_foreign_consonants: true,
             macro_preview: false,
         }
     }
@@ -876,6 +879,16 @@ impl Engine {
     /// Returns whether Sentence Momentum is enabled.
     pub fn sentence_momentum(&self) -> bool {
         self.config.sentence_momentum
+    }
+
+    /// Enables or disables foreign initial consonants (`f`, `w`, `z`, `dz`).
+    pub fn set_allow_foreign_consonants(&mut self, enabled: bool) {
+        self.config.allow_foreign_consonants = enabled;
+    }
+
+    /// Returns whether foreign initial consonants (`f`, `w`, `z`, `dz`) are enabled.
+    pub fn allow_foreign_consonants(&self) -> bool {
+        self.config.allow_foreign_consonants
     }
 
     /// Enables or disables Math Context (preserve English for ambiguous collision words after math function anchors).
@@ -1719,6 +1732,7 @@ impl Engine {
 
     /// Process a key press event.
     pub fn process_key(&mut self, mut ch: char, timestamp_ms: f64) -> EngineOutput {
+        crate::telex::set_allow_foreign_consonants(self.config.allow_foreign_consonants);
         self.last_completed_word = None;
 
         // Keystroke Idle Timeout:

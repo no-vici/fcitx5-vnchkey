@@ -859,20 +859,39 @@ fn norm_onset_char(c: char) -> char {
     }
 }
 
+thread_local! {
+    static ALLOW_FOREIGN_CONSONANTS: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+}
+
+/// Sets whether foreign initial consonants (`f`, `w`, `z`, `dz`) are allowed on the current thread.
+pub fn set_allow_foreign_consonants(enabled: bool) {
+    ALLOW_FOREIGN_CONSONANTS.with(|c| c.set(enabled));
+}
+
+/// Returns whether foreign initial consonants (`f`, `w`, `z`, `dz`) are allowed on the current thread.
+pub fn allow_foreign_consonants() -> bool {
+    ALLOW_FOREIGN_CONSONANTS.with(|c| c.get())
+}
+
 /// Checks if `chars` form a valid Vietnamese onset consonant cluster.
 pub fn is_valid_vietnamese_onset(chars: &[char]) -> bool {
+    let allow_foreign = allow_foreign_consonants();
     match chars.len() {
         0 => true,
-        1 => matches!(
-            norm_onset_char(chars[0]),
-            'b' | 'c' | 'd' | 'đ' | 'g' | 'h' | 'k' | 'l' | 'm' | 'n' | 'p' | 'q' | 'r'
-                | 's' | 't' | 'v' | 'x' | 'z'
-        ),
-        2 => matches!(
-            (norm_onset_char(chars[0]), norm_onset_char(chars[1])),
-            ('c', 'h')
-                | ('d', 'z')
-                | ('g', 'h')
+        1 => {
+            let c = norm_onset_char(chars[0]);
+            matches!(
+                c,
+                'b' | 'c' | 'd' | 'đ' | 'g' | 'h' | 'k' | 'l' | 'm' | 'n' | 'p' | 'q' | 'r'
+                    | 's' | 't' | 'v' | 'x'
+            ) || (allow_foreign && matches!(c, 'f' | 'w' | 'z'))
+        }
+        2 => {
+            let pair = (norm_onset_char(chars[0]), norm_onset_char(chars[1]));
+            matches!(
+                pair,
+                ('c', 'h')
+                    | ('g', 'h')
                 | ('g', 'i')
                 | ('k', 'h')
                 | ('n', 'g')
@@ -901,7 +920,8 @@ pub fn is_valid_vietnamese_onset(chars: &[char]) -> bool {
                 | ('h', '\'')
                 | ('r', '\'')
                 | ('d', '\'')
-        ),
+            ) || (allow_foreign && pair == ('d', 'z'))
+        }
         3 => matches!(
             (
                 norm_onset_char(chars[0]),

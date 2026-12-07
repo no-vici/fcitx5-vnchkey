@@ -959,6 +959,8 @@ void VnchkeyEngine::loadConfig() {
                 config_allow_vietnamese_in_backtick_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
             } else if (line.rfind("SentenceMomentum=", 0) == 0) {
                 config_sentence_momentum_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
+            } else if (line.rfind("AllowForeignConsonants=", 0) == 0) {
+                config_allow_foreign_consonants_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
             } else if (line.rfind("MathContext=", 0) == 0) {
                 config_math_context_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
             } else if (line.rfind("CollisionPrefersVietnamese=", 0) == 0) {
@@ -1014,6 +1016,7 @@ void VnchkeyEngine::loadConfig() {
         fcitx5_vnchkey_set_developer_mode(ctx, config_developer_mode_);
         fcitx5_vnchkey_set_allow_vietnamese_in_backtick(ctx, config_allow_vietnamese_in_backtick_);
         fcitx5_vnchkey_set_sentence_momentum(ctx, config_sentence_momentum_);
+        fcitx5_vnchkey_set_allow_foreign_consonants(ctx, config_allow_foreign_consonants_);
         fcitx5_vnchkey_set_math_context(ctx, config_math_context_);
         fcitx5_vnchkey_set_collision_prefers_vietnamese(ctx, config_collision_prefers_vietnamese_);
         fcitx5_vnchkey_set_frequency_disambiguation(ctx, config_frequency_disambiguation_);
@@ -1067,6 +1070,7 @@ void VnchkeyEngine::saveConfig() {
                     l.rfind("DeveloperMode=", 0) != 0 &&
                     l.rfind("AllowVietnameseInBacktick=", 0) != 0 &&
                     l.rfind("SentenceMomentum=", 0) != 0 &&
+                    l.rfind("AllowForeignConsonants=", 0) != 0 &&
                     l.rfind("MathContext=", 0) != 0 &&
                     l.rfind("CollisionPrefersVietnamese=", 0) != 0 &&
                     l.rfind("FrequencyDisambiguation=", 0) != 0 &&
@@ -1117,6 +1121,7 @@ void VnchkeyEngine::saveConfig() {
         out << "DeveloperMode=" << (config_developer_mode_ ? "True" : "False") << "\n";
         out << "AllowVietnameseInBacktick=" << (config_allow_vietnamese_in_backtick_ ? "True" : "False") << "\n";
         out << "SentenceMomentum=" << (config_sentence_momentum_ ? "True" : "False") << "\n";
+        out << "AllowForeignConsonants=" << (config_allow_foreign_consonants_ ? "True" : "False") << "\n";
         out << "MathContext=" << (config_math_context_ ? "True" : "False") << "\n";
         out << "CollisionPrefersVietnamese=" << (config_collision_prefers_vietnamese_ ? "True" : "False") << "\n";
         out << "FrequencyDisambiguation=" << (config_frequency_disambiguation_ ? "True" : "False") << "\n";

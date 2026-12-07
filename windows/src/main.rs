@@ -58,6 +58,7 @@ mod win_app {
     const ID_TOGGLE_CASE_ANCHOR: usize = 1065;
     const ID_TOGGLE_DEV_MODE: usize = 1066;
     const ID_TOGGLE_SENTENCE_MOMENTUM: usize = 1067;
+    const ID_TOGGLE_FOREIGN_CONSONANTS: usize = 1099;
     const ID_TOGGLE_MATH_CONTEXT: usize = 1068;
     const ID_TOGGLE_COLLISION_VIETNAMESE: usize = 1069;
     const ID_TOGGLE_FREQUENCY_DISAMBIGUATION: usize = 1078;
@@ -599,6 +600,10 @@ mod win_app {
                             let val = v == "true" || v == "1";
                             st.engine.set_sentence_momentum(val);
                         }
+                        "allow_foreign_consonants" => {
+                            let val = v == "true" || v == "1";
+                            st.engine.set_allow_foreign_consonants(val);
+                        }
                         "math_context" => {
                             let val = v == "true" || v == "1";
                             st.engine.set_math_context(val);
@@ -682,6 +687,7 @@ mod win_app {
              developer_mode={}\n\
              allow_vietnamese_in_backtick={}\n\
              sentence_momentum={}\n\
+             allow_foreign_consonants={}\n\
              math_context={}\n\
              collision_prefers_vietnamese={}\n\
              frequency_disambiguation={}\n\
@@ -721,6 +727,7 @@ mod win_app {
             st.engine.developer_mode(),
             st.engine.allow_vietnamese_in_backtick(),
             st.engine.sentence_momentum(),
+            st.engine.allow_foreign_consonants(),
             st.engine.math_context(),
             st.engine.collision_prefers_vietnamese(),
             st.engine.frequency_disambiguation(),
@@ -876,6 +883,7 @@ mod win_app {
     const SID_AUTO_CAP: i32 = 2022;
     const SID_CASE_ANCHOR: i32 = 2023;
     const SID_MOMENTUM: i32 = 2024;
+    const SID_FOREIGN_CONSONANTS: i32 = 2099;
     const SID_MATH: i32 = 2025;
     const SID_COLLISION_VN: i32 = 2029;
     const SID_FREQ_DISAMBIG: i32 = 2031;
@@ -1020,6 +1028,7 @@ mod win_app {
                 SID_AUTO_CAP => "auto_capitalize",
                 SID_CASE_ANCHOR => "initial_case_anchor",
                 SID_MOMENTUM => "sentence_momentum",
+                SID_FOREIGN_CONSONANTS => "allow_foreign_consonants",
                 SID_MATH => "math_context",
                 SID_COLLISION_VN => "collision_prefers_vietnamese",
                 SID_FREQ_DISAMBIG => "frequency_disambiguation",
@@ -1039,7 +1048,7 @@ mod win_app {
             "method","charset","tone_style","spell_check","auto_restore","esc_restore","bracket_transform",
             "quick_telex","quick_start_consonant","quick_end_consonant","macro_enabled","dict_enabled",
             "learn_habits","habit_threshold","initial_case_anchor","developer_mode","allow_vietnamese_in_backtick",
-            "sentence_momentum","math_context","collision_prefers_vietnamese","frequency_disambiguation","auto_space_after_punctuation","auto_capitalize",
+            "sentence_momentum","allow_foreign_consonants","math_context","collision_prefers_vietnamese","frequency_disambiguation","auto_space_after_punctuation","auto_capitalize",
             "user_vietnamese_words","backspace_by_syllable","macro_preview","per_app",
             "ctrl","shift","alt","win","vk","flip_ctrl","flip_shift","flip_alt","flip_win","flip_vk",
             "case_converter_shortcut","excluded_apps",
@@ -1191,6 +1200,7 @@ mod win_app {
         add_check("Tự viết hoa đầu câu", SID_AUTO_CAP, "auto_capitalize", false, col2, &mut yr);
         add_check("Neo viết hoa/thường đầu từ", SID_CASE_ANCHOR, "initial_case_anchor", false, col2, &mut yr);
         add_check("Sentence momentum", SID_MOMENTUM, "sentence_momentum", false, col2, &mut yr);
+        add_check("Phụ âm mở rộng (f, w, z, dz)", SID_FOREIGN_CONSONANTS, "allow_foreign_consonants", false, col2, &mut yr);
         add_check("Ngữ cảnh toán học", SID_MATH, "math_context", false, col2, &mut yr);
         add_check("Ưu tiên TV khi va chạm", SID_COLLISION_VN, "collision_prefers_vietnamese", false, col2, &mut yr);
         add_check("Phân giải va chạm theo tần suất", SID_FREQ_DISAMBIG, "frequency_disambiguation", false, col2, &mut yr);
@@ -2673,6 +2683,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                         st.engine.quick_end_consonant(),
                         st.engine.developer_mode(),
                         st.engine.sentence_momentum(),
+            st.engine.allow_foreign_consonants(),
                         st.engine.math_context(),
                         st.engine.collision_prefers_vietnamese(),
                         st.engine.frequency_disambiguation(),
@@ -2690,6 +2701,8 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
         AppendMenuW(advanced_sub, MF_STRING | if case_anchor { MF_CHECKED } else { 0 }, ID_TOGGLE_CASE_ANCHOR, to_wstring("Đồng nhất chữ hoa theo chữ cái đầu (Được, được)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if dev_mode { MF_CHECKED } else { 0 }, ID_TOGGLE_DEV_MODE, to_wstring("Chế độ Code (Tự ngắt dấu trong `code`)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if sentence_momentum { MF_CHECKED } else { 0 }, ID_TOGGLE_SENTENCE_MOMENTUM, to_wstring("Sentence Momentum (giữ tiếng Anh trong câu song ngữ)").as_ptr());
+        let allow_foreign = STATE.with(|s| s.borrow().as_ref().map(|st| st.engine.allow_foreign_consonants()).unwrap_or(false));
+        AppendMenuW(advanced_sub, MF_STRING | if allow_foreign { MF_CHECKED } else { 0 }, ID_TOGGLE_FOREIGN_CONSONANTS, to_wstring("Phụ âm đầu mở rộng (f, w, z, dz)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if math_context { MF_CHECKED } else { 0 }, ID_TOGGLE_MATH_CONTEXT, to_wstring("Math Context (giữ tiếng Anh sau sin/cos/tan)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if collision_prefers_vietnamese { MF_CHECKED } else { 0 }, ID_TOGGLE_COLLISION_VIETNAMESE, to_wstring("Ưu tiên tiếng Việt khi từ va chạm (list → lít)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if frequency_disambiguation { MF_CHECKED } else { 0 }, ID_TOGGLE_FREQUENCY_DISAMBIGUATION, to_wstring("Phân giải va chạm theo tần suất (thử nghiệm)").as_ptr());
@@ -2986,6 +2999,11 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                         ID_TOGGLE_SENTENCE_MOMENTUM => {
                             let val = !st.engine.sentence_momentum();
                             st.engine.set_sentence_momentum(val);
+                            save_app_config(&st);
+                        }
+                        ID_TOGGLE_FOREIGN_CONSONANTS => {
+                            let val = !st.engine.allow_foreign_consonants();
+                            st.engine.set_allow_foreign_consonants(val);
                             save_app_config(&st);
                         }
                         ID_TOGGLE_MATH_CONTEXT => {

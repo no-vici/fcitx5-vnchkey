@@ -790,6 +790,12 @@ impl SettingsApp {
         ui.add_space(6.0);
 
         ui.checkbox(
+            &mut self.config.allow_foreign_consonants,
+            "Phụ âm đầu mở rộng (f, w, z, dz): Cho phép bỏ dấu với phụ âm ngoại lai (ví dụ: fải, zui, dzậy). Mặc định TẮT để bảo vệ tiếng Anh.",
+        );
+        ui.add_space(6.0);
+
+        ui.checkbox(
             &mut self.config.collision_prefers_vietnamese,
             "Ưu tiên Tiếng Việt khi từ va chạm (list → lít, last → lát). Mặc định TẮT để giữ hành vi hiện tại.",
         );

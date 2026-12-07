@@ -163,6 +163,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         km.setDeveloperMode(devModeVal)
         km.setAllowVietnameseInBacktick(defaults.bool(forKey: "vnchkey.allowVietnameseInBacktick"))
         km.setSentenceMomentum(defaults.bool(forKey: "vnchkey.sentenceMomentum"))
+        km.setAllowForeignConsonants(defaults.object(forKey: "vnchkey.allowForeignConsonants") as? Bool ?? true)
         km.setMathContext(defaults.bool(forKey: "vnchkey.mathContext"))
         km.setCollisionPrefersVietnamese(defaults.bool(forKey: "vnchkey.collisionPrefersVietnamese"))
         km.setFrequencyDisambiguation(defaults.bool(forKey: "vnchkey.frequencyDisambiguation"))
@@ -356,6 +357,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let sentenceMomentumItem = NSMenuItem(title: "Sentence Momentum (giữ tiếng Anh trong câu song ngữ)", action: #selector(toggleSentenceMomentum(_:)), keyEquivalent: "")
         sentenceMomentumItem.state = km.getSentenceMomentum() ? .on : .off
         advancedMenu.addItem(sentenceMomentumItem)
+
+        let foreignConsonantsItem = NSMenuItem(title: "Phụ âm đầu mở rộng (f, w, z, dz)", action: #selector(toggleAllowForeignConsonants(_:)), keyEquivalent: "")
+        foreignConsonantsItem.state = (defaults.object(forKey: "vnchkey.allowForeignConsonants") as? Bool ?? true) ? .on : .off
+        advancedMenu.addItem(foreignConsonantsItem)
 
         let mathContextItem = NSMenuItem(title: "Math Context (giữ tiếng Anh sau sin/cos/tan)", action: #selector(toggleMathContext(_:)), keyEquivalent: "")
         mathContextItem.state = km.getMathContext() ? .on : .off
@@ -694,6 +699,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let next = !km.getSentenceMomentum()
         defaults.set(next, forKey: "vnchkey.sentenceMomentum")
         km.setSentenceMomentum(next)
+        rebuildMenu()
+        syncDashboardControls()
+    }
+
+    @objc func toggleAllowForeignConsonants(_ sender: NSMenuItem) {
+        guard let km = keyManager else { return }
+        let next = !(defaults.object(forKey: "vnchkey.allowForeignConsonants") as? Bool ?? true)
+        defaults.set(next, forKey: "vnchkey.allowForeignConsonants")
+        km.setAllowForeignConsonants(next)
         rebuildMenu()
         syncDashboardControls()
     }

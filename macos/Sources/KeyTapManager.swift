@@ -497,6 +497,12 @@ public class KeyTapManager {
         }
     }
 
+    public func setAllowForeignConsonants(_ enabled: Bool) {
+        if let engine = self.engine {
+            fcitx5_vnchkey_set_allow_foreign_consonants(engine, enabled)
+        }
+    }
+
     public func getSentenceMomentum() -> Bool {
         guard let engine = self.engine else { return false }
         return fcitx5_vnchkey_get_sentence_momentum(engine)

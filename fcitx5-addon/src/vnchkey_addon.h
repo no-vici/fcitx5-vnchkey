@@ -86,6 +86,7 @@ extern "C" {
     void fcitx5_vnchkey_set_allow_vietnamese_in_backtick(void* ctx, bool enabled);
     bool fcitx5_vnchkey_get_allow_vietnamese_in_backtick(const void* ctx);
     void fcitx5_vnchkey_set_sentence_momentum(void* ctx, bool enabled);
+    void fcitx5_vnchkey_set_allow_foreign_consonants(void* ctx, bool enabled);
     bool fcitx5_vnchkey_get_sentence_momentum(const void* ctx);
     void fcitx5_vnchkey_set_math_context(void* ctx, bool enabled);
     bool fcitx5_vnchkey_get_math_context(const void* ctx);
@@ -168,6 +169,7 @@ private:
     bool config_developer_mode_ = true;
     bool config_allow_vietnamese_in_backtick_ = false;
     bool config_sentence_momentum_ = false;
+    bool config_allow_foreign_consonants_ = true;
     bool config_math_context_ = false;
     bool config_collision_prefers_vietnamese_ = false;
     bool config_frequency_disambiguation_ = false;
