@@ -115,7 +115,7 @@ pub const DEFAULT_ENGLISH_WORDS: &[&str] = &[
     "wound", "wrap", "wrapper", "wrath", "wreck", "wrestle", "wrist", "write", "writer",
     "writing", "written", "wrong",
     // Telex trap: words with 'f' (huyền)
-    "face", "fact", "fail", "fair", "fall", "false", "farm", "fast", "feat",
+    "face", "fact", "fail", "fall", "false", "farm", "fast", "feat",
     "feed", "feel", "feet", "fell", "felt", "few", "figma", "file", "fill",
     "film", "find", "fine", "fire", "firefox", "firm", "first", "fish", "fit",
     "five", "flat", "flight", "floor", "flow", "fly", "folk", "font", "food",
