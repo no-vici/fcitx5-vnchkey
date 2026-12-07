@@ -791,7 +791,7 @@ impl SettingsApp {
 
         ui.checkbox(
             &mut self.config.allow_foreign_consonants,
-            "Phụ âm đầu mở rộng (f, w, z, dz): Cho phép bỏ dấu với phụ âm ngoại lai (ví dụ: fải, zui, dzậy). Mặc định TẮT để bảo vệ tiếng Anh.",
+            "Phụ âm đầu mở rộng (f, w, z, dz): Cho phép bỏ dấu với phụ âm ngoại lai (ví dụ: fải, zui, dzậy). Mặc định BẬT (tắt nếu muốn bảo vệ tiếng Anh tối đa).",
         );
         ui.add_space(6.0);
 
