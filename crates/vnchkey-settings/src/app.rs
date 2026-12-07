@@ -81,18 +81,22 @@ impl SettingsApp {
 
         // Widgets styling
         visuals.widgets.noninteractive.bg_fill = egui::Color32::from_rgb(0x1e, 0x1e, 0x2d);
-        visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0xcd, 0xd6, 0xf4));
+        visuals.widgets.noninteractive.fg_stroke =
+            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0xcd, 0xd6, 0xf4));
 
         visuals.widgets.inactive.bg_fill = egui::Color32::from_rgb(0x25, 0x28, 0x39);
-        visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x3b, 0x3e, 0x52));
+        visuals.widgets.inactive.bg_stroke =
+            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x3b, 0x3e, 0x52));
         visuals.widgets.inactive.corner_radius = egui::CornerRadius::same(6);
 
         visuals.widgets.hovered.bg_fill = egui::Color32::from_rgb(0x38, 0x3a, 0x54);
-        visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x58, 0x56, 0xd6));
+        visuals.widgets.hovered.bg_stroke =
+            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x58, 0x56, 0xd6));
         visuals.widgets.hovered.corner_radius = egui::CornerRadius::same(6);
 
         visuals.widgets.active.bg_fill = egui::Color32::from_rgb(0x58, 0x56, 0xd6);
-        visuals.widgets.active.bg_stroke = egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x58, 0x56, 0xd6));
+        visuals.widgets.active.bg_stroke =
+            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x58, 0x56, 0xd6));
         visuals.widgets.active.corner_radius = egui::CornerRadius::same(6);
 
         cc.egui_ctx.set_visuals(visuals);
@@ -167,7 +171,8 @@ impl SettingsApp {
         let ok4 = ConfigManager::save_app_modes(&self.app_modes).is_ok();
 
         if ok1 && ok2 && ok3 && ok4 {
-            self.status_message = Some(("Cài đặt đã được lưu và cập nhật Fcitx5!".to_string(), true));
+            self.status_message =
+                Some(("Cài đặt đã được lưu và cập nhật Fcitx5!".to_string(), true));
             true
         } else {
             self.status_message = Some(("Đã xảy ra lỗi khi lưu cấu hình!".to_string(), false));
@@ -197,7 +202,10 @@ impl eframe::App for SettingsApp {
                 egui::Frame::new()
                     .fill(egui::Color32::from_rgb(0x18, 0x18, 0x25))
                     .inner_margin(egui::Margin::symmetric(20, 12))
-                    .stroke(egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x28, 0x2a, 0x36))),
+                    .stroke(egui::Stroke::new(
+                        1.0_f32,
+                        egui::Color32::from_rgb(0x28, 0x2a, 0x36),
+                    )),
             )
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
@@ -207,7 +215,8 @@ impl eframe::App for SettingsApp {
                         self.macros = ConfigManager::load_macros();
                         self.dictionary = ConfigManager::load_dictionary();
                         self.app_modes = ConfigManager::load_app_modes();
-                        self.status_message = Some(("Đã khôi phục cài đặt gốc mặc định!".to_string(), true));
+                        self.status_message =
+                            Some(("Đã khôi phục cài đặt gốc mặc định!".to_string(), true));
                     }
 
                     if let Some((msg, is_success)) = &self.status_message {
@@ -217,22 +226,48 @@ impl eframe::App for SettingsApp {
                         } else {
                             egui::Color32::from_rgb(0xf3, 0x8b, 0xa8)
                         };
-                        let (icon_rect, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
+                        let (icon_rect, _) =
+                            ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
                         let c = icon_rect.center();
                         let stroke = egui::Stroke::new(2.0_f32, color);
                         if *is_success {
-                            ui.painter().line_segment([egui::pos2(c.x - 5.0, c.y + 0.5), egui::pos2(c.x - 1.5, c.y + 4.0)], stroke);
-                            ui.painter().line_segment([egui::pos2(c.x - 1.5, c.y + 4.0), egui::pos2(c.x + 5.5, c.y - 3.5)], stroke);
+                            ui.painter().line_segment(
+                                [
+                                    egui::pos2(c.x - 5.0, c.y + 0.5),
+                                    egui::pos2(c.x - 1.5, c.y + 4.0),
+                                ],
+                                stroke,
+                            );
+                            ui.painter().line_segment(
+                                [
+                                    egui::pos2(c.x - 1.5, c.y + 4.0),
+                                    egui::pos2(c.x + 5.5, c.y - 3.5),
+                                ],
+                                stroke,
+                            );
                         } else {
-                            ui.painter().line_segment([egui::pos2(c.x - 4.0, c.y - 4.0), egui::pos2(c.x + 4.0, c.y + 4.0)], stroke);
-                            ui.painter().line_segment([egui::pos2(c.x + 4.0, c.y - 4.0), egui::pos2(c.x - 4.0, c.y + 4.0)], stroke);
+                            ui.painter().line_segment(
+                                [
+                                    egui::pos2(c.x - 4.0, c.y - 4.0),
+                                    egui::pos2(c.x + 4.0, c.y + 4.0),
+                                ],
+                                stroke,
+                            );
+                            ui.painter().line_segment(
+                                [
+                                    egui::pos2(c.x + 4.0, c.y - 4.0),
+                                    egui::pos2(c.x - 4.0, c.y + 4.0),
+                                ],
+                                stroke,
+                            );
                         }
                         ui.colored_label(color, msg);
                     }
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         // Primary OK Button with custom vector checkmark (no tofu box)
-                        let (ok_rect, ok_resp) = ui.allocate_exact_size(egui::vec2(118.0, 28.0), egui::Sense::click());
+                        let (ok_rect, ok_resp) =
+                            ui.allocate_exact_size(egui::vec2(118.0, 28.0), egui::Sense::click());
                         let ok_bg = if ok_resp.is_pointer_button_down_on() {
                             egui::Color32::from_rgb(0x48, 0x46, 0xc0)
                         } else if ok_resp.hovered() {
@@ -240,18 +275,25 @@ impl eframe::App for SettingsApp {
                         } else {
                             egui::Color32::from_rgb(0x58, 0x56, 0xd6)
                         };
-                        ui.painter().rect_filled(ok_rect, egui::CornerRadius::same(6), ok_bg);
+                        ui.painter()
+                            .rect_filled(ok_rect, egui::CornerRadius::same(6), ok_bg);
 
                         // Vector checkmark on left of OK button
                         let ck_x = ok_rect.left() + 16.0;
                         let ck_y = ok_rect.center().y;
                         let ck_stroke = egui::Stroke::new(1.8_f32, egui::Color32::WHITE);
                         ui.painter().line_segment(
-                            [egui::pos2(ck_x - 4.0, ck_y + 0.5), egui::pos2(ck_x - 1.0, ck_y + 3.5)],
+                            [
+                                egui::pos2(ck_x - 4.0, ck_y + 0.5),
+                                egui::pos2(ck_x - 1.0, ck_y + 3.5),
+                            ],
                             ck_stroke,
                         );
                         ui.painter().line_segment(
-                            [egui::pos2(ck_x - 1.0, ck_y + 3.5), egui::pos2(ck_x + 5.0, ck_y - 3.0)],
+                            [
+                                egui::pos2(ck_x - 1.0, ck_y + 3.5),
+                                egui::pos2(ck_x + 5.0, ck_y - 3.0),
+                            ],
                             ck_stroke,
                         );
                         ui.painter().text(
@@ -262,18 +304,23 @@ impl eframe::App for SettingsApp {
                             egui::Color32::WHITE,
                         );
 
-                        if ok_resp.clicked()
-                            && self.save_all() {
-                                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                            }
+                        if ok_resp.clicked() && self.save_all() {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
 
                         // Apply Button
-                        if ui.add(egui::Button::new("Áp Dụng").min_size(egui::vec2(80.0, 28.0))).clicked() {
+                        if ui
+                            .add(egui::Button::new("Áp Dụng").min_size(egui::vec2(80.0, 28.0)))
+                            .clicked()
+                        {
                             self.save_all();
                         }
 
                         // Cancel Button
-                        if ui.add(egui::Button::new("Huỷ").min_size(egui::vec2(80.0, 28.0))).clicked() {
+                        if ui
+                            .add(egui::Button::new("Huỷ").min_size(egui::vec2(80.0, 28.0)))
+                            .clicked()
+                        {
                             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                         }
                     });
@@ -287,7 +334,10 @@ impl eframe::App for SettingsApp {
                 egui::Frame::new()
                     .fill(egui::Color32::from_rgb(0x18, 0x18, 0x25))
                     .inner_margin(egui::Margin::symmetric(10, 16))
-                    .stroke(egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x28, 0x2a, 0x36))),
+                    .stroke(egui::Stroke::new(
+                        1.0_f32,
+                        egui::Color32::from_rgb(0x28, 0x2a, 0x36),
+                    )),
             )
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing = egui::vec2(0.0, 4.0);
@@ -332,20 +382,18 @@ impl eframe::App for SettingsApp {
                 } else {
                     egui::ScrollArea::vertical()
                         .auto_shrink([false, false])
-                        .show(ui, |ui| {
-                            match self.current_page {
-                                TabPage::General => self.show_general_page(ui),
-                                TabPage::Typing => self.show_typing_page(ui),
-                                TabPage::Applications => unreachable!(),
-                                TabPage::Macros => self.show_macros_page(ui),
-                                TabPage::Dictionary => self.show_dictionary_page(ui),
-                                TabPage::Keymap => self.show_keymap_page(ui),
-                                TabPage::Shortcuts => self.show_shortcuts_page(ui),
-                                TabPage::Appearance => self.show_appearance_page(ui),
-                                TabPage::Backup => self.show_backup_page(ui),
-                                TabPage::Doctor => self.show_doctor_page(ui),
-                                TabPage::About => self.show_about_page(ui),
-                            }
+                        .show(ui, |ui| match self.current_page {
+                            TabPage::General => self.show_general_page(ui),
+                            TabPage::Typing => self.show_typing_page(ui),
+                            TabPage::Applications => unreachable!(),
+                            TabPage::Macros => self.show_macros_page(ui),
+                            TabPage::Dictionary => self.show_dictionary_page(ui),
+                            TabPage::Keymap => self.show_keymap_page(ui),
+                            TabPage::Shortcuts => self.show_shortcuts_page(ui),
+                            TabPage::Appearance => self.show_appearance_page(ui),
+                            TabPage::Backup => self.show_backup_page(ui),
+                            TabPage::Doctor => self.show_doctor_page(ui),
+                            TabPage::About => self.show_about_page(ui),
                         });
                 }
             });
@@ -412,12 +460,20 @@ impl SettingsApp {
             TabPage::General => {
                 // Green badge with white wrench (matching Lilypad General icon)
                 let r = egui::Rect::from_center_size(c, egui::vec2(15.0, 15.0));
-                painter.rect_filled(r, egui::CornerRadius::same(4), egui::Color32::from_rgb(0x26, 0xa2, 0x69));
+                painter.rect_filled(
+                    r,
+                    egui::CornerRadius::same(4),
+                    egui::Color32::from_rgb(0x26, 0xa2, 0x69),
+                );
                 painter.line_segment(
                     [egui::pos2(c.x, c.y - 2.0), egui::pos2(c.x, c.y + 4.5)],
                     egui::Stroke::new(2.2_f32, white),
                 );
-                painter.circle_stroke(egui::pos2(c.x, c.y - 3.0), 2.5, egui::Stroke::new(1.8_f32, white));
+                painter.circle_stroke(
+                    egui::pos2(c.x, c.y - 3.0),
+                    2.5,
+                    egui::Stroke::new(1.8_f32, white),
+                );
                 painter.rect_filled(
                     egui::Rect::from_center_size(egui::pos2(c.x, c.y - 4.8), egui::vec2(2.4, 2.4)),
                     egui::CornerRadius::ZERO,
@@ -430,7 +486,10 @@ impl SettingsApp {
                 painter.rect_filled(r, egui::CornerRadius::same(2), light_grey);
                 for dx in [-4.5_f32, -1.5, 1.5, 4.5] {
                     painter.rect_filled(
-                        egui::Rect::from_center_size(egui::pos2(c.x + dx, c.y - 2.0), egui::vec2(1.8, 1.8)),
+                        egui::Rect::from_center_size(
+                            egui::pos2(c.x + dx, c.y - 2.0),
+                            egui::vec2(1.8, 1.8),
+                        ),
                         egui::CornerRadius::ZERO,
                         dark,
                     );
@@ -453,28 +512,60 @@ impl SettingsApp {
                 // Orange-red circle with white diagonal pencil (matching Lilypad Macros icon)
                 painter.circle_filled(c, 7.5, egui::Color32::from_rgb(0xff, 0x5e, 0x3a));
                 painter.line_segment(
-                    [egui::pos2(c.x - 3.0, c.y + 3.0), egui::pos2(c.x + 3.0, c.y - 3.0)],
+                    [
+                        egui::pos2(c.x - 3.0, c.y + 3.0),
+                        egui::pos2(c.x + 3.0, c.y - 3.0),
+                    ],
                     egui::Stroke::new(2.2_f32, white),
                 );
-                painter.circle_filled(egui::pos2(c.x - 3.5, c.y + 3.5), 1.0, egui::Color32::from_rgb(0xf9, 0xe2, 0xaf));
+                painter.circle_filled(
+                    egui::pos2(c.x - 3.5, c.y + 3.5),
+                    1.0,
+                    egui::Color32::from_rgb(0xf9, 0xe2, 0xaf),
+                );
             }
             TabPage::Dictionary => {
                 // Two overlapping pages (matching Lilypad Dictionary icon)
-                let r_back = egui::Rect::from_center_size(egui::pos2(c.x - 2.0, c.y - 1.0), egui::vec2(9.0, 11.0));
-                let r_front = egui::Rect::from_center_size(egui::pos2(c.x + 2.0, c.y + 1.5), egui::vec2(9.0, 11.0));
-                painter.rect_stroke(r_back, egui::CornerRadius::same(1), egui::Stroke::new(1.5_f32, light_grey), egui::StrokeKind::Inside);
+                let r_back = egui::Rect::from_center_size(
+                    egui::pos2(c.x - 2.0, c.y - 1.0),
+                    egui::vec2(9.0, 11.0),
+                );
+                let r_front = egui::Rect::from_center_size(
+                    egui::pos2(c.x + 2.0, c.y + 1.5),
+                    egui::vec2(9.0, 11.0),
+                );
+                painter.rect_stroke(
+                    r_back,
+                    egui::CornerRadius::same(1),
+                    egui::Stroke::new(1.5_f32, light_grey),
+                    egui::StrokeKind::Inside,
+                );
                 painter.rect_filled(r_front, egui::CornerRadius::same(1), dark);
-                painter.rect_stroke(r_front, egui::CornerRadius::same(1), egui::Stroke::new(1.5_f32, white), egui::StrokeKind::Inside);
+                painter.rect_stroke(
+                    r_front,
+                    egui::CornerRadius::same(1),
+                    egui::Stroke::new(1.5_f32, white),
+                    egui::StrokeKind::Inside,
+                );
             }
             TabPage::Keymap | TabPage::Shortcuts => {
                 // Keyboard with warm top bar + grey body (matching Lilypad Keymap/Shortcuts icons)
-                let top = egui::Rect::from_center_size(egui::pos2(c.x, c.y - 4.0), egui::vec2(16.0, 2.5));
-                let body = egui::Rect::from_center_size(egui::pos2(c.x, c.y + 1.0), egui::vec2(16.0, 8.5));
-                painter.rect_filled(top, egui::CornerRadius::same(1), egui::Color32::from_rgb(0xf9, 0xe2, 0xaf));
+                let top =
+                    egui::Rect::from_center_size(egui::pos2(c.x, c.y - 4.0), egui::vec2(16.0, 2.5));
+                let body =
+                    egui::Rect::from_center_size(egui::pos2(c.x, c.y + 1.0), egui::vec2(16.0, 8.5));
+                painter.rect_filled(
+                    top,
+                    egui::CornerRadius::same(1),
+                    egui::Color32::from_rgb(0xf9, 0xe2, 0xaf),
+                );
                 painter.rect_filled(body, egui::CornerRadius::same(2), light_grey);
                 for dx in [-4.5_f32, -1.5, 1.5, 4.5] {
                     painter.rect_filled(
-                        egui::Rect::from_center_size(egui::pos2(c.x + dx, c.y - 0.5), egui::vec2(1.8, 1.8)),
+                        egui::Rect::from_center_size(
+                            egui::pos2(c.x + dx, c.y - 0.5),
+                            egui::vec2(1.8, 1.8),
+                        ),
                         egui::CornerRadius::ZERO,
                         dark,
                     );
@@ -488,16 +579,25 @@ impl SettingsApp {
             TabPage::Appearance => {
                 // Blue window/monitor badge with white inner area (matching Lilypad Appearance icon)
                 let outer = egui::Rect::from_center_size(c, egui::vec2(16.0, 12.0));
-                let inner = egui::Rect::from_center_size(egui::pos2(c.x - 1.5, c.y + 0.5), egui::vec2(9.0, 6.5));
-                painter.rect_filled(outer, egui::CornerRadius::same(2), egui::Color32::from_rgb(0x1c, 0x71, 0xd8));
+                let inner = egui::Rect::from_center_size(
+                    egui::pos2(c.x - 1.5, c.y + 0.5),
+                    egui::vec2(9.0, 6.5),
+                );
+                painter.rect_filled(
+                    outer,
+                    egui::CornerRadius::same(2),
+                    egui::Color32::from_rgb(0x1c, 0x71, 0xd8),
+                );
                 painter.rect_filled(inner, egui::CornerRadius::same(1), white);
             }
             TabPage::Backup => {
                 // Floppy disk icon (matching Lilypad Backup icon)
                 let outer = egui::Rect::from_center_size(c, egui::vec2(14.0, 14.0));
                 painter.rect_filled(outer, egui::CornerRadius::same(2), light_grey);
-                let top_slot = egui::Rect::from_center_size(egui::pos2(c.x, c.y - 4.0), egui::vec2(8.0, 4.5));
-                let bot_label = egui::Rect::from_center_size(egui::pos2(c.x, c.y + 3.5), egui::vec2(9.0, 5.5));
+                let top_slot =
+                    egui::Rect::from_center_size(egui::pos2(c.x, c.y - 4.0), egui::vec2(8.0, 4.5));
+                let bot_label =
+                    egui::Rect::from_center_size(egui::pos2(c.x, c.y + 3.5), egui::vec2(9.0, 5.5));
                 painter.rect_filled(top_slot, egui::CornerRadius::same(1), dark);
                 painter.rect_filled(bot_label, egui::CornerRadius::same(1), dark);
                 painter.line_segment(
@@ -554,13 +654,21 @@ impl SettingsApp {
         ui.add_space(8.0);
     }
 
-    fn render_card(&self, ui: &mut egui::Ui, title: &str, add_contents: impl FnOnce(&mut egui::Ui)) {
+    fn render_card(
+        &self,
+        ui: &mut egui::Ui,
+        title: &str,
+        add_contents: impl FnOnce(&mut egui::Ui),
+    ) {
         self.render_group_header(ui, title);
         egui::Frame::new()
             .fill(egui::Color32::from_rgb(0x18, 0x18, 0x25))
             .corner_radius(egui::CornerRadius::same(8))
             .inner_margin(egui::Margin::same(14))
-            .stroke(egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x31, 0x32, 0x44)))
+            .stroke(egui::Stroke::new(
+                1.0_f32,
+                egui::Color32::from_rgb(0x31, 0x32, 0x44),
+            ))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 add_contents(ui);
@@ -569,7 +677,11 @@ impl SettingsApp {
 
     // 1. General Page
     fn show_general_page(&mut self, ui: &mut egui::Ui) {
-        self.render_header(ui, "General", "Configure basic input method settings and behaviors.");
+        self.render_header(
+            ui,
+            "General",
+            "Configure basic input method settings and behaviors.",
+        );
 
         self.render_group_header(ui, "Input Method");
 
@@ -580,9 +692,21 @@ impl SettingsApp {
                     .selected_text(&self.config.input_method)
                     .width(200.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.config.input_method, "VNI".to_string(), "VNI");
-                        ui.selectable_value(&mut self.config.input_method, "Telex".to_string(), "Telex");
-                        ui.selectable_value(&mut self.config.input_method, "Auto".to_string(), "Auto (Telex & VNI)");
+                        ui.selectable_value(
+                            &mut self.config.input_method,
+                            "VNI".to_string(),
+                            "VNI",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.input_method,
+                            "Telex".to_string(),
+                            "Telex",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.input_method,
+                            "Auto".to_string(),
+                            "Auto (Telex & VNI)",
+                        );
                     });
             });
         });
@@ -591,7 +715,9 @@ impl SettingsApp {
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new("Bảng mã xuất (Output Charset)").size(13.0));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let current_label = if self.config.output_charset.contains("Composite") || self.config.output_charset.contains("Tổ hợp") {
+                let current_label = if self.config.output_charset.contains("Composite")
+                    || self.config.output_charset.contains("Tổ hợp")
+                {
                     "Unicode Tổ Hợp (NFD / XWayland)"
                 } else {
                     "Unicode Dựng Sẵn (NFC / Chuẩn)"
@@ -600,8 +726,16 @@ impl SettingsApp {
                     .selected_text(current_label)
                     .width(220.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.config.output_charset, "Unicode".to_string(), "Unicode Dựng Sẵn (NFC / Chuẩn)");
-                        ui.selectable_value(&mut self.config.output_charset, "Unicode Composite".to_string(), "Unicode Tổ Hợp (NFD / XWayland)");
+                        ui.selectable_value(
+                            &mut self.config.output_charset,
+                            "Unicode".to_string(),
+                            "Unicode Dựng Sẵn (NFC / Chuẩn)",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.output_charset,
+                            "Unicode Composite".to_string(),
+                            "Unicode Tổ Hợp (NFD / XWayland)",
+                        );
                     });
             });
         });
@@ -619,8 +753,16 @@ impl SettingsApp {
                     .selected_text(current_label)
                     .width(260.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.config.output_mode, "Direct".to_string(), "Trực Tiếp (Direct - Terminal/Editor)");
-                        ui.selectable_value(&mut self.config.output_mode, "Preedit".to_string(), "Gạch Chân (Preedit - Web/Google Docs)");
+                        ui.selectable_value(
+                            &mut self.config.output_mode,
+                            "Direct".to_string(),
+                            "Trực Tiếp (Direct - Terminal/Editor)",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.output_mode,
+                            "Preedit".to_string(),
+                            "Gạch Chân (Preedit - Web/Google Docs)",
+                        );
                     });
             });
         });
@@ -657,17 +799,21 @@ impl SettingsApp {
         ui.add_space(8.0);
 
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Độ trễ khi gõ Direct trên Web (Direct Delay)").size(13.0));
+            ui.label(
+                egui::RichText::new("Độ trễ khi gõ Direct trên Web (Direct Delay)").size(13.0),
+            );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.add(egui::Slider::new(&mut self.config.direct_delay_ms, 0..=20).suffix(" ms (0 = Tự động 4ms)"));
+                ui.add(
+                    egui::Slider::new(&mut self.config.direct_delay_ms, 0..=20)
+                        .suffix(" ms (0 = Tự động 4ms)"),
+                );
             });
         });
         ui.add_space(8.0);
 
         ui.horizontal(|ui| {
             ui.label(
-                egui::RichText::new("Khoảng lặng ngắt từ (Idle Keystroke Timeout)")
-                    .size(13.0),
+                egui::RichText::new("Khoảng lặng ngắt từ (Idle Keystroke Timeout)").size(13.0),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add(
@@ -692,9 +838,21 @@ impl SettingsApp {
                     .selected_text(&self.config.type_w_to_u)
                     .width(200.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.config.type_w_to_u, "Non-Start".to_string(), "Non-Start");
-                        ui.selectable_value(&mut self.config.type_w_to_u, "Always".to_string(), "Always");
-                        ui.selectable_value(&mut self.config.type_w_to_u, "Disabled".to_string(), "Disabled");
+                        ui.selectable_value(
+                            &mut self.config.type_w_to_u,
+                            "Non-Start".to_string(),
+                            "Non-Start",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.type_w_to_u,
+                            "Always".to_string(),
+                            "Always",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.type_w_to_u,
+                            "Disabled".to_string(),
+                            "Disabled",
+                        );
                     });
             });
         });
@@ -707,8 +865,16 @@ impl SettingsApp {
                     .selected_text(&self.config.bracket_transform)
                     .width(200.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.config.bracket_transform, "Disabled".to_string(), "Disabled");
-                        ui.selectable_value(&mut self.config.bracket_transform, "Enabled".to_string(), "Enabled");
+                        ui.selectable_value(
+                            &mut self.config.bracket_transform,
+                            "Disabled".to_string(),
+                            "Disabled",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.bracket_transform,
+                            "Enabled".to_string(),
+                            "Enabled",
+                        );
                     });
             });
         });
@@ -716,20 +882,36 @@ impl SettingsApp {
 
     // 2. Typing Page
     fn show_typing_page(&mut self, ui: &mut egui::Ui) {
-        self.render_header(ui, "Typing", "Fine-tune spelling corrections and advanced typing options.");
+        self.render_header(
+            ui,
+            "Typing",
+            "Fine-tune spelling corrections and advanced typing options.",
+        );
 
         self.render_group_header(ui, "Spelling & Tone Options");
 
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new("Quy tắc đặt dấu thanh (Tone Style)").size(13.0));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let current_label = if self.config.modern_style { "Modern: oà, uý, oè" } else { "Classic: hòa, ủy, hòe" };
+                let current_label = if self.config.modern_style {
+                    "Modern: oà, uý, oè"
+                } else {
+                    "Classic: hòa, ủy, hòe"
+                };
                 egui::ComboBox::from_id_salt("tone_style")
                     .selected_text(current_label)
                     .width(200.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.config.modern_style, true, "Modern: oà, uý, oè");
-                        ui.selectable_value(&mut self.config.modern_style, false, "Classic: hòa, ủy, hòe");
+                        ui.selectable_value(
+                            &mut self.config.modern_style,
+                            true,
+                            "Modern: oà, uý, oè",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.modern_style,
+                            false,
+                            "Classic: hòa, ủy, hòe",
+                        );
                     });
             });
         });
@@ -791,7 +973,7 @@ impl SettingsApp {
 
         ui.checkbox(
             &mut self.config.allow_foreign_consonants,
-            "Phụ âm đầu mở rộng (f, w, z, dz): Cho phép bỏ dấu với phụ âm ngoại lai (ví dụ: fải, zui, dzậy). Mặc định BẬT (tắt nếu muốn bảo vệ tiếng Anh tối đa).",
+            "Phụ âm đầu mở rộng (f, w, z, dz): Cho phép bỏ dấu với phụ âm ngoại lai (ví dụ: fải, zui, dzậy). Mặc định BẬT (tắt nếu muốn bảo vệ Tiếng Anh tối đa).",
         );
         ui.add_space(6.0);
 
@@ -867,17 +1049,39 @@ impl SettingsApp {
         ui.add_space(14.0);
 
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Phím tắt Chuyển Đổi HOA / thường (Case Converter)").size(13.0));
+            ui.label(
+                egui::RichText::new("Phím tắt Chuyển Đổi HOA / thường (Case Converter)").size(13.0),
+            );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 egui::ComboBox::from_id_salt("case_converter_shortcut")
                     .selected_text(&self.config.case_converter_shortcut)
                     .width(200.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.config.case_converter_shortcut, "Ctrl+Shift+U".to_string(), "Ctrl + Shift + U");
-                        ui.selectable_value(&mut self.config.case_converter_shortcut, "Ctrl+Shift+C".to_string(), "Ctrl + Shift + C");
-                        ui.selectable_value(&mut self.config.case_converter_shortcut, "Alt+C".to_string(), "Alt + C");
-                        ui.selectable_value(&mut self.config.case_converter_shortcut, "Ctrl+Alt+U".to_string(), "Ctrl + Alt + U");
-                        ui.selectable_value(&mut self.config.case_converter_shortcut, "Disabled".to_string(), "Disabled (Tắt)");
+                        ui.selectable_value(
+                            &mut self.config.case_converter_shortcut,
+                            "Ctrl+Shift+U".to_string(),
+                            "Ctrl + Shift + U",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.case_converter_shortcut,
+                            "Ctrl+Shift+C".to_string(),
+                            "Ctrl + Shift + C",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.case_converter_shortcut,
+                            "Alt+C".to_string(),
+                            "Alt + C",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.case_converter_shortcut,
+                            "Ctrl+Alt+U".to_string(),
+                            "Ctrl + Alt + U",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.case_converter_shortcut,
+                            "Disabled".to_string(),
+                            "Disabled (Tắt)",
+                        );
                     });
             });
         });
@@ -1536,12 +1740,22 @@ impl SettingsApp {
 
     // 4. Macros Page
     fn show_macros_page(&mut self, ui: &mut egui::Ui) {
-        self.render_header(ui, "Macros", "Define shortcuts that automatically expand into full phrases.");
+        self.render_header(
+            ui,
+            "Macros",
+            "Define shortcuts that automatically expand into full phrases.",
+        );
 
         ui.horizontal(|ui| {
-            ui.checkbox(&mut self.config.enable_macro, "Bật tính năng gõ tắt (Enable Macro)");
+            ui.checkbox(
+                &mut self.config.enable_macro,
+                "Bật tính năng gõ tắt (Enable Macro)",
+            );
             ui.add_space(20.0);
-            ui.checkbox(&mut self.config.capitalize_macro, "Viết hoa thông minh (Capitalize Macro)");
+            ui.checkbox(
+                &mut self.config.capitalize_macro,
+                "Viết hoa thông minh (Capitalize Macro)",
+            );
         });
         ui.add_space(6.0);
         ui.label(
@@ -1656,7 +1870,8 @@ impl SettingsApp {
         ui.add_space(8.0);
 
         // Phát hiện phím tắt trùng lặp
-        let mut key_counts: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+        let mut key_counts: std::collections::HashMap<String, usize> =
+            std::collections::HashMap::new();
         for (k, _) in &self.macros {
             let norm = k.trim().to_lowercase();
             if !norm.is_empty() {
@@ -1668,13 +1883,23 @@ impl SettingsApp {
         if duplicate_count > 0 {
             ui.horizontal(|ui| {
                 ui.label(
-                    egui::RichText::new(format!("⚠️ Phát hiện {} phím tắt bị trùng lặp!", duplicate_count))
-                        .color(egui::Color32::from_rgb(0xf3, 0x8b, 0xa8))
-                        .strong(),
+                    egui::RichText::new(format!(
+                        "⚠️ Phát hiện {} phím tắt bị trùng lặp!",
+                        duplicate_count
+                    ))
+                    .color(egui::Color32::from_rgb(0xf3, 0x8b, 0xa8))
+                    .strong(),
                 );
-                if ui.button(egui::RichText::new("🧹 Dọn Dẹp Trùng Lặp").color(egui::Color32::from_rgb(0xfa, 0xb3, 0x87))).clicked() {
+                if ui
+                    .button(
+                        egui::RichText::new("🧹 Dọn Dẹp Trùng Lặp")
+                            .color(egui::Color32::from_rgb(0xfa, 0xb3, 0x87)),
+                    )
+                    .clicked()
+                {
                     let removed = ConfigManager::deduplicate_macros(&mut self.macros);
-                    self.status_message = Some((format!("Đã loại bỏ {} macro bị trùng lặp!", removed), true));
+                    self.status_message =
+                        Some((format!("Đã loại bỏ {} macro bị trùng lặp!", removed), true));
                 }
             });
             ui.add_space(6.0);
@@ -1684,14 +1909,25 @@ impl SettingsApp {
 
         egui::Frame::new()
             .fill(egui::Color32::from_rgb(0x18, 0x18, 0x25))
-            .stroke(egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x28, 0x2a, 0x36)))
+            .stroke(egui::Stroke::new(
+                1.0_f32,
+                egui::Color32::from_rgb(0x28, 0x2a, 0x36),
+            ))
             .corner_radius(egui::CornerRadius::same(8))
             .inner_margin(egui::Margin::same(12))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new("Từ Viết Tắt (Shortcut)").strong().color(egui::Color32::from_rgb(0x89, 0xb4, 0xfa)));
+                    ui.label(
+                        egui::RichText::new("Từ Viết Tắt (Shortcut)")
+                            .strong()
+                            .color(egui::Color32::from_rgb(0x89, 0xb4, 0xfa)),
+                    );
                     ui.add_space(120.0);
-                    ui.label(egui::RichText::new("Nội Dung Thay Thế (Expansion)").strong().color(egui::Color32::from_rgb(0x89, 0xb4, 0xfa)));
+                    ui.label(
+                        egui::RichText::new("Nội Dung Thay Thế (Expansion)")
+                            .strong()
+                            .color(egui::Color32::from_rgb(0x89, 0xb4, 0xfa)),
+                    );
                 });
                 ui.separator();
 
@@ -1705,13 +1941,22 @@ impl SettingsApp {
                         }
                     }
 
-                    let is_dup = !k.trim().is_empty() && key_counts.get(&k.trim().to_lowercase()).copied().unwrap_or(0) > 1;
+                    let is_dup = !k.trim().is_empty()
+                        && key_counts
+                            .get(&k.trim().to_lowercase())
+                            .copied()
+                            .unwrap_or(0)
+                            > 1;
                     ui.horizontal(|ui| {
                         ui.add(egui::TextEdit::singleline(k).desired_width(160.0));
                         ui.add_space(10.0);
                         ui.add(egui::TextEdit::singleline(v).desired_width(260.0));
                         if is_dup {
-                            ui.label(egui::RichText::new("⚠️ Trùng phím!").color(egui::Color32::from_rgb(0xf3, 0x8b, 0xa8)).size(11.0));
+                            ui.label(
+                                egui::RichText::new("⚠️ Trùng phím!")
+                                    .color(egui::Color32::from_rgb(0xf3, 0x8b, 0xa8))
+                                    .size(11.0),
+                            );
                         }
                         if ui.button("🗑").clicked() {
                             to_remove = Some(idx);
@@ -1769,14 +2014,18 @@ impl SettingsApp {
 
         ui.label(egui::RichText::new("Từ điển Tiếng Việt cá nhân (từ lóng / từ riêng):").strong());
         ui.label(
-            egui::RichText::new("Các từ thêm ở đây sẽ luôn được coi là hợp lệ kể cả khi bật Kiểm tra Chánh Tả.")
-                .small()
-                .weak(),
+            egui::RichText::new(
+                "Các từ thêm ở đây sẽ luôn được coi là hợp lệ kể cả khi bật Kiểm tra Chánh Tả.",
+            )
+            .small()
+            .weak(),
         );
         let vn_buf_id = ui.make_persistent_id("user_vn_words_edit_buf");
         let mut vn_words_str = ui.data_mut(|d| {
-            d.get_temp_mut_or_insert_with(vn_buf_id, || self.config.user_vietnamese_words.join(", "))
-                .clone()
+            d.get_temp_mut_or_insert_with(vn_buf_id, || {
+                self.config.user_vietnamese_words.join(", ")
+            })
+            .clone()
         });
         egui::ScrollArea::vertical()
             .id_salt("user_vn_words_scroll")
@@ -1837,7 +2086,10 @@ impl SettingsApp {
                 }
             }
         });
-        ui.label(format!("Danh sách đang có: {} từ", self.config.user_vietnamese_words.len()));
+        ui.label(format!(
+            "Danh sách đang có: {} từ",
+            self.config.user_vietnamese_words.len()
+        ));
         ui.add_space(12.0);
 
         ui.horizontal(|ui| {
@@ -1850,15 +2102,24 @@ impl SettingsApp {
             if ui.button("+ Thêm Từ").clicked() || enter_pressed {
                 let trimmed = self.new_dict_word.trim().to_lowercase();
                 if trimmed.is_empty() {
-                    self.status_message = Some(("Vui lòng nhập từ hợp lệ để thêm vào User Dictionary!".to_string(), false));
+                    self.status_message = Some((
+                        "Vui lòng nhập từ hợp lệ để thêm vào User Dictionary!".to_string(),
+                        false,
+                    ));
                 } else if self.dictionary.contains(&trimmed) {
                     self.new_dict_word.clear();
-                    self.status_message = Some((format!("Từ \"{}\" đã có sẵn trong User Dictionary!", trimmed), false));
+                    self.status_message = Some((
+                        format!("Từ \"{}\" đã có sẵn trong User Dictionary!", trimmed),
+                        false,
+                    ));
                 } else {
                     self.dictionary.push(trimmed.clone());
                     self.dictionary.sort();
                     self.new_dict_word.clear();
-                    self.status_message = Some((format!("Đã thêm thành công \"{}\" vào User Dictionary!", trimmed), true));
+                    self.status_message = Some((
+                        format!("Đã thêm thành công \"{}\" vào User Dictionary!", trimmed),
+                        true,
+                    ));
                 }
             }
 
@@ -1884,31 +2145,44 @@ impl SettingsApp {
         let search_filter = self.dict_search.trim().to_lowercase();
         egui::Frame::new()
             .fill(egui::Color32::from_rgb(0x18, 0x18, 0x25))
-            .stroke(egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x28, 0x2a, 0x36)))
+            .stroke(egui::Stroke::new(
+                1.0_f32,
+                egui::Color32::from_rgb(0x28, 0x2a, 0x36),
+            ))
             .corner_radius(egui::CornerRadius::same(8))
             .inner_margin(egui::Margin::same(12))
             .show(ui, |ui| {
-                egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
-                    let mut to_remove = None;
-                    for (idx, word) in self.dictionary.iter().enumerate() {
-                        if !search_filter.is_empty() && !word.to_lowercase().contains(&search_filter) {
-                            continue;
-                        }
-                        ui.horizontal(|ui| {
-                            ui.label(word);
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                if ui.button("🗑").clicked() {
-                                    to_remove = Some(idx);
-                                }
+                egui::ScrollArea::vertical()
+                    .max_height(220.0)
+                    .show(ui, |ui| {
+                        let mut to_remove = None;
+                        for (idx, word) in self.dictionary.iter().enumerate() {
+                            if !search_filter.is_empty()
+                                && !word.to_lowercase().contains(&search_filter)
+                            {
+                                continue;
+                            }
+                            ui.horizontal(|ui| {
+                                ui.label(word);
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        if ui.button("🗑").clicked() {
+                                            to_remove = Some(idx);
+                                        }
+                                    },
+                                );
                             });
-                        });
-                    }
+                        }
 
-                    if let Some(idx) = to_remove {
-                        let removed_word = self.dictionary.remove(idx);
-                        self.status_message = Some((format!("Đã xóa \"{}\" khỏi User Dictionary!", removed_word), true));
-                    }
-                });
+                        if let Some(idx) = to_remove {
+                            let removed_word = self.dictionary.remove(idx);
+                            self.status_message = Some((
+                                format!("Đã xóa \"{}\" khỏi User Dictionary!", removed_word),
+                                true,
+                            ));
+                        }
+                    });
             });
 
         // ---------------------------------------------------------------------
@@ -1924,7 +2198,8 @@ impl SettingsApp {
         ui.add_space(4.0);
 
         let habit_log_path = ConfigManager::habit_log_path();
-        let mut habit_map: std::collections::BTreeMap<String, u32> = std::collections::BTreeMap::new();
+        let mut habit_map: std::collections::BTreeMap<String, u32> =
+            std::collections::BTreeMap::new();
 
         if habit_log_path.exists() {
             if let Ok(content) = fs::read_to_string(&habit_log_path) {
@@ -2006,7 +2281,11 @@ impl SettingsApp {
 
     // 6. Keymap Page
     fn show_keymap_page(&mut self, ui: &mut egui::Ui) {
-        self.render_header(ui, "Keymap", "Custom key mapping and layout configurations.");
+        self.render_header(
+            ui,
+            "Keymap",
+            "Custom key mapping and layout configurations.",
+        );
         self.render_group_header(ui, "Bảng Quy Ước Phím Gõ");
 
         egui::Frame::new()
@@ -2038,7 +2317,11 @@ impl SettingsApp {
 
     // 7. Shortcuts Page
     fn show_shortcuts_page(&mut self, ui: &mut egui::Ui) {
-        self.render_header(ui, "Shortcuts", "Manage keyboard shortcuts for switching languages and modes.");
+        self.render_header(
+            ui,
+            "Shortcuts",
+            "Manage keyboard shortcuts for switching languages and modes.",
+        );
         self.render_group_header(ui, "Chuyển Đổi Nhanh");
 
         ui.horizontal(|ui| {
@@ -2048,9 +2331,21 @@ impl SettingsApp {
                     .selected_text(&self.config.switch_shortcut)
                     .width(200.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.config.switch_shortcut, "Ctrl+Shift".to_string(), "Ctrl+Shift");
-                        ui.selectable_value(&mut self.config.switch_shortcut, "Alt+Shift".to_string(), "Alt+Shift");
-                        ui.selectable_value(&mut self.config.switch_shortcut, "Super+Space".to_string(), "Super+Space");
+                        ui.selectable_value(
+                            &mut self.config.switch_shortcut,
+                            "Ctrl+Shift".to_string(),
+                            "Ctrl+Shift",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.switch_shortcut,
+                            "Alt+Shift".to_string(),
+                            "Alt+Shift",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.switch_shortcut,
+                            "Super+Space".to_string(),
+                            "Super+Space",
+                        );
                     });
             });
         });
@@ -2063,9 +2358,21 @@ impl SettingsApp {
                     .selected_text(&self.config.temp_english_mode)
                     .width(200.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.config.temp_english_mode, "Disabled".to_string(), "Disabled");
-                        ui.selectable_value(&mut self.config.temp_english_mode, "Hold Shift".to_string(), "Hold Shift");
-                        ui.selectable_value(&mut self.config.temp_english_mode, "Right Alt".to_string(), "Right Alt");
+                        ui.selectable_value(
+                            &mut self.config.temp_english_mode,
+                            "Disabled".to_string(),
+                            "Disabled",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.temp_english_mode,
+                            "Hold Shift".to_string(),
+                            "Hold Shift",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.temp_english_mode,
+                            "Right Alt".to_string(),
+                            "Right Alt",
+                        );
                     });
             });
         });
@@ -2078,10 +2385,26 @@ impl SettingsApp {
                     .selected_text(&self.config.flip_shortcut)
                     .width(200.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.config.flip_shortcut, "Ctrl+Shift+Z".to_string(), "Ctrl+Shift+Z");
-                        ui.selectable_value(&mut self.config.flip_shortcut, "Alt+X".to_string(), "Alt+X");
-                        ui.selectable_value(&mut self.config.flip_shortcut, "Ctrl+Alt+Z".to_string(), "Ctrl+Alt+Z");
-                        ui.selectable_value(&mut self.config.flip_shortcut, "Disabled".to_string(), "Tắt (Disabled)");
+                        ui.selectable_value(
+                            &mut self.config.flip_shortcut,
+                            "Ctrl+Shift+Z".to_string(),
+                            "Ctrl+Shift+Z",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.flip_shortcut,
+                            "Alt+X".to_string(),
+                            "Alt+X",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.flip_shortcut,
+                            "Ctrl+Alt+Z".to_string(),
+                            "Ctrl+Alt+Z",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.flip_shortcut,
+                            "Disabled".to_string(),
+                            "Tắt (Disabled)",
+                        );
                     });
             });
         });
@@ -2089,20 +2412,42 @@ impl SettingsApp {
 
     // 8. Appearance Page
     fn show_appearance_page(&mut self, ui: &mut egui::Ui) {
-        self.render_header(ui, "Appearance", "Customize the look and feel of status icons and themes.");
+        self.render_header(
+            ui,
+            "Appearance",
+            "Customize the look and feel of status icons and themes.",
+        );
         self.render_group_header(ui, "Giao Diện Biểu Tượng");
 
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Chủ đề biểu tượng trên thanh tác vụ (Tray Icon)").size(13.0));
+            ui.label(
+                egui::RichText::new("Chủ đề biểu tượng trên thanh tác vụ (Tray Icon)").size(13.0),
+            );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 egui::ComboBox::from_id_salt("tray_theme")
                     .selected_text(&self.config.tray_icon_theme)
                     .width(200.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.config.tray_icon_theme, "Default".to_string(), "Default (vnchKey)");
-                        ui.selectable_value(&mut self.config.tray_icon_theme, "Breeze Dark".to_string(), "Breeze Dark");
-                        ui.selectable_value(&mut self.config.tray_icon_theme, "Monochrome White".to_string(), "Monochrome White");
-                        ui.selectable_value(&mut self.config.tray_icon_theme, "Minimal".to_string(), "Minimal");
+                        ui.selectable_value(
+                            &mut self.config.tray_icon_theme,
+                            "Default".to_string(),
+                            "Default (vnchKey)",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.tray_icon_theme,
+                            "Breeze Dark".to_string(),
+                            "Breeze Dark",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.tray_icon_theme,
+                            "Monochrome White".to_string(),
+                            "Monochrome White",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.tray_icon_theme,
+                            "Minimal".to_string(),
+                            "Minimal",
+                        );
                     });
             });
         });
@@ -2116,7 +2461,11 @@ impl SettingsApp {
 
     // 9. Backup Page
     fn show_backup_page(&mut self, ui: &mut egui::Ui) {
-        self.render_header(ui, "Backup", "Export or restore your configuration, macros, dictionaries, and learned habits.");
+        self.render_header(
+            ui,
+            "Backup",
+            "Export or restore your configuration, macros, dictionaries, and learned habits.",
+        );
         self.render_group_header(ui, "Sao Lưu & Phục Hồi Dữ Liệu");
 
         ui.label(
@@ -2126,14 +2475,20 @@ impl SettingsApp {
         );
         ui.add_space(8.0);
 
-        if ui.button("📥 Xuất Toàn Bộ Sao Lưu Ra Tệp JSON (Export Backup)").clicked() {
+        if ui
+            .button("📥 Xuất Toàn Bộ Sao Lưu Ra Tệp JSON (Export Backup)")
+            .clicked()
+        {
             if let Some(path) = rfd::FileDialog::new()
                 .set_file_name("vnchkey-backup.json")
                 .add_filter("JSON", &["json"])
                 .save_file()
             {
                 if ConfigManager::export_backup(&path).is_ok() {
-                    self.status_message = Some((format!("Đã xuất sao lưu thành công ra: {}", path.display()), true));
+                    self.status_message = Some((
+                        format!("Đã xuất sao lưu thành công ra: {}", path.display()),
+                        true,
+                    ));
                 } else {
                     self.status_message = Some(("Không thể xuất bản sao lưu!".to_string(), false));
                 }
@@ -2141,7 +2496,10 @@ impl SettingsApp {
         }
         ui.add_space(10.0);
 
-        if ui.button("📤 Phục Hồi Cài Đặt & Thói Quen Từ Tệp JSON (Import Backup)").clicked() {
+        if ui
+            .button("📤 Phục Hồi Cài Đặt & Thói Quen Từ Tệp JSON (Import Backup)")
+            .clicked()
+        {
             if let Some(path) = rfd::FileDialog::new()
                 .add_filter("JSON", &["json"])
                 .pick_file()
@@ -2151,9 +2509,13 @@ impl SettingsApp {
                     self.macros = ConfigManager::load_macros();
                     self.dictionary = ConfigManager::load_dictionary();
                     self.app_modes = ConfigManager::load_app_modes();
-                    self.status_message = Some(("Phục hồi toàn bộ cài đặt & dữ liệu thói quen thành công!".to_string(), true));
+                    self.status_message = Some((
+                        "Phục hồi toàn bộ cài đặt & dữ liệu thói quen thành công!".to_string(),
+                        true,
+                    ));
                 } else {
-                    self.status_message = Some(("Không thể đọc tệp sao lưu đã chọn!".to_string(), false));
+                    self.status_message =
+                        Some(("Không thể đọc tệp sao lưu đã chọn!".to_string(), false));
                 }
             }
         }
@@ -2332,11 +2694,15 @@ impl SettingsApp {
 
         ui.horizontal(|ui| {
             if ui
-                .add(egui::Button::new("🔄 Quét lại Hệ thống & Tiến trình (/proc/PID)").min_size(egui::vec2(260.0, 30.0)))
+                .add(
+                    egui::Button::new("🔄 Quét lại Hệ thống & Tiến trình (/proc/PID)")
+                        .min_size(egui::vec2(260.0, 30.0)),
+                )
                 .clicked()
             {
                 self.doctor_report = Some(crate::doctor::DoctorReport::run());
-                self.status_message = Some(("Đã cập nhật kết quả chẩn đoán mới nhất!".to_string(), true));
+                self.status_message =
+                    Some(("Đã cập nhật kết quả chẩn đoán mới nhất!".to_string(), true));
             }
             ui.add_space(10.0);
             ui.label(
@@ -2354,34 +2720,50 @@ impl SettingsApp {
             .clone();
 
         // Section 1: System & Fcitx5 Environment Checks
-        self.render_card(ui, "1. Kiểm tra Môi trường Fcitx5 & Thư viện", |ui| {
-            for item in &report.items {
-                let (badge_text, badge_color) = match item.status {
-                    crate::doctor::CheckStatus::Pass => ("ĐẠT (OK)", egui::Color32::from_rgb(0xa6, 0xe3, 0xa1)),
-                    crate::doctor::CheckStatus::Warn => ("CHÚ Ý", egui::Color32::from_rgb(0xf9, 0xe2, 0xaf)),
-                    crate::doctor::CheckStatus::Fail => ("LỖI", egui::Color32::from_rgb(0xf3, 0x8b, 0xa8)),
-                };
+        self.render_card(
+            ui,
+            "1. Kiểm tra Môi trường Fcitx5 & Thư viện",
+            |ui| {
+                for item in &report.items {
+                    let (badge_text, badge_color) = match item.status {
+                        crate::doctor::CheckStatus::Pass => {
+                            ("ĐẠT (OK)", egui::Color32::from_rgb(0xa6, 0xe3, 0xa1))
+                        }
+                        crate::doctor::CheckStatus::Warn => {
+                            ("CHÚ Ý", egui::Color32::from_rgb(0xf9, 0xe2, 0xaf))
+                        }
+                        crate::doctor::CheckStatus::Fail => {
+                            ("LỖI", egui::Color32::from_rgb(0xf3, 0x8b, 0xa8))
+                        }
+                    };
 
-                ui.horizontal(|ui| {
-                    ui.colored_label(badge_color, egui::RichText::new(format!("[{}]", badge_text)).strong());
-                    ui.label(egui::RichText::new(&item.title).strong());
-                    ui.label("—");
-                    ui.label(egui::RichText::new(&item.detail).color(egui::Color32::from_rgb(0xba, 0xc2, 0xde)));
-                });
-
-                if let Some(hint) = &item.hint {
                     ui.horizontal(|ui| {
-                        ui.add_space(24.0);
+                        ui.colored_label(
+                            badge_color,
+                            egui::RichText::new(format!("[{}]", badge_text)).strong(),
+                        );
+                        ui.label(egui::RichText::new(&item.title).strong());
+                        ui.label("—");
                         ui.label(
-                            egui::RichText::new(format!("💡 Gợi ý: {}", hint))
-                                .size(12.0)
-                                .color(egui::Color32::from_rgb(0xf9, 0xe2, 0xaf)),
+                            egui::RichText::new(&item.detail)
+                                .color(egui::Color32::from_rgb(0xba, 0xc2, 0xde)),
                         );
                     });
+
+                    if let Some(hint) = &item.hint {
+                        ui.horizontal(|ui| {
+                            ui.add_space(24.0);
+                            ui.label(
+                                egui::RichText::new(format!("💡 Gợi ý: {}", hint))
+                                    .size(12.0)
+                                    .color(egui::Color32::from_rgb(0xf9, 0xe2, 0xaf)),
+                            );
+                        });
+                    }
+                    ui.add_space(6.0);
                 }
-                ui.add_space(6.0);
-            }
-        });
+            },
+        );
 
         ui.add_space(14.0);
 
@@ -2392,21 +2774,30 @@ impl SettingsApp {
             |ui| {
                 if report.electron_procs.is_empty() {
                     ui.label(
-                        egui::RichText::new("Hiện không có ứng dụng Electron/Chromium nào đang mở.")
-                            .color(egui::Color32::from_rgb(0x93, 0x99, 0xb2)),
+                        egui::RichText::new(
+                            "Hiện không có ứng dụng Electron/Chromium nào đang mở.",
+                        )
+                        .color(egui::Color32::from_rgb(0x93, 0x99, 0xb2)),
                     );
                 } else {
                     for ep in &report.electron_procs {
                         let (badge, color) = if ep.has_wayland_ime_flag {
-                            ("✔ Đã bật Wayland IME", egui::Color32::from_rgb(0xa6, 0xe3, 0xa1))
+                            (
+                                "✔ Đã bật Wayland IME",
+                                egui::Color32::from_rgb(0xa6, 0xe3, 0xa1),
+                            )
                         } else {
-                            ("⚠ Thiếu cờ Wayland IME", egui::Color32::from_rgb(0xf9, 0xe2, 0xaf))
+                            (
+                                "⚠ Thiếu cờ Wayland IME",
+                                egui::Color32::from_rgb(0xf9, 0xe2, 0xaf),
+                            )
                         };
 
                         ui.horizontal(|ui| {
                             ui.colored_label(color, egui::RichText::new(badge).strong());
                             ui.label(
-                                egui::RichText::new(format!("{} (PID: {})", ep.exe_name, ep.pid)).strong(),
+                                egui::RichText::new(format!("{} (PID: {})", ep.exe_name, ep.pid))
+                                    .strong(),
                             );
                         });
 
@@ -2435,7 +2826,10 @@ impl SettingsApp {
         {
             let mut log_content = String::new();
             log_content.push_str("=== Fcitx5 vnchKey Debug Log Export ===\n");
-            log_content.push_str(&format!("Version: {} (Stable)\n", env!("CARGO_PKG_VERSION")));
+            log_content.push_str(&format!(
+                "Version: {} (Stable)\n",
+                env!("CARGO_PKG_VERSION")
+            ));
             let user = std::env::var("USER").unwrap_or_else(|_| "unknown".to_string());
             log_content.push_str(&format!("User: {}\n", user));
             log_content.push_str("--------------------------------------\n\n");
@@ -2462,7 +2856,8 @@ impl SettingsApp {
             }
             if let Ok(inspector_log) = fs::read_to_string("/tmp/vnchkey-inspector.log") {
                 if !inspector_log.trim().is_empty() {
-                    log_content.push_str("\n--- Live Inspector Trace (/tmp/vnchkey-inspector.log) ---\n");
+                    log_content
+                        .push_str("\n--- Live Inspector Trace (/tmp/vnchkey-inspector.log) ---\n");
                     let lines: Vec<&str> = inspector_log.lines().collect();
                     let start = lines.len().saturating_sub(200);
                     for line in &lines[start..] {
@@ -2475,7 +2870,10 @@ impl SettingsApp {
             log_content.push_str("\n--- End of Log ---\n");
 
             if fs::write(&path, log_content).is_ok() {
-                self.status_message = Some((format!("Đã xuất nhật ký gỡ lỗi ra: {}", path.display()), true));
+                self.status_message = Some((
+                    format!("Đã xuất nhật ký gỡ lỗi ra: {}", path.display()),
+                    true,
+                ));
             } else {
                 self.status_message = Some(("Không thể xuất nhật ký gỡ lỗi!".to_string(), false));
             }
