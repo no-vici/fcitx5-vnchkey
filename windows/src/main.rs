@@ -2683,7 +2683,6 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                         st.engine.quick_end_consonant(),
                         st.engine.developer_mode(),
                         st.engine.sentence_momentum(),
-            st.engine.allow_foreign_consonants(),
                         st.engine.math_context(),
                         st.engine.collision_prefers_vietnamese(),
                         st.engine.frequency_disambiguation(),
@@ -2701,7 +2700,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
         AppendMenuW(advanced_sub, MF_STRING | if case_anchor { MF_CHECKED } else { 0 }, ID_TOGGLE_CASE_ANCHOR, to_wstring("Đồng nhất chữ hoa theo chữ cái đầu (Được, được)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if dev_mode { MF_CHECKED } else { 0 }, ID_TOGGLE_DEV_MODE, to_wstring("Chế độ Code (Tự ngắt dấu trong `code`)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if sentence_momentum { MF_CHECKED } else { 0 }, ID_TOGGLE_SENTENCE_MOMENTUM, to_wstring("Sentence Momentum (giữ tiếng Anh trong câu song ngữ)").as_ptr());
-        let allow_foreign = STATE.with(|s| s.borrow().as_ref().map(|st| st.engine.allow_foreign_consonants()).unwrap_or(false));
+        let allow_foreign = STATE.with(|s| s.try_borrow().ok().map(|st| st.engine.allow_foreign_consonants()).unwrap_or(true));
         AppendMenuW(advanced_sub, MF_STRING | if allow_foreign { MF_CHECKED } else { 0 }, ID_TOGGLE_FOREIGN_CONSONANTS, to_wstring("Phụ âm đầu mở rộng (f, w, z, dz)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if math_context { MF_CHECKED } else { 0 }, ID_TOGGLE_MATH_CONTEXT, to_wstring("Math Context (giữ tiếng Anh sau sin/cos/tan)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if collision_prefers_vietnamese { MF_CHECKED } else { 0 }, ID_TOGGLE_COLLISION_VIETNAMESE, to_wstring("Ưu tiên tiếng Việt khi từ va chạm (list → lít)").as_ptr());
