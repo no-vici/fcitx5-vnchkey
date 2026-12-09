@@ -436,7 +436,7 @@ makepkg -si
 
 #### Cách 1: Cài đặt nhanh và Tự động Cập nhật qua Homebrew (Khuyên dùng)
 ```bash
-brew tap no-vici/vnchkey https://github.com/no-vici/fcitx5-vnchkey
+brew tap no-vici/fcitx5-vnchkey
 brew install --cask vnchkey
 ```
 Khi có phiên bản mới, bạn chỉ cần chạy 1 lệnh để nâng cấp:
