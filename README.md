@@ -436,7 +436,7 @@ makepkg -si
 
 #### Cách 1: Cài đặt nhanh và Tự động Cập nhật qua Homebrew (Khuyên dùng)
 ```bash
-brew tap no-vici/vnchkey https://github.com/no-vici/vnchKey
+brew tap no-vici/fcitx5-vnchkey https://github.com/no-vici/fcitx5-vnchkey
 brew install --cask vnchkey
 ```
 Khi có phiên bản mới, bạn chỉ cần chạy 1 lệnh để nâng cấp:
@@ -448,8 +448,8 @@ brew update && brew upgrade --cask vnchkey
 Xem hướng dẫn chi tiết từng bước và cách xử lý quyền Trợ năng (Accessibility / TCC) tại **[macos/README.md](macos/README.md)**:
 
 ```bash
-git clone https://github.com/no-vici/vnchKey.git
-cd vnchKey/macos
+git clone https://github.com/no-vici/fcitx5-vnchkey.git
+cd fcitx5-vnchkey/macos
 make clean && make app
 killall vnchKey 2>/dev/null || true
 cp -R build/vnchKey.app /Applications/
