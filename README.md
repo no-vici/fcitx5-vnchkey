@@ -436,20 +436,20 @@ makepkg -si
 
 #### Cách 1: Cài đặt nhanh và Tự động Cập nhật qua Homebrew (Khuyên dùng)
 ```bash
-brew tap no-vici/fcitx5-vnchkey
+brew tap no-vici/vnchkey https://github.com/no-vici/vnchKey
 brew install --cask vnchkey
 ```
 Khi có phiên bản mới, bạn chỉ cần chạy 1 lệnh để nâng cấp:
 ```bash
-brew upgrade --cask vnchkey
+brew update && brew upgrade --cask vnchkey
 ```
 
 #### Cách 2: Tự biên dịch từ mã nguồn
 Xem hướng dẫn chi tiết từng bước và cách xử lý quyền Trợ năng (Accessibility / TCC) tại **[macos/README.md](macos/README.md)**:
 
 ```bash
-git clone https://github.com/no-vici/fcitx5-vnchkey.git
-cd fcitx5-vnchkey/macos
+git clone https://github.com/no-vici/vnchKey.git
+cd vnchKey/macos
 make clean && make app
 killall vnchKey 2>/dev/null || true
 cp -R build/vnchKey.app /Applications/
@@ -459,8 +459,8 @@ open /Applications/vnchKey.app
 
 ---
 
-### 5.5. Build & Chạy trên Windows (`VnCharKey.exe`)
-Phiên bản dành cho Windows sử dụng tên gọi trung tính **VnCharKey** kèm biểu tượng **Nón Lá Việt Nam**. Xem chi tiết tại **[windows/README.md](windows/README.md)**.
+### 5.5. Build & Chạy trên Windows (`vnchKey.exe`)
+Phiên bản dành cho Windows sử dụng tên gọi thống nhất **vnchKey** (`vnchKey.exe`) cùng hệ sinh thái với Linux và macOS. Xem chi tiết hướng dẫn build và cài đặt tại **[windows/README.md](windows/README.md)**.
 
 ---
 
