@@ -22,7 +22,7 @@ mod win_app {
     use std::ptr::null_mut;
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    use vnchkey_core::{Charset, Engine, EngineConfig, InputMethod, ToneStyle};
+    use vnchkey_core::{Charset, Engine, EngineConfig, InputMethod, ToneStyle, W2UType};
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
     use windows_sys::Win32::Graphics::Gdi::{GetStockObject, COLOR_BTNFACE, DEFAULT_GUI_FONT, HBRUSH};
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -604,6 +604,14 @@ mod win_app {
                             let val = v == "true" || v == "1";
                             st.engine.set_allow_foreign_consonants(val);
                         }
+                        "w_non_start" => {
+                            let val = v == "true" || v == "1";
+                            st.engine.set_type_w_to_u(if val {
+                                W2UType::NonStart
+                            } else {
+                                W2UType::Disabled
+                            });
+                        }
                         "math_context" => {
                             let val = v == "true" || v == "1";
                             st.engine.set_math_context(val);
@@ -688,6 +696,7 @@ mod win_app {
              allow_vietnamese_in_backtick={}\n\
              sentence_momentum={}\n\
              allow_foreign_consonants={}\n\
+             w_non_start={}\n\
              math_context={}\n\
              collision_prefers_vietnamese={}\n\
              frequency_disambiguation={}\n\
@@ -728,6 +737,7 @@ mod win_app {
             st.engine.allow_vietnamese_in_backtick(),
             st.engine.sentence_momentum(),
             st.engine.allow_foreign_consonants(),
+            st.engine.config().type_w_to_u == W2UType::NonStart,
             st.engine.math_context(),
             st.engine.collision_prefers_vietnamese(),
             st.engine.frequency_disambiguation(),
@@ -890,6 +900,7 @@ mod win_app {
     const SID_BACKSPACE_SYL: i32 = 2026;
     const SID_MACRO_PREVIEW: i32 = 2027;
     const SID_DEV_MODE: i32 = 2028;
+    const SID_W_NON_START: i32 = 2029;
     const SID_HABIT_THRESHOLD: i32 = 2030;
     const SID_SAVE: i32 = 2100;
     const SID_OPEN_CONFIG: i32 = 2101;
@@ -1029,6 +1040,7 @@ mod win_app {
                 SID_CASE_ANCHOR => "initial_case_anchor",
                 SID_MOMENTUM => "sentence_momentum",
                 SID_FOREIGN_CONSONANTS => "allow_foreign_consonants",
+                SID_W_NON_START => "w_non_start",
                 SID_MATH => "math_context",
                 SID_COLLISION_VN => "collision_prefers_vietnamese",
                 SID_FREQ_DISAMBIG => "frequency_disambiguation",
@@ -1048,7 +1060,7 @@ mod win_app {
             "method","charset","tone_style","spell_check","auto_restore","esc_restore","bracket_transform",
             "quick_telex","quick_start_consonant","quick_end_consonant","macro_enabled","dict_enabled",
             "learn_habits","habit_threshold","initial_case_anchor","developer_mode","allow_vietnamese_in_backtick",
-            "sentence_momentum","allow_foreign_consonants","math_context","collision_prefers_vietnamese","frequency_disambiguation","auto_space_after_punctuation","auto_capitalize",
+            "sentence_momentum","allow_foreign_consonants","w_non_start","math_context","collision_prefers_vietnamese","frequency_disambiguation","auto_space_after_punctuation","auto_capitalize",
             "user_vietnamese_words","backspace_by_syllable","macro_preview","per_app",
             "ctrl","shift","alt","win","vk","flip_ctrl","flip_shift","flip_alt","flip_win","flip_vk",
             "case_converter_shortcut","excluded_apps",
@@ -1201,6 +1213,7 @@ mod win_app {
         add_check("Neo viết hoa/thường đầu từ", SID_CASE_ANCHOR, "initial_case_anchor", false, col2, &mut yr);
         add_check("Sentence momentum", SID_MOMENTUM, "sentence_momentum", false, col2, &mut yr);
         add_check("Phụ âm mở rộng (f, w, z, dz)", SID_FOREIGN_CONSONANTS, "allow_foreign_consonants", false, col2, &mut yr);
+        add_check("Biến w đứng sau thành ư", SID_W_NON_START, "w_non_start", false, col2, &mut yr);
         add_check("Ngữ cảnh toán học", SID_MATH, "math_context", false, col2, &mut yr);
         add_check("Ưu tiên TV khi va chạm", SID_COLLISION_VN, "collision_prefers_vietnamese", false, col2, &mut yr);
         add_check("Phân giải va chạm theo tần suất", SID_FREQ_DISAMBIG, "frequency_disambiguation", false, col2, &mut yr);
@@ -2417,7 +2430,10 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
         }
     }
 
-    unsafe fn add_tray_icon(hwnd: HWND) {
+    static WM_TASKBARCREATED: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    const TRAY_RETRY_TIMER_ID: usize = 9001;
+
+    unsafe fn add_tray_icon(hwnd: HWND) -> bool {
         let mut nid: NOTIFYICONDATAW = std::mem::zeroed();
         nid.cbSize = size_of::<NOTIFYICONDATAW>() as u32;
         nid.hWnd = hwnd;
@@ -2431,7 +2447,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
             nid.szTip[i] = ch;
         }
 
-        Shell_NotifyIconW(NIM_ADD, &nid);
+        Shell_NotifyIconW(NIM_ADD, &nid) != 0
     }
 
     unsafe fn update_tray_tooltip(hwnd: HWND, enabled: bool, method: InputMethod) {
@@ -3230,12 +3246,41 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                 });
                 0
             }
+            WM_TIMER => {
+                if wparam == TRAY_RETRY_TIMER_ID {
+                    if add_tray_icon(hwnd) {
+                        windows_sys::Win32::UI::WindowsAndMessaging::KillTimer(hwnd, TRAY_RETRY_TIMER_ID);
+                        STATE.with(|s| {
+                            if let Ok(st) = s.try_borrow() {
+                                update_tray_tooltip(hwnd, st.enabled, st.method);
+                            }
+                        });
+                    }
+                    return 0;
+                }
+                DefWindowProcW(hwnd, msg, wparam, lparam)
+            }
             WM_DESTROY => {
                 remove_tray_icon(hwnd);
                 PostQuitMessage(0);
                 0
             }
-            _ => DefWindowProcW(hwnd, msg, wparam, lparam),
+            _ => {
+                let tb_msg = WM_TASKBARCREATED.load(std::sync::atomic::Ordering::Relaxed);
+                if tb_msg != 0 && msg == tb_msg {
+                    if !add_tray_icon(hwnd) {
+                        windows_sys::Win32::UI::WindowsAndMessaging::SetTimer(hwnd, TRAY_RETRY_TIMER_ID, 1000, None);
+                    } else {
+                        STATE.with(|s| {
+                            if let Ok(st) = s.try_borrow() {
+                                update_tray_tooltip(hwnd, st.enabled, st.method);
+                            }
+                        });
+                    }
+                    return 0;
+                }
+                DefWindowProcW(hwnd, msg, wparam, lparam)
+            }
         }
     }
 
@@ -3378,7 +3423,13 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                 st.hwnd = hwnd;
             }
         });
-        add_tray_icon(hwnd);
+        let tb_msg_name = to_wstring("TaskbarCreated");
+        let tb_msg = windows_sys::Win32::UI::WindowsAndMessaging::RegisterWindowMessageW(tb_msg_name.as_ptr());
+        WM_TASKBARCREATED.store(tb_msg, std::sync::atomic::Ordering::Relaxed);
+
+        if !add_tray_icon(hwnd) {
+            windows_sys::Win32::UI::WindowsAndMessaging::SetTimer(hwnd, TRAY_RETRY_TIMER_ID, 1000, None);
+        }
         // Event-driven filesystem watcher (0% CPU when idle) for macros.conf changes
         let hwnd_watch = hwnd as usize;
         std::thread::spawn(move || {
