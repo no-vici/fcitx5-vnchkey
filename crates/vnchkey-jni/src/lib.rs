@@ -67,6 +67,25 @@ pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKe
 }
 
 #[no_mangle]
+pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKey_nativeSetTypeWToU(
+    _env: JNIEnv,
+    _class: JClass,
+    ptr: jlong,
+    mode: jni::sys::jint,
+) {
+    if ptr == 0 {
+        return;
+    }
+    let engine = &mut *(ptr as *mut Engine);
+    let w2u = match mode {
+        1 => vnchkey_core::W2UType::Always,
+        2 => vnchkey_core::W2UType::Disabled,
+        _ => vnchkey_core::W2UType::NonStart,
+    };
+    engine.set_type_w_to_u(w2u);
+}
+
+#[no_mangle]
 pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKey_nativeSetWhitelist(
     mut env: JNIEnv,
     _class: JClass,
