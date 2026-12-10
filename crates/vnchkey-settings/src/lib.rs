@@ -24,8 +24,8 @@ fn load_icon() -> Option<egui::IconData> {
 pub fn run_gui() -> Result<(), eframe::Error> {
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Fcitx5 vnchKey Settings")
-        .with_inner_size([840.0, 580.0])
-        .with_min_inner_size([780.0, 520.0]);
+        .with_inner_size([840.0, 680.0])
+        .with_min_inner_size([780.0, 620.0]);
 
     if let Some(icon) = load_icon() {
         viewport = viewport.with_icon(icon);
