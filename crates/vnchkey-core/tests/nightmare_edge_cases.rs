@@ -128,6 +128,7 @@ fn test_01_out_of_order_and_delayed_modifiers() {
         ("nguoi27 ", "người "),
     ];
 
+    engine.set_type_w_to_u(vnchkey_core::W2UType::NonStart);
     for (raw, expected) in cases {
         engine.reset();
         let actual = type_stream(&mut engine, raw);
@@ -166,6 +167,7 @@ fn test_02_mechanical_keyboard_chatter_and_double_tap_undo() {
         ("tiengee ", "tienge "),
     ];
 
+    engine.set_type_w_to_u(vnchkey_core::W2UType::NonStart);
     for (raw, expected) in cases {
         engine.reset();
         let actual = type_stream(&mut engine, raw);
@@ -278,6 +280,7 @@ fn test_04_vietnamese_linguistic_traps_and_dialects() {
         ("Chuw Pawh ", "Chư Păh "),
     ];
 
+    engine.set_type_w_to_u(vnchkey_core::W2UType::NonStart);
     for (raw, expected) in cases {
         engine.reset();
         let actual = type_stream(&mut engine, raw);

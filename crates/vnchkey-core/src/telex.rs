@@ -27,7 +27,7 @@ impl TelexEngine {
     pub fn new(tone_style: ToneStyle) -> Self {
         Self {
             tone_style,
-            w2u: W2UType::NonStart,
+            w2u: W2UType::Disabled,
             bracket_transform: false,
         }
     }

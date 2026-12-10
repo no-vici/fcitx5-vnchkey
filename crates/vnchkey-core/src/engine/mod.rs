@@ -124,7 +124,7 @@ impl Default for EngineConfig {
             enable_dictionary: true,
             smart_casing: true,
             quick_undo: true,
-            type_w_to_u: W2UType::NonStart,
+            type_w_to_u: W2UType::Disabled,
             bracket_transform: false,
             enable_macro: true,
             idle_timeout_ms: 0,
