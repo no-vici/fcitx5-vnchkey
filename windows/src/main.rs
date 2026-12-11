@@ -1141,7 +1141,7 @@ mod win_app {
             class_name.as_ptr(),
             to_wstring("VnCharKey - Bảng Điều Khiển").as_ptr(),
             WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_VISIBLE,
-            CW_USEDEFAULT, CW_USEDEFAULT, 560, 490,
+            CW_USEDEFAULT, CW_USEDEFAULT, 560, 560,
             null_mut(), null_mut(), hinstance, null_mut(),
         );
         SendMessageW(hwnd, WM_SETICON, ICON_SMALL as WPARAM, app_icon as LPARAM);

@@ -347,8 +347,8 @@ impl TelexEngine {
                         rebalance_tone(&mut letters, current_tone, self.tone_style);
                         return (letters.into_iter().collect(), true, true);
                     } else {
-                        // Promote to 'ươ' (harmonize casing: 'Ư' only if 'o' is also uppercase)
-                        let target_u_up = u_up && (o_up || ch.is_uppercase());
+                        // Promote to 'ươ' (keep 'Ư' if 'u' is initial char, or if 'o'/key is also uppercase)
+                        let target_u_up = u_up && (u_idx == 0 || o_up || ch.is_uppercase());
                         letters[u_idx] = compose_vowel('ư', 0, target_u_up);
                         letters[o_idx] = compose_vowel('ơ', 0, o_up || ch.is_uppercase());
                         rebalance_tone(&mut letters, current_tone, self.tone_style);
@@ -674,7 +674,7 @@ pub fn apply_smart_uo_horn(letters: &mut [char]) -> bool {
         // appends a coda consonant or semivowel (e.g. 'thuowng' -> 'thương', 'huowu' -> 'hươu'),
         // 'uơ' is no longer open and must promote 'u' -> 'ư' into the standard 'ươ' diphthong.
         if u_base == 'u' && o_base == 'ơ' && o_idx + 1 < letters.len() {
-            let target_u_up = u_up && o_up;
+            let target_u_up = u_up && (u_idx == 0 || o_up);
             letters[u_idx] = compose_vowel('ư', u_tone, target_u_up);
             return true;
         }

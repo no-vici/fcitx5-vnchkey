@@ -210,7 +210,7 @@ impl VniEngine {
                             return (letters.into_iter().collect(), true, true);
                         } else {
                             // Promote to 'ươ' (harmonize casing: 'Ư' only if 'o' is also uppercase)
-                            let target_u_up = u_up && o_up;
+                            let target_u_up = u_up && (u_idx == 0 || o_up);
                             letters[u_idx] = compose_vowel('ư', 0, target_u_up);
                             letters[o_idx] = compose_vowel('ơ', 0, o_up);
                             rebalance_tone(&mut letters, current_tone, self.tone_style);

@@ -1287,3 +1287,25 @@
         assert_eq!(type_word(&mut engine, "sawts "), "sắt ");
         assert_eq!(type_word(&mut engine, "saw "), "saw ");
     }
+
+    #[test]
+    fn test_capitalized_uoc_preserves_case_on_space() {
+        let mut engine = Engine::new(EngineConfig::default());
+        assert_eq!(type_word(&mut engine, "Uowcs "), "Ước ");
+        assert_eq!(type_word(&mut engine, "Uwocs "), "Ước ");
+        assert_eq!(type_word(&mut engine, "Uocws "), "Ước ");
+        assert_eq!(type_word(&mut engine, "U7o7c1 "), "Ước ");
+        // Other capitalized initial vowels, diphthongs, and consonants
+        assert_eq!(type_word(&mut engine, "Uowng "), "Ương ");
+        assert_eq!(type_word(&mut engine, "Uowms "), "Ướm ");
+        assert_eq!(type_word(&mut engine, "Uuw "), "Ưu ");
+        assert_eq!(type_word(&mut engine, "Uoongs "), "Uống ");
+        assert_eq!(type_word(&mut engine, "Oow "), "Ơ ");
+        assert_eq!(type_word(&mut engine, "Ow "), "Ơ ");
+        assert_eq!(type_word(&mut engine, "Awn "), "Ăn ");
+        assert_eq!(type_word(&mut engine, "Aans "), "Ấn ");
+        assert_eq!(type_word(&mut engine, "Eems "), "Ếm ");
+        assert_eq!(type_word(&mut engine, "Ooms "), "Ốm ");
+        assert_eq!(type_word(&mut engine, "Dduowcj "), "Được ");
+        assert_eq!(type_word(&mut engine, "Yeen "), "Yên ");
+    }
