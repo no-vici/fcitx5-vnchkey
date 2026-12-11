@@ -1123,11 +1123,20 @@ public class KeyTapManager {
         }
 
         let src = eventSource
+        let isBrowser = Self.browserBundleIDs.contains(frontBundleID ?? "")
 
         // 1. Giả lập phím Backspace để xóa ký tự cũ
         if backspaces > 0 {
+            // Chrome/Browser Omnibox inline-autocomplete selects the suggested suffix;
+            // the first Backspace only clears that selection (causing "ọp" -> "oọp").
+            if isBrowser && Self.focusedElementHasSelection() {
+                postVirtualKey(src: src, keyCode: 51)
+            }
             for _ in 0..<backspaces {
                 postVirtualKey(src: src, keyCode: 51) // 51 = macOS Backspace
+            }
+            if isBrowser && !commitStr.isEmpty {
+                usleep(1500)
             }
         }
 
@@ -1135,6 +1144,37 @@ public class KeyTapManager {
         if !commitStr.isEmpty {
             postUnicodeString(src: src, string: commitStr)
         }
+    }
+
+    private static let browserBundleIDs: Set<String> = [
+        "com.google.Chrome",
+        "org.chromium.Chromium",
+        "com.brave.Browser",
+        "com.microsoft.edgemac",
+        "org.mozilla.firefox",
+        "com.apple.Safari",
+        "company.thebrowser.Browser",
+        "com.operasoftware.Opera",
+        "com.vivaldi.Vivaldi",
+    ]
+
+    private static func focusedElementHasSelection() -> Bool {
+        let systemWide = AXUIElementCreateSystemWide()
+        var focusedRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focusedRef) == .success,
+              let focused = focusedRef else {
+            return false
+        }
+        var rangeRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(focused as! AXUIElement, kAXSelectedTextRangeAttribute as CFString, &rangeRef) == .success,
+              let ref = rangeRef else {
+            return false
+        }
+        var range = CFRange(location: 0, length: 0)
+        guard AXValueGetValue(ref as! AXValue, .cfRange, &range) else {
+            return false
+        }
+        return range.length > 0
     }
 
     private func postVirtualKey(src: CGEventSource?, keyCode: CGKeyCode) {

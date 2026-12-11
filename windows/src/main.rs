@@ -1941,6 +1941,24 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
         SendInput(inputs.len() as u32, inputs.as_ptr(), std::mem::size_of::<INPUT>() as i32);
     }
 
+    unsafe fn is_foreground_chromium() -> bool {
+        let hwnd = windows_sys::Win32::UI::WindowsAndMessaging::GetForegroundWindow();
+        if hwnd.is_null() {
+            return false;
+        }
+        let mut buf = [0u16; 64];
+        let len = windows_sys::Win32::UI::WindowsAndMessaging::GetClassNameW(
+            hwnd,
+            buf.as_mut_ptr(),
+            buf.len() as i32,
+        );
+        if len <= 0 {
+            return false;
+        }
+        let class_name = String::from_utf16_lossy(&buf[..len as usize]);
+        class_name.starts_with("Chrome_WidgetWin_")
+    }
+
     unsafe fn emit_output(backspaces: usize, commit_text: &str) {
         let utf16: Vec<u16> = commit_text.encode_utf16().collect();
         if backspaces == 0 && utf16.is_empty() {
@@ -1949,6 +1967,14 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
 
         // Stage 1: Send Backspaces if any
         if backspaces > 0 {
+            // Chrome/Edge/Brave Omnibox inline-autocomplete selects the suggested suffix
+            // after the caret; the first Backspace only clears that selection instead of
+            // deleting the typed character (causing "TRÀ" -> "traà"). Send a Forward Delete
+            // first to dismiss any inline-autocomplete selection.
+            if is_foreground_chromium() {
+                emit_forward_deletes(1);
+                std::thread::yield_now();
+            }
             let mut bs_inputs: Vec<INPUT> = Vec::with_capacity(backspaces * 2);
             for _ in 0..backspaces {
                 bs_inputs.push(INPUT {

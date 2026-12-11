@@ -1279,3 +1279,11 @@
         assert_eq!(out.commit_text, "ón");
         assert_eq!(out.new_caret_back, 6);
     }
+
+    #[test]
+    fn test_auto_mode_sawts_and_satws_produce_sat() {
+        let mut engine = Engine::new(EngineConfig::default());
+        assert_eq!(type_word(&mut engine, "satws "), "sắt ");
+        assert_eq!(type_word(&mut engine, "sawts "), "sắt ");
+        assert_eq!(type_word(&mut engine, "saw "), "saw ");
+    }

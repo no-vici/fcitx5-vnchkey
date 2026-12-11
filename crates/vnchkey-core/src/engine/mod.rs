@@ -2767,6 +2767,7 @@ impl Engine {
             && self.habit_learner.is_learned_word(&self.raw_strokes);
         let dict_match = !is_vni_word
             && has_diacritic
+            && invalid_structure
             && self.config.enable_dictionary
             && self
                 .auto_restore
