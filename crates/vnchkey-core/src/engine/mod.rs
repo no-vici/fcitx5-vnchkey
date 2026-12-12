@@ -2207,6 +2207,7 @@ impl Engine {
                 };
                 let dev_tech_english_collision = self.config.developer_mode
                     && !self.config.collision_prefers_vietnamese
+                    && !self.config.frequency_disambiguation
                     && is_dev_tech_collision_word(&raw_lower);
                 let is_known_english = is_slash_command_or_path
                     || is_dot_module_prefix
