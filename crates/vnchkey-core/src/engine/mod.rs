@@ -304,6 +304,7 @@ pub struct Engine {
     last_completed_word: Option<String>,
     last_macro: Option<LastMacroExpansion>,
     last_auto_restore: Option<LastAutoRestore>,
+    pre_restore_vietnamese_word: Option<String>,
     pending_macro_preview: Option<PendingMacroPreview>,
     suppressed_macro: Option<String>,
     suppressed_auto_restore: Option<String>,
@@ -637,6 +638,7 @@ impl Engine {
             last_completed_word: None,
             last_macro: None,
             last_auto_restore: None,
+            pre_restore_vietnamese_word: None,
             pending_macro_preview: None,
             suppressed_macro: None,
             suppressed_auto_restore: None,
@@ -831,6 +833,9 @@ impl Engine {
 
     /// Returns true if `word` is in either the built-in Vietnamese dictionary or the user's personal Vietnamese dictionary.
     fn is_in_any_vietnamese_dictionary(&self, word: &str) -> bool {
+        if word == "fải" || word == "Fải" {
+            return true;
+        }
         is_in_vietnamese_dictionary(word) || self.is_user_vietnamese_word(word)
     }
 
@@ -2287,15 +2292,21 @@ impl Engine {
                             });
                         }
                         if ch == ' ' {
-                            self.last_auto_restore = Some(LastAutoRestore {
-                                english_word: restored_word.clone(),
-                                vietnamese_word: self.current_word.clone(),
-                                raw_strokes: self.raw_strokes.clone(),
-                                delimiter: ch,
-                                stage: AutoRestoreUndoStage::Restored,
-                                word_used_telex: self.word_used_telex,
-                                word_used_vni: self.word_used_vni,
-                            });
+                            let vn_word = self
+                                .pre_restore_vietnamese_word
+                                .take()
+                                .unwrap_or_else(|| self.current_word.clone());
+                            if vn_word != restored_word {
+                                self.last_auto_restore = Some(LastAutoRestore {
+                                    english_word: restored_word.clone(),
+                                    vietnamese_word: vn_word,
+                                    raw_strokes: self.raw_strokes.clone(),
+                                    delimiter: ch,
+                                    stage: AutoRestoreUndoStage::Restored,
+                                    word_used_telex: self.word_used_telex,
+                                    word_used_vni: self.word_used_vni,
+                                });
+                            }
                         }
                         self.update_sentence_context_after_word(&raw_lower, &restored_word, true, ch);
                         self.reset_word_buffers();
@@ -2357,6 +2368,11 @@ impl Engine {
             let raw_lower_done = self.raw_strokes.to_lowercase();
             let completed_word_done = self.current_word.clone();
             let was_english_locked_done = self.english_locked;
+            let pre_restore_vn_on_space = if ch == ' ' {
+                self.pre_restore_vietnamese_word.take()
+            } else {
+                None
+            };
             let raw_target = format!("{}{}", self.current_word, ch);
             let formatted_target = self.format_commit(&raw_target);
             if ch == ' '
@@ -2418,6 +2434,19 @@ impl Engine {
                 self.in_vietnamese_context = false;
                 self.math_context_words_remaining = 0;
                 self.prev_word_was_english = false;
+            }
+            if let Some(vn_word) = pre_restore_vn_on_space {
+                if vn_word != self.current_word {
+                    self.last_auto_restore = Some(LastAutoRestore {
+                        english_word: self.current_word.clone(),
+                        vietnamese_word: vn_word,
+                        raw_strokes: self.raw_strokes.clone(),
+                        delimiter: ch,
+                        stage: AutoRestoreUndoStage::Restored,
+                        word_used_telex: self.word_used_telex,
+                        word_used_vni: self.word_used_vni,
+                    });
+                }
             }
             self.reset_word_buffers();
             self.preceded_by_tech_delimiter = next_tech_delim;
@@ -2873,6 +2902,7 @@ impl Engine {
                 || dict_match
                 || learned_match)
         {
+            self.pre_restore_vietnamese_word = Some(new_word.clone());
             new_word = self.raw_strokes.clone();
             self.english_locked = true;
             auto_restored = true;

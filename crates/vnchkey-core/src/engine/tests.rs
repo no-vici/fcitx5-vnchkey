@@ -1337,3 +1337,43 @@
         let _ = engine.process_key('a', 0.0);
         assert_eq!(engine.undo_macro_expansion(), None);
     }
+
+    #[test]
+    fn test_extended_consonant_fai_not_restored_to_fair() {
+        let mut config = EngineConfig::default();
+        config.auto_restore_english = true;
+        config.spell_check = true;
+        let mut engine = Engine::new(config);
+        assert_eq!(type_word(&mut engine, "fair "), "fải ");
+    }
+
+    #[test]
+    fn test_macro_auto_capitalize_first_letter() {
+        let mut config = EngineConfig::default();
+        config.enable_macro = true;
+        let mut engine = Engine::new(config);
+        engine.macro_table.insert("ko".to_string(), "không".to_string());
+        engine.macro_table.insert("dt".to_string(), "điện thoại".to_string());
+
+        assert_eq!(type_word(&mut engine, "ko "), "không ");
+        assert_eq!(type_word(&mut engine, "Ko "), "Không ");
+        assert_eq!(type_word(&mut engine, "dt "), "điện thoại ");
+        assert_eq!(type_word(&mut engine, "Dt "), "Điện thoại ");
+    }
+
+    #[test]
+    fn test_mid_word_auto_restore_two_step_backspace_undo() {
+        let mut config = EngineConfig::default();
+        config.developer_mode = true;
+        config.auto_restore_english = true;
+        let mut engine = Engine::new(config);
+
+        assert_eq!(type_word(&mut engine, "test "), "test ");
+        assert_eq!(engine.undo_macro_expansion(), Some((1, String::new())));
+        assert_eq!(engine.undo_macro_expansion(), Some((4, "tét".to_string())));
+        assert_eq!(engine.current_word(), "tét");
+
+        let out_space = engine.process_key(' ', 0.0);
+        assert!(!out_space.auto_restored);
+        assert_eq!(out_space.commit_text, " ");
+    }

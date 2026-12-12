@@ -88,9 +88,17 @@ impl MacroTable {
 
     /// Expands an abbreviation if present in the dictionary.
     /// Automatically resolves dynamic variables: $DATE, $ISO_DATE, $TIME, $YEAR, $NOW, $DATETIME, $WEEKDAY, $CLIPBOARD.
+    /// If `shortcut` starts with an uppercase letter, capitalizes the first character of the expanded text.
     pub fn expand(&self, shortcut: &str) -> Option<String> {
         let raw = self.entries.get(shortcut.to_lowercase().as_str())?;
-        Some(resolve_dynamic_tokens_with_clipboard(raw, &self.clipboard_text))
+        let mut expanded = resolve_dynamic_tokens_with_clipboard(raw, &self.clipboard_text);
+        if shortcut.chars().next().is_some_and(|c| c.is_uppercase()) {
+            let mut chars = expanded.chars();
+            if let Some(first) = chars.next() {
+                expanded = format!("{}{}", first.to_uppercase(), chars.as_str());
+            }
+        }
+        Some(expanded)
     }
 
     /// Returns `true` if any active macro key starts with `prefix` (case-insensitive).
