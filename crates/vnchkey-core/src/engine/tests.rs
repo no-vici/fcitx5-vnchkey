@@ -1309,3 +1309,31 @@
         assert_eq!(type_word(&mut engine, "Dduowcj "), "Được ");
         assert_eq!(type_word(&mut engine, "Yeen "), "Yên ");
     }
+
+    #[test]
+    fn test_auto_restore_two_step_backspace_undo_and_suppress() {
+        let mut config = EngineConfig::default();
+        config.developer_mode = true;
+        config.auto_restore_english = true;
+        let mut engine = Engine::new(config);
+
+        // 1. Type "docs " -> Developer Mode English-first auto-restores "dóc" to "docs "
+        assert_eq!(type_word(&mut engine, "docs "), "docs ");
+
+        // 2. 1st Backspace: deletes only the trailing space
+        assert_eq!(engine.undo_macro_expansion(), Some((1, String::new())));
+
+        // 3. 2nd Backspace: reverts "docs" back to Vietnamese "dóc" and restores current_word
+        assert_eq!(engine.undo_macro_expansion(), Some((4, "dóc".to_string())));
+        assert_eq!(engine.current_word(), "dóc");
+
+        // 4. Next Space: should NOT auto-restore back to "docs", keeps "dóc "
+        let out_space = engine.process_key(' ', 0.0);
+        assert!(!out_space.auto_restored);
+        assert_eq!(out_space.commit_text, " ");
+
+        // 5. Typing any other key after Space clears temporary auto-restore undo state
+        assert_eq!(type_word(&mut engine, "rust "), "rust ");
+        let _ = engine.process_key('a', 0.0);
+        assert_eq!(engine.undo_macro_expansion(), None);
+    }

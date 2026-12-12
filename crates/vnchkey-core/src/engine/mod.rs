@@ -303,8 +303,10 @@ pub struct Engine {
     english_locked: bool,
     last_completed_word: Option<String>,
     last_macro: Option<LastMacroExpansion>,
+    last_auto_restore: Option<LastAutoRestore>,
     pending_macro_preview: Option<PendingMacroPreview>,
     suppressed_macro: Option<String>,
+    suppressed_auto_restore: Option<String>,
     reopen_history: std::collections::VecDeque<ReopenWordState>,
     deleted_accented_candidate: Option<(String, String)>,
     last_delimiter: Option<char>,
@@ -346,6 +348,34 @@ pub enum MacroUndoStage {
     Expanded,
     /// Trailing space was deleted by first Backspace (e.g. "Việt Nam")
     TrailingSpaceRemoved,
+}
+
+/// Stage of auto-restore undo tracking on Backspace.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AutoRestoreUndoStage {
+    /// Newly auto-restored English word (e.g. "tét" + ' ' -> "test ")
+    Restored,
+    /// Trailing space was deleted by first Backspace (e.g. "test")
+    TrailingSpaceRemoved,
+}
+
+/// Tracks the most recent auto-restored English word for two-step undo on Backspace.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LastAutoRestore {
+    /// The restored English word (e.g. "test")
+    pub english_word: String,
+    /// The Vietnamese word before auto-restore (e.g. "tét")
+    pub vietnamese_word: String,
+    /// The raw keystrokes typed by the user
+    pub raw_strokes: String,
+    /// The delimiter character that triggered auto-restore (e.g. ' ')
+    pub delimiter: char,
+    /// Current two-step undo stage
+    pub stage: AutoRestoreUndoStage,
+    /// Whether Telex was used for this word
+    pub word_used_telex: bool,
+    /// Whether VNI was used for this word
+    pub word_used_vni: bool,
 }
 
 /// Tracks the most recent macro expansion for two-step undo on Backspace.
@@ -538,7 +568,8 @@ pub fn is_leading_slash_command_or_path_token(raw_lower: &str) -> bool {
 /// Finite State Machine tracking Markdown inline (`` `...` ``) and fenced (```` ```...``` ````) code blocks.
 mod dev_code;
 pub use dev_code::{
-    is_context_english_collision_word, is_english_context_anchor, is_math_function_anchor,
+    is_context_english_collision_word, is_dev_tech_collision_word, is_english_context_anchor,
+    is_math_function_anchor,
     is_vietnamese_context_reset, is_vietnamese_loanword, to_composite_unicode, DevCodeState,
 };
 
@@ -605,8 +636,10 @@ impl Engine {
             english_locked: false,
             last_completed_word: None,
             last_macro: None,
+            last_auto_restore: None,
             pending_macro_preview: None,
             suppressed_macro: None,
+            suppressed_auto_restore: None,
             reopen_history: std::collections::VecDeque::with_capacity(24),
             deleted_accented_candidate: None,
             last_delimiter: None,
@@ -1482,6 +1515,30 @@ impl Engine {
                 self.manual_undo = false;
                 Some((delete_count, commit))
             }
+        } else if let Some(mut restore_state) = self.last_auto_restore.take() {
+            if restore_state.delimiter == ' ' && restore_state.stage == AutoRestoreUndoStage::Restored {
+                // Step 1: delete only the trailing space
+                restore_state.stage = AutoRestoreUndoStage::TrailingSpaceRemoved;
+                self.last_auto_restore = Some(restore_state);
+                Some((1, String::new()))
+            } else {
+                // Step 2 (or non-space delimiter): revert English word back to Vietnamese word
+                let eng_len = self.format_commit(&restore_state.english_word).chars().count();
+                let delete_count = if restore_state.stage == AutoRestoreUndoStage::TrailingSpaceRemoved {
+                    eng_len
+                } else {
+                    1 + eng_len
+                };
+                let commit = self.format_commit(&restore_state.vietnamese_word);
+                self.suppressed_auto_restore = Some(restore_state.raw_strokes.clone());
+                self.current_word = restore_state.vietnamese_word;
+                self.raw_strokes = restore_state.raw_strokes;
+                self.word_used_telex = restore_state.word_used_telex;
+                self.word_used_vni = restore_state.word_used_vni;
+                self.english_locked = false;
+                self.manual_undo = false;
+                Some((delete_count, commit))
+            }
         } else {
             None
         }
@@ -1814,6 +1871,8 @@ impl Engine {
         // and the incoming key is a punctuation that attaches directly to the word,
         // automatically eat the preceding space and snap the punctuation to the word!
         // Note: ':' is excluded so users can immediately begin a new inline symbol shortcode (e.g. "Việt Nam :smile:").
+        // Any non-Backspace key clears temporary post-Space undo states to save RAM/compute
+        self.last_auto_restore = None;
         if let Some(macro_state) = self.last_macro.take() {
             if macro_state.delimiter == ' '
                 && macro_state.stage == MacroUndoStage::Expanded
@@ -2146,20 +2205,28 @@ impl Engine {
                 } else {
                     false
                 };
+                let dev_tech_english_collision = self.config.developer_mode
+                    && !self.config.collision_prefers_vietnamese
+                    && is_dev_tech_collision_word(&raw_lower);
                 let is_known_english = is_slash_command_or_path
                     || is_dot_module_prefix
                     || context_english_collision
+                    || dev_tech_english_collision
                     || (is_english_keyword && !vn_preferred_collision);
 
                 let alphanumeric_trap = self.has_letter_after_digit
                     && (!is_valid_vietnamese_syllable(&self.current_word)
                         || self.current_word.chars().any(|c| c.is_ascii_digit()));
 
-                if is_known_english
-                    || (!self.manual_undo
-                        && !is_elongated_vn
-                        && (!has_digits || is_invalid_syllable || alphanumeric_trap)
-                        && has_vietnamese_diacritic(&self.current_word))
+                let is_suppressed_restore = self.suppressed_auto_restore.take().as_deref()
+                    == Some(self.raw_strokes.as_str());
+
+                if !is_suppressed_restore
+                    && (is_known_english
+                        || (!self.manual_undo
+                            && !is_elongated_vn
+                            && (!has_digits || is_invalid_syllable || alphanumeric_trap)
+                            && has_vietnamese_diacritic(&self.current_word)))
                 {
                     let learned_restore = !has_digits && self.habit_learner.is_learned_word(&self.raw_strokes);
                     let dict_restore = !has_digits
@@ -2216,6 +2283,17 @@ impl Engine {
                                 word_used_vni: self.word_used_vni,
                                 manual_undo: self.manual_undo,
                                 english_locked: true,
+                            });
+                        }
+                        if ch == ' ' {
+                            self.last_auto_restore = Some(LastAutoRestore {
+                                english_word: restored_word.clone(),
+                                vietnamese_word: self.current_word.clone(),
+                                raw_strokes: self.raw_strokes.clone(),
+                                delimiter: ch,
+                                stage: AutoRestoreUndoStage::Restored,
+                                word_used_telex: self.word_used_telex,
+                                word_used_vni: self.word_used_vni,
                             });
                         }
                         self.update_sentence_context_after_word(&raw_lower, &restored_word, true, ch);

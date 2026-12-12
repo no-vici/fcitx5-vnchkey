@@ -16,6 +16,9 @@ Tất cả những thay đổi nổi bật của dự án **vnchKey** (**fcitx5-
   - Thêm `macos/Sources/AXTextInjector.swift` sử dụng Accessibility API kèm cache `lastWrittenText` (tránh race condition đọc ngược `kAXValueAttribute`) cho `com.apple.Spotlight` và `com.apple.campo` (macOS 26 Tahoe).
 - **Ngữ Cảnh Song Ngữ & Từ Mượn (`is_vietnamese_loanword`)**:
   - Bảo vệ ngữ cảnh tiếng Việt khi xen các từ mượn phổ biến (`ok`, `file`, `server`, `bug`, `fix`, `test`, `deploy`, ...), kèm `retro_restore_previous_anchors` lùi tối đa 3 từ anchor tiếng Anh.
+- **Developer Mode English-First & Two-Step Backspace Undo**:
+  - Khi bật Developer Mode (`developer_mode`) và tắt ưu tiên Tiếng Việt (`!collision_prefers_vietnamese`), ưu tiên English-first cho nhóm từ kỹ thuật thông dụng (`is_dev_tech_collision_word`: `docs`, `test`, `list`, `cost`, `port`, `host`, `rust`, `diff`, `git`, ...).
+  - Hỗ trợ hoàn nguyên 2 nhịp bằng `Backspace` sau `Space` (`1st Backspace` xóa dấu cách, `2nd Backspace` hoàn nguyên về Tiếng Việt và không tự auto-restore lại ở `Space` tiếp theo; tự động xóa state tạm khi gõ phím khác).
 
 ### ⚡ Hiệu Năng & Kiểm Thử
 - **Zero-Alloc Diff**: Loại bỏ cấp phát `Vec<char>` trong `compare_and_split_strings` (`vnchkey-core`).
