@@ -86,6 +86,20 @@ pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKe
 }
 
 #[no_mangle]
+pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKey_nativeSetDeveloperMode(
+    _env: JNIEnv,
+    _class: JClass,
+    ptr: jlong,
+    enabled: jboolean,
+) {
+    if ptr == 0 {
+        return;
+    }
+    let engine = &mut *(ptr as *mut Engine);
+    engine.set_developer_mode(enabled != JNI_FALSE);
+}
+
+#[no_mangle]
 pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKey_nativeSetWhitelist(
     mut env: JNIEnv,
     _class: JClass,
