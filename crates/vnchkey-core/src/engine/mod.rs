@@ -2765,9 +2765,15 @@ impl Engine {
         let learned_match = !is_vni_word
             && has_diacritic
             && self.habit_learner.is_learned_word(&self.raw_strokes);
+        let ends_with_modified_vowel = new_word.chars().next_back().is_some_and(|c| {
+            matches!(
+                crate::telex::strip_tone(c),
+                'ă' | 'Ă' | 'â' | 'Â' | 'ê' | 'Ê' | 'ô' | 'Ô' | 'ơ' | 'Ơ' | 'ư' | 'Ư'
+            )
+        });
         let dict_match = !is_vni_word
             && has_diacritic
-            && invalid_structure
+            && (!ends_with_modified_vowel || invalid_structure)
             && self.config.enable_dictionary
             && self
                 .auto_restore
