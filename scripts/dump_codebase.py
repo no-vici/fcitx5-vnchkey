@@ -3,7 +3,8 @@ import re
 
 exclude_dirs = {
     ".git", "target", "build", "dist", "node_modules", "docs",
-    "dict", "dicts", "dictionary", "data", "refercences", "assets", "__pycache__"
+    "dict", "dicts", "dictionary", "data", "refercences", "assets",
+    "__pycache__", "presets", "tests"
 }
 exclude_exts = {
     ".png", ".jpg", ".jpeg", ".ico", ".svg", ".icns", ".ttf",
@@ -11,8 +12,9 @@ exclude_exts = {
     ".exe", ".dmg", ".deb", ".zst", ".gz", ".tar", ".xz"
 }
 exclude_files = {
-    "vnchkey_codebase.txt", "generate_codebase.py", "dump_codebase.py", "Cargo.lock",
-    "vietnamese_dict.rs", "english_frequency.rs", "LICENSE",
+    "vnchkey_codebase.txt", "generate_codebase.py", "generate_codebase_text.py",
+    "dump_codebase.py", "Cargo.lock", "vietnamese_dict.rs", "english_frequency.rs",
+    "LICENSE", "CHANGELOG.md", "publish-ppa.sh", "sync_to_vncharkey.py",
     "words.txt", "hunspell.txt"
 }
 

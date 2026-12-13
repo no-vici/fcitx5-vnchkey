@@ -1819,7 +1819,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - CLI & IPC Server for Neovim Modal Toggle
     func startIPCServer() {
-        self.ipcServer = VnchKeyIPCServer { [weak self] command in
+        self.ipcServer = VnchKeyIPCServer(
+            getStatus: { [weak self] in self?.keyManager?.isEnabled ?? true },
+            onCommand: { [weak self] command in
             DispatchQueue.main.async {
                 guard let self = self, let km = self.keyManager else { return }
                 switch command.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
@@ -2081,11 +2083,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 // MARK: - IPC Server & CLI Client (Unix Domain Socket)
 class VnchKeyIPCServer {
     private let socketPath = "/tmp/vnchkey.sock"
+    private let getStatus: () -> Bool
     private let onCommand: (String) -> Void
     private var serverSource: DispatchSourceRead?
     private var serverFd: Int32 = -1
 
-    init(onCommand: @escaping (String) -> Void) {
+    init(getStatus: @escaping () -> Bool = { true }, onCommand: @escaping (String) -> Void) {
+        self.getStatus = getStatus
         self.onCommand = onCommand
     }
 
@@ -2149,7 +2153,7 @@ class VnchKeyIPCServer {
                 let trimmedCmd = cmd.trimmingCharacters(in: .whitespacesAndNewlines)
                 let reply: String
                 if trimmedCmd == "status" {
-                    let enabled = self.keyManager?.isEnabled ?? true
+                    let enabled = self.getStatus()
                     reply = enabled ? "ON\n" : "OFF\n"
                 } else {
                     reply = "OK\n"
