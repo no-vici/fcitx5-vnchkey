@@ -30,7 +30,7 @@ Trong suốt hai thập kỷ qua, cộng đồng người dùng Linux nói Tiế
 
 ### ② Tự Động Học Thói Quen Sửa Từ (On-Device Adaptive Habit Learner — 100 MB Log)
 - Tự động ghi nhận các từ bị người dùng xóa bằng `Backspace` rồi gõ lại chữ không dấu, gõ đúp phím khử dấu (`ss`, `ff`, `ww`), bấm `Flip Word` (`Ctrl+Shift+Z`) hoặc `Esc`.
-- Khi một từ bị sửa từ 2 lần trở lên, engine tự động đưa từ đó vào Whitelist (`vnchkey-dictionary.conf` / `dictionary.conf`) để những lần gặp sau cho pass-through nguyên bản 100%.
+- Khi tính năng được bật (mặc định tắt, ngưỡng khuyến nghị 4 lần), engine tự động đưa từ đó vào Whitelist (`vnchkey-dictionary.conf` / `dictionary.conf`) để những lần gặp sau cho pass-through nguyên bản 100%.
 - Lưu nhật ký học tập tối đa **100 MB** (`vnchkey-habit.log`) với cơ chế xoay vòng FIFO tự động.
 
 ### ③ Lõi Xử Lý Ngôn Ngữ An Toàn Bộ Nhớ (`#![forbid(unsafe_code)]`)

@@ -75,7 +75,10 @@ fcitx5-vnchkey/
 │   │   ├── Cargo.toml
 │   │   ├── src/
 │   │   │   ├── lib.rs               # Module exports
-│   │   │   ├── engine.rs            # Bộ điều phối trung tâm (Syllable State Machine)
+│   │   │   ├── engine/
+│   │   │   │   ├── mod.rs           # Bộ điều phối trung tâm (Syllable State Machine)
+│   │   │   │   ├── dev_code.rs      # Developer Mode & ngữ cảnh song ngữ
+│   │   │   │   └── tests.rs         # Unit tests cho Engine
 │   │   │   ├── telex.rs             # Biến đổi Telex, quy tắc âm tiết & tách âm tiết cuối
 │   │   │   ├── vni.rs               # Biến đổi VNI đa thứ tự phím (1-9, 0 xóa dấu)
 │   │   │   ├── syllable_parser.rs   # Bộ bóc tách âm tiết 5 thành phần (Onset-Glide-Nucleus-Coda-Tone)

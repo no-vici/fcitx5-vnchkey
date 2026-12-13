@@ -203,6 +203,16 @@ fn main() {
                 |_old, _new| String::new(),
             )],
         },
+        // 9. Homebrew Cask (Casks/vnchkey.rb)
+        ReplacementRule {
+            file_path: "Casks/vnchkey.rb",
+            patterns: vec![(
+                |content, new_ver| {
+                    regex_lite_replace(content, r#"version\s+"[^"]+""#, &format!("version \"{}\"", new_ver), 1)
+                },
+                |_old, _new| String::new(),
+            )],
+        },
     ];
 
     let mut updated_files = 0;

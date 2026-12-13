@@ -38,14 +38,13 @@ impl MacroTable {
         entries.insert("nt".to_string(), "nhắn tin".to_string());
         entries.insert("nv".to_string(), "Người Việt".to_string());
         entries.insert("sg".to_string(), "Sài Gòn".to_string());
-        entries.insert("std".to_string(), "số điện thoại".to_string());
+        entries.insert("sdt".to_string(), "số điện thoại".to_string());
         entries.insert("stk".to_string(), "số tài khoản".to_string());
         entries.insert("td".to_string(), "Tự Do".to_string());
         entries.insert("tn".to_string(), "tin nhắn".to_string());
         entries.insert("tvi".to_string(), "Tiếng Việt".to_string());
         entries.insert("vc".to_string(), "vợ chồng".to_string());
         entries.insert("vn".to_string(), "Việt Nam".to_string());
-        entries.insert("vnch".to_string(), "Việt Nam Cộng Hòa".to_string());
         entries.insert("xk".to_string(), "xuất khẩu".to_string());
         entries.insert("xl".to_string(), "xin lỗi".to_string());
         Self {

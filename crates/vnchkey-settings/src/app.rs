@@ -318,7 +318,7 @@ impl eframe::App for SettingsApp {
 
                         // Cancel Button
                         if ui
-                            .add(egui::Button::new("Huỷ").min_size(egui::vec2(80.0, 28.0)))
+                            .add(egui::Button::new("Hủy").min_size(egui::vec2(80.0, 28.0)))
                             .clicked()
                         {
                             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -1689,7 +1689,7 @@ impl SettingsApp {
                             }
                         }
 
-                        if ui.add(egui::Button::new("Huỷ").min_size(egui::vec2(70.0, 30.0))).clicked() {
+                        if ui.add(egui::Button::new("Hủy").min_size(egui::vec2(70.0, 30.0))).clicked() {
                             should_close = true;
                         }
                     });

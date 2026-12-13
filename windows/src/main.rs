@@ -900,7 +900,7 @@ mod win_app {
     const SID_BACKSPACE_SYL: i32 = 2026;
     const SID_MACRO_PREVIEW: i32 = 2027;
     const SID_DEV_MODE: i32 = 2028;
-    const SID_W_NON_START: i32 = 2029;
+    const SID_W_NON_START: i32 = 2032;
     const SID_HABIT_THRESHOLD: i32 = 2030;
     const SID_SAVE: i32 = 2100;
     const SID_OPEN_CONFIG: i32 = 2101;
