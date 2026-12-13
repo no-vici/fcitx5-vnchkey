@@ -1843,7 +1843,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self.rebuildMenu()
                 self.syncDashboardControls()
             }
-        }
+        })
         self.ipcServer?.start()
     }
 
