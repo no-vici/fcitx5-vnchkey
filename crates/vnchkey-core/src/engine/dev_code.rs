@@ -302,7 +302,6 @@ pub fn is_dev_tech_collision_word(raw_lower: &str) -> bool {
         "bash"
             | "cast"
             | "char"
-            | "conf"
             | "cons"
             | "cors"
             | "cost"
