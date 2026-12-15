@@ -884,7 +884,7 @@ pub fn is_valid_vietnamese_onset(chars: &[char]) -> bool {
                 c,
                 'b' | 'c' | 'd' | 'đ' | 'g' | 'h' | 'k' | 'l' | 'm' | 'n' | 'p' | 'q' | 'r'
                     | 's' | 't' | 'v' | 'x'
-            ) || (allow_foreign && matches!(c, 'f' | 'w' | 'z'))
+            ) || (allow_foreign && matches!(c, 'f' | 'j' | 'w' | 'z'))
         }
         2 => {
             let pair = (norm_onset_char(chars[0]), norm_onset_char(chars[1]));

@@ -1377,3 +1377,15 @@
         assert!(!out_space.auto_restored);
         assert_eq!(out_space.commit_text, " ");
     }
+
+    #[test]
+    fn test_extended_consonant_j_telex_and_auto() {
+        let mut config = EngineConfig::default();
+        config.allow_foreign_consonants = true;
+        config.spell_check = false;
+        let mut engine = Engine::new(config);
+        assert_eq!(type_word(&mut engine, "jups "), "júp ");
+        assert_eq!(type_word(&mut engine, "jif "), "jì ");
+        assert_eq!(type_word(&mut engine, "joos "), "jố ");
+        assert_eq!(type_word(&mut engine, "jus "), "jú ");
+    }
