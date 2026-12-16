@@ -960,33 +960,37 @@ impl SettingsApp {
         ui.add_space(6.0);
 
         ui.checkbox(
-            &mut self.config.sentence_momentum,
-            "Sentence Momentum: Giữ nguyên từ Tiếng Anh va chạm trong câu song ngữ (the tree, he must see this room). Mặc định TẮT — có thể gây khó gõ đế/để/đó/đã, tắt nếu gặp vấn đề.",
-        );
-        ui.add_space(6.0);
-
-        ui.checkbox(
-            &mut self.config.math_context,
-            "Math Context: Giữ nguyên từ Tiếng Anh va chạm sau hàm toán (sin and cos, tan or cos). Mặc định TẮT.",
-        );
-        ui.add_space(6.0);
-
-        ui.checkbox(
             &mut self.config.allow_foreign_consonants,
-            "Phụ âm đầu mở rộng (f, w, z, dz): Cho phép bỏ dấu với phụ âm ngoại lai (ví dụ: fải, zui, dzậy). Mặc định BẬT (tắt nếu muốn bảo vệ Tiếng Anh tối đa).",
+            "Phụ âm đầu mở rộng (f, j, w, z, dz): Cho phép bỏ dấu với phụ âm ngoại lai (ví dụ: fải, júp, zui, dzậy). Mặc định BẬT (tắt nếu muốn bảo vệ Tiếng Anh tối đa).",
         );
         ui.add_space(6.0);
 
-        ui.checkbox(
-            &mut self.config.collision_prefers_vietnamese,
-            "Ưu tiên Tiếng Việt khi từ va chạm (list → lít, last → lát). Mặc định TẮT để giữ hành vi hiện tại.",
-        );
-        ui.add_space(6.0);
+        egui::CollapsingHeader::new("🧪 Experimental / Labs (Thử nghiệm)")
+            .default_open(false)
+            .show(ui, |ui| {
+                ui.checkbox(
+                    &mut self.config.sentence_momentum,
+                    "Sentence Momentum: Giữ nguyên từ Tiếng Anh va chạm trong câu song ngữ (the tree, he must see this room). Mặc định TẮT — có thể gây khó gõ đế/để/đó/đã, tắt nếu gặp vấn đề.",
+                );
+                ui.add_space(6.0);
 
-        ui.checkbox(
-            &mut self.config.frequency_disambiguation,
-            "Phân giải va chạm EN/VN theo tần suất (Phase 3, thử nghiệm). Mặc định TẮT; chỉ áp dụng khi chưa bật ưu tiên Tiếng Việt.",
-        );
+                ui.checkbox(
+                    &mut self.config.math_context,
+                    "Math Context: Giữ nguyên từ Tiếng Anh va chạm sau hàm toán (sin and cos, tan or cos). Mặc định TẮT.",
+                );
+                ui.add_space(6.0);
+
+                ui.checkbox(
+                    &mut self.config.collision_prefers_vietnamese,
+                    "Ưu tiên Tiếng Việt khi từ va chạm (list → lít, last → lát). Mặc định TẮT để giữ hành vi hiện tại.",
+                );
+                ui.add_space(6.0);
+
+                ui.checkbox(
+                    &mut self.config.frequency_disambiguation,
+                    "Phân giải va chạm EN/VN theo tần suất (Phase 3, thử nghiệm). Mặc định TẮT; chỉ áp dụng khi chưa bật ưu tiên Tiếng Việt.",
+                );
+            });
         ui.add_space(6.0);
 
         ui.checkbox(
@@ -2641,10 +2645,23 @@ impl SettingsApp {
             });
             ui.add_space(10.0);
 
-            // Export Debug Logs Button (width 415px)
-            if ui.add(egui::Button::new("Export Debug Logs").min_size(egui::vec2(415.0, 32.0))).clicked() {
-                self.export_debug_logs();
-            }
+            // Export Debug Logs & Copy Rust Test Case Buttons
+            ui.horizontal(|ui| {
+                if ui.add(egui::Button::new("Export Debug Logs").min_size(egui::vec2(202.0, 32.0))).clicked() {
+                    self.export_debug_logs();
+                }
+                ui.add_space(10.0);
+                if ui.add(egui::Button::new("📋 Copy Rust Test Case").min_size(egui::vec2(202.0, 32.0))).clicked() {
+                    let trace = std::fs::read_to_string("/tmp/vnchkey-inspector.log").unwrap_or_default();
+                    let last_line = trace.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("");
+                    let snippet = format!(
+                        "#[test]\nfn repro_case() {{\n    // Trace: {}\n    let mut engine = Engine::new(EngineConfig::default());\n    assert_eq!(type_word(&mut engine, \"duowcj \"), \"được \");\n}}",
+                        last_line
+                    );
+                    ui.ctx().copy_text(snippet);
+                    self.status_message = Some(("Đã copy Rust Test Case vào clipboard!".to_string(), false));
+                }
+            });
 
             ui.add_space(20.0);
             ui.separator();

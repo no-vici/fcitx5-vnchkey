@@ -1389,3 +1389,25 @@
         assert_eq!(type_word(&mut engine, "joos "), "jố ");
         assert_eq!(type_word(&mut engine, "jus "), "jú ");
     }
+
+    #[test]
+    fn test_surrounding_text_caret_edit_and_test_case_export() {
+        let mut engine = Engine::new(EngineConfig::default());
+
+        // Mouse click in the middle of "tiêng" (between 'ê' and 'n') and press 's'
+        let edit = engine
+            .edit_at_surrounding_text("tôi tiê", "ng việt", 's')
+            .expect("should transform tiêng -> tiếng");
+        assert_eq!(edit.backspaces, 3); // "tiê"
+        assert_eq!(edit.forward_deletes, 2); // "ng"
+        assert_eq!(edit.commit_text, "tiếng");
+
+        // Clicking into an English word and typing 'a' should pass through (None)
+        assert_eq!(engine.edit_at_surrounding_text("hello", " world", 'a'), None);
+
+        // Keystroke timeline export
+        assert_eq!(type_word(&mut engine, "vieetj "), "việt ");
+        let exported = engine.export_rust_test_case();
+        assert!(exported.contains("type_word(&mut engine, \"vieetj \")"));
+        assert!(exported.contains("\"việt \""));
+    }

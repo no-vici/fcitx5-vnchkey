@@ -1214,3 +1214,66 @@ mod tests {
     }
 }
 
+/// Edits an existing word around the caret using SurroundingText (`before_caret`, `after_caret`).
+/// Returns `true` if a Vietnamese transformation occurred, `false` otherwise.
+#[no_mangle]
+pub unsafe extern "C" fn fcitx5_vnchkey_edit_at_surrounding_text(
+    ctx: *mut Fcitx5VnchkeyContext,
+    before_caret: *const c_char,
+    after_caret: *const c_char,
+    ch: u32,
+    out_backspaces: *mut usize,
+    out_forward_deletes: *mut usize,
+    out_commit: *mut *mut c_char,
+) -> bool {
+    if !out_backspaces.is_null() {
+        *out_backspaces = 0;
+    }
+    if !out_forward_deletes.is_null() {
+        *out_forward_deletes = 0;
+    }
+    if !out_commit.is_null() {
+        *out_commit = std::ptr::null_mut();
+    }
+    if ctx.is_null() || before_caret.is_null() {
+        return false;
+    }
+    let Some(c) = char::from_u32(ch) else {
+        return false;
+    };
+    let before = CStr::from_ptr(before_caret).to_string_lossy();
+    let after = if after_caret.is_null() {
+        std::borrow::Cow::Borrowed("")
+    } else {
+        CStr::from_ptr(after_caret).to_string_lossy()
+    };
+    let ctx = &mut *ctx;
+    if let Some(edit) = ctx.engine.edit_at_surrounding_text(&before, &after, c) {
+        if !out_backspaces.is_null() {
+            *out_backspaces = edit.backspaces;
+        }
+        if !out_forward_deletes.is_null() {
+            *out_forward_deletes = edit.forward_deletes;
+        }
+        if !out_commit.is_null() {
+            let c_str = CString::new(edit.commit_text).unwrap_or_default();
+            *out_commit = c_str.into_raw();
+        }
+        true
+    } else {
+        false
+    }
+}
+
+/// Exports the recent keystroke timeline (up to 32 chars) as a Rust unit test string.
+/// Caller must free the returned pointer with `fcitx5_vnchkey_free_string`.
+#[no_mangle]
+pub unsafe extern "C" fn fcitx5_vnchkey_export_test_case(ctx: *mut Fcitx5VnchkeyContext) -> *mut c_char {
+    if ctx.is_null() {
+        return std::ptr::null_mut();
+    }
+    let ctx = &*ctx;
+    let code = ctx.engine.export_rust_test_case();
+    CString::new(code).unwrap_or_default().into_raw()
+}
+
