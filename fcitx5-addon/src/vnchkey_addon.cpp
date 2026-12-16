@@ -1833,6 +1833,46 @@ void VnchkeyEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEve
         }
         caret_back_ = 0;
         fcitx5_vnchkey_reset(ctx);
+    } else if (!isPreeditMode &&
+               !fcitx5_vnchkey_has_active_word(ctx) &&
+               ic &&
+               ic->capabilityFlags().test(fcitx::CapabilityFlag::SurroundingText) &&
+               ic->surroundingText().isValid()) {
+        const auto& st = ic->surroundingText();
+        const std::string& full_text = st.text();
+        unsigned int cursor_chars = st.cursor();
+        // Convert UTF-8 char offset `cursor_chars` to byte offset
+        size_t byte_pos = 0;
+        unsigned int seen_chars = 0;
+        while (byte_pos < full_text.size() && seen_chars < cursor_chars) {
+            unsigned char b = static_cast<unsigned char>(full_text[byte_pos]);
+            size_t char_len = (b < 0x80) ? 1 : ((b & 0xE0) == 0xC0) ? 2 : ((b & 0xF0) == 0xE0) ? 3 : 4;
+            byte_pos = std::min(full_text.size(), byte_pos + char_len);
+            ++seen_chars;
+        }
+        std::string before_caret = full_text.substr(0, byte_pos);
+        std::string after_caret = full_text.substr(byte_pos);
+        size_t edit_bs = 0;
+        size_t edit_fwd = 0;
+        char* edit_commit = nullptr;
+        if (fcitx5_vnchkey_edit_at_surrounding_text(
+                ctx, before_caret.c_str(), after_caret.c_str(), ch, &edit_bs, &edit_fwd, &edit_commit)) {
+            if (edit_fwd > 0) {
+                ic->deleteSurroundingText(0, static_cast<unsigned int>(edit_fwd));
+            }
+            if (edit_bs > 0) {
+                ic->deleteSurroundingText(
+                    -static_cast<int>(edit_bs), static_cast<unsigned int>(edit_bs));
+            }
+            if (edit_commit && edit_commit[0] != '\0') {
+                ic->commitString(edit_commit);
+            }
+            if (edit_commit) {
+                fcitx5_vnchkey_free_string(edit_commit);
+            }
+            keyEvent.filterAndAccept();
+            return;
+        }
     }
 
     int consumed = fcitx5_vnchkey_process_key(ctx, ch, timestamp_ms, &out_backspaces, &out_commit);

@@ -309,9 +309,11 @@ pub struct Engine {
     suppressed_macro: Option<String>,
     suppressed_auto_restore: Option<String>,
     reopen_history: std::collections::VecDeque<ReopenWordState>,
+    keystroke_timeline: std::collections::VecDeque<char>,
     deleted_accented_candidate: Option<(String, String)>,
     last_delimiter: Option<char>,
     last_delimiter_spaced: bool,
+    pending_dot_auto_space: bool,
     preceded_by_tech_delimiter: bool,
     preceded_by_leading_slash: bool,
     dev_code_state: DevCodeState,
@@ -643,9 +645,11 @@ impl Engine {
             suppressed_macro: None,
             suppressed_auto_restore: None,
             reopen_history: std::collections::VecDeque::with_capacity(24),
+            keystroke_timeline: std::collections::VecDeque::with_capacity(64),
             deleted_accented_candidate: None,
             last_delimiter: None,
             last_delimiter_spaced: false,
+            pending_dot_auto_space: false,
             preceded_by_tech_delimiter: false,
             preceded_by_leading_slash: false,
             dev_code_state: DevCodeState::default(),
@@ -1177,6 +1181,76 @@ impl Engine {
                 new_caret_back: word_end,
             })
         }
+    }
+
+    /// Edits an existing word at the current mouse/caret position using SurroundingText
+    /// (`before_caret` and `after_caret`). Only applies when `ch` triggers a Vietnamese
+    /// transformation on the surrounding word; otherwise returns `None` to pass through.
+    pub fn edit_at_surrounding_text(
+        &mut self,
+        before_caret: &str,
+        after_caret: &str,
+        ch: char,
+    ) -> Option<CaretEditOutput> {
+        if !self.current_word.is_empty() || ch.is_whitespace() || ch.is_control() {
+            return None;
+        }
+
+        let left_start = before_caret
+            .char_indices()
+            .rfind(|&(_, c)| !c.is_alphabetic())
+            .map(|(idx, c)| idx + c.len_utf8())
+            .unwrap_or(0);
+        let left_word = &before_caret[left_start..];
+
+        let right_end = after_caret
+            .char_indices()
+            .find(|&(_, c)| !c.is_alphabetic())
+            .map(|(idx, _)| idx)
+            .unwrap_or(after_caret.len());
+        let right_word = &after_caret[..right_end];
+
+        if left_word.is_empty() && right_word.is_empty() {
+            return None;
+        }
+
+        let old_rendered = format!("{}{}", left_word, right_word);
+        let mut scratch_cfg = self.config.clone();
+        scratch_cfg.auto_restore_english = false;
+        scratch_cfg.spell_check = false;
+        let mut scratch = Engine::new(scratch_cfg);
+        scratch.current_word = old_rendered.clone();
+        scratch.raw_strokes = old_rendered.clone();
+        scratch.process_key(ch, 100.0);
+        let new_rendered = scratch.current_word().to_string();
+
+        if new_rendered.is_empty()
+            || new_rendered == old_rendered
+            || new_rendered == format!("{}{}", old_rendered, ch)
+        {
+            return None;
+        }
+
+        Some(CaretEditOutput {
+            backspaces: left_word.chars().count(),
+            forward_deletes: right_word.chars().count(),
+            commit_text: new_rendered,
+            new_caret_back: 0,
+        })
+    }
+
+    /// Exports the recent keystroke timeline (up to 64 chars) as a ready-to-paste Rust unit test.
+    pub fn export_rust_test_case(&self) -> String {
+        let typed: String = self.keystroke_timeline.iter().collect();
+        let expected = if self.current_word.is_empty() {
+            self.last_completed_word.as_deref().unwrap_or("")
+        } else {
+            self.current_word.as_str()
+        };
+        format!(
+            "#[test]\nfn repro_case() {{\n    let mut engine = Engine::new(EngineConfig::default());\n    assert_eq!(type_word(&mut engine, {:?}), {:?});\n}}",
+            typed, expected
+        )
     }
 
     /// Retroactively restores up to 3 trailing English anchor words in `reopen_history`
@@ -1794,6 +1868,26 @@ impl Engine {
 
     /// Process a key press event.
     pub fn process_key(&mut self, mut ch: char, timestamp_ms: f64) -> EngineOutput {
+        if self.keystroke_timeline.len() >= 64 {
+            self.keystroke_timeline.pop_front();
+        }
+        self.keystroke_timeline.push_back(ch);
+
+        let had_pending_dot_auto_space = self.pending_dot_auto_space;
+        self.pending_dot_auto_space = false;
+        if had_pending_dot_auto_space && (ch.is_ascii_lowercase() || ch.is_ascii_digit()) {
+            self.current_word.push(ch);
+            self.raw_strokes.push(ch);
+            self.english_locked = true;
+            return EngineOutput {
+                backspaces: 1,
+                commit_text: ch.to_string(),
+                consumed: true,
+                auto_restored: false,
+                macro_expanded: false,
+                adaptive_delay_ms: 0,
+            };
+        }
         crate::telex::set_allow_foreign_consonants(self.config.allow_foreign_consonants);
         self.last_completed_word = None;
 
@@ -2460,6 +2554,9 @@ impl Engine {
                 && !self.dev_code_state.is_bypassing()
                 && prev_char.map(|c| c.is_alphabetic()).unwrap_or(false);
             let commit_text = if auto_space {
+                if ch == '.' && self.config.developer_mode {
+                    self.pending_dot_auto_space = true;
+                }
                 format!("{} ", ch)
             } else {
                 ch.to_string()

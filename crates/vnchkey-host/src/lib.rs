@@ -133,6 +133,37 @@ impl HostDispatcher {
             }
         }
     }
+
+    /// Dispatches a character edit using SurroundingText (`before_caret` and `after_caret`)
+    /// when the user clicks the mouse into an existing word.
+    pub fn dispatch_surrounding_text(
+        &mut self,
+        before_caret: &str,
+        after_caret: &str,
+        ch: char,
+    ) -> Dispatch {
+        if let Some(edit) = self.engine.edit_at_surrounding_text(before_caret, after_caret, ch) {
+            self.caret_back = edit.new_caret_back;
+            let mut actions = Vec::new();
+            if edit.forward_deletes > 0 {
+                actions.push(InputAction::ForwardDelete(edit.forward_deletes));
+            }
+            if edit.backspaces > 0 {
+                actions.push(InputAction::Backspace(edit.backspaces));
+            }
+            if !edit.commit_text.is_empty() {
+                actions.push(InputAction::Text(edit.commit_text));
+            }
+            Dispatch::Consume(actions)
+        } else {
+            Dispatch::Pass
+        }
+    }
+
+    /// Exports the recent keystroke timeline as a ready-to-paste Rust unit test.
+    pub fn export_rust_test_case(&self) -> String {
+        self.engine.export_rust_test_case()
+    }
 }
 
 #[cfg(test)]
