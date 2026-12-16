@@ -1032,6 +1032,34 @@ public class KeyTapManager {
             }
             caretBack = 0
             fcitx5_vnchkey_reset(engine)
+        } else if !fcitx5_vnchkey_has_active_word(engine) {
+            if let (beforeCaret, afterCaret) = Self.readAXSurroundingText() {
+                var editBs: Int = 0
+                var editFwd: Int = 0
+                var editCommit: UnsafeMutablePointer<CChar>? = nil
+                let matched = beforeCaret.withCString { beforePtr in
+                    afterCaret.withCString { afterPtr in
+                        fcitx5_vnchkey_edit_at_surrounding_text(
+                            engine,
+                            beforePtr,
+                            afterPtr,
+                            scalar.value,
+                            &editBs,
+                            &editFwd,
+                            &editCommit
+                        )
+                    }
+                }
+                if matched {
+                    if editFwd > 0 {
+                        for _ in 0..<editFwd {
+                            postVirtualKey(src: eventSource, keyCode: 117) // Forward Delete
+                        }
+                    }
+                    emitOutput(backspaces: editBs, commitPtr: editCommit)
+                    return nil
+                }
+            }
         }
 
         var backspaces: Int = 0
@@ -1198,5 +1226,41 @@ public class KeyTapManager {
             down.post(tap: .cghidEventTap)
             up.post(tap: .cghidEventTap)
         }
+    }
+
+    private static func readAXSurroundingText() -> (String, String)? {
+        let systemWide = AXUIElementCreateSystemWide()
+        var focusedObj: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focusedObj) == .success,
+              let focused = focusedObj else {
+            return nil
+        }
+        let element = focused as! AXUIElement
+        var rangeObj: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXSelectedTextRangeAttribute as CFString, &rangeObj) == .success,
+              let rangeVal = rangeObj else {
+            return nil
+        }
+        var cfRange = CFRange(location: 0, length: 0)
+        guard AXValueGetValue(rangeVal as! AXValue, .cfRange, &cfRange), cfRange.length == 0 else {
+            return nil
+        }
+        var valueObj: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &valueObj) == .success,
+              let text = valueObj as? String else {
+            return nil
+        }
+        let utf16 = text.utf16
+        let loc = max(0, min(cfRange.location, utf16.count))
+        let startLoc = max(0, loc - 32)
+        let endLoc = min(utf16.count, loc + 32)
+        guard let startIdx = utf16.index(utf16.startIndex, offsetBy: startLoc, limitedBy: utf16.endIndex),
+              let caretIdx = utf16.index(utf16.startIndex, offsetBy: loc, limitedBy: utf16.endIndex),
+              let endIdx = utf16.index(utf16.startIndex, offsetBy: endLoc, limitedBy: utf16.endIndex),
+              let before = String(utf16[startIdx..<caretIdx]),
+              let after = String(utf16[caretIdx..<endIdx]) else {
+            return nil
+        }
+        return (before, after)
     }
 }

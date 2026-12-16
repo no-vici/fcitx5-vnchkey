@@ -1379,6 +1379,17 @@
     }
 
     #[test]
+    fn test_auto_space_dot_retracted_for_lowercase_extension_in_dev_mode() {
+        let mut config = EngineConfig::default();
+        config.developer_mode = true;
+        config.auto_space_after_punctuation = true;
+        let mut engine = Engine::new(config);
+
+        assert_eq!(type_word(&mut engine, "main.rs "), "main.rs ");
+        assert_eq!(type_word(&mut engine, "Xong.Tiep"), "Xong. Tiep");
+    }
+
+    #[test]
     fn test_extended_consonant_j_telex_and_auto() {
         let mut config = EngineConfig::default();
         config.allow_foreign_consonants = true;

@@ -313,6 +313,7 @@ pub struct Engine {
     deleted_accented_candidate: Option<(String, String)>,
     last_delimiter: Option<char>,
     last_delimiter_spaced: bool,
+    pending_dot_auto_space: bool,
     preceded_by_tech_delimiter: bool,
     preceded_by_leading_slash: bool,
     dev_code_state: DevCodeState,
@@ -648,6 +649,7 @@ impl Engine {
             deleted_accented_candidate: None,
             last_delimiter: None,
             last_delimiter_spaced: false,
+            pending_dot_auto_space: false,
             preceded_by_tech_delimiter: false,
             preceded_by_leading_slash: false,
             dev_code_state: DevCodeState::default(),
@@ -1870,6 +1872,22 @@ impl Engine {
             self.keystroke_timeline.pop_front();
         }
         self.keystroke_timeline.push_back(ch);
+
+        let had_pending_dot_auto_space = self.pending_dot_auto_space;
+        self.pending_dot_auto_space = false;
+        if had_pending_dot_auto_space && (ch.is_ascii_lowercase() || ch.is_ascii_digit()) {
+            self.current_word.push(ch);
+            self.raw_strokes.push(ch);
+            self.english_locked = true;
+            return EngineOutput {
+                backspaces: 1,
+                commit_text: ch.to_string(),
+                consumed: true,
+                auto_restored: false,
+                macro_expanded: false,
+                adaptive_delay_ms: 0,
+            };
+        }
         crate::telex::set_allow_foreign_consonants(self.config.allow_foreign_consonants);
         self.last_completed_word = None;
 
@@ -2536,6 +2554,9 @@ impl Engine {
                 && !self.dev_code_state.is_bypassing()
                 && prev_char.map(|c| c.is_alphabetic()).unwrap_or(false);
             let commit_text = if auto_space {
+                if ch == '.' && self.config.developer_mode {
+                    self.pending_dot_auto_space = true;
+                }
                 format!("{} ", ch)
             } else {
                 ch.to_string()
