@@ -183,6 +183,8 @@ int fcitx5_vnchkey_cycle_text_case(
 /// Must be freed with `fcitx5_vnchkey_free_string`.
 char* fcitx5_vnchkey_search_symbols(const char* query, uint32_t limit);
 bool fcitx5_vnchkey_edit_at_caret(Fcitx5VnchkeyContext* ctx, size_t caret_back, uint32_t ch, size_t* out_backspaces, size_t* out_forward_deletes, char** out_commit, size_t* out_new_caret_back);
+bool fcitx5_vnchkey_edit_at_surrounding_text(Fcitx5VnchkeyContext* ctx, const char* before_caret, const char* after_caret, uint32_t ch, size_t* out_backspaces, size_t* out_forward_deletes, char** out_commit);
+char* fcitx5_vnchkey_export_test_case(Fcitx5VnchkeyContext* ctx);
 
 #ifdef __cplusplus
 }
