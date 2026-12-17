@@ -1121,6 +1121,22 @@ mod win_app {
 
     pub unsafe fn run_settings() {
         ensure_config_files();
+        let options = eframe::NativeOptions {
+            viewport: eframe::egui::ViewportBuilder::default()
+                .with_inner_size([880.0, 620.0])
+                .with_min_inner_size([720.0, 500.0])
+                .with_title("vnchKey - Bảng Điều Khiển"),
+            ..Default::default()
+        };
+        let _ = eframe::run_native(
+            "vnchKey - Bảng Điều Khiển",
+            options,
+            Box::new(|cc| Ok(Box::new(fcitx5_vnchkey_settings::SettingsApp::new(cc)))),
+        );
+    }
+
+    pub unsafe fn run_settings_win32_legacy() {
+        ensure_config_files();
         let hinstance = GetModuleHandleW(null_mut());
         let class_name = to_wstring(SETTINGS_CLASS);
 
