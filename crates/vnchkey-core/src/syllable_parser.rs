@@ -440,7 +440,7 @@ pub fn parse_syllable(word: &str) -> Option<ParsedSyllable> {
 
     let lower_chars: Vec<char> = raw_chars
         .iter()
-        .flat_map(|c| c.to_lowercase())
+        .map(|c| c.to_lowercase().next().unwrap_or(*c))
         .collect();
 
     let n = raw_chars.len();

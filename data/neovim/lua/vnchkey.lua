@@ -16,7 +16,7 @@ local M = {}
 -- Guard: One-time load flag across the entire Neovim session
 if _G._vnchkey_loaded then
   function M.setup()
-    vim.notify("⚠️ [vnchKey] Module đã được nạp (loaded) trước đó rồi! Không cần nạp lại.", vim.log.levels.WARN)
+    vim.notify("🟡  [vnchKey] Module đã được nạp (loaded) trước đó rồi! Không cần nạp lại.", vim.log.levels.WARN)
   end
   function M.load()
     M.setup()

@@ -2659,7 +2659,7 @@ impl SettingsApp {
                         last_line
                     );
                     ui.ctx().copy_text(snippet);
-                    self.status_message = Some(("Đã copy Rust Test Case vào clipboard!".to_string(), false));
+                    self.status_message = Some(("Đã copy Rust Test Case vào clipboard!".to_string(), true));
                 }
             });
 

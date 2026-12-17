@@ -58,7 +58,7 @@ mod win_app {
     const ID_TOGGLE_CASE_ANCHOR: usize = 1065;
     const ID_TOGGLE_DEV_MODE: usize = 1066;
     const ID_TOGGLE_SENTENCE_MOMENTUM: usize = 1067;
-    const ID_TOGGLE_FOREIGN_CONSONANTS: usize = 1099;
+    const ID_TOGGLE_FOREIGN_CONSONANTS: usize = 1080;
     const ID_TOGGLE_MATH_CONTEXT: usize = 1068;
     const ID_TOGGLE_COLLISION_VIETNAMESE: usize = 1069;
     const ID_TOGGLE_FREQUENCY_DISAMBIGUATION: usize = 1078;
@@ -2247,6 +2247,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                         st.app_states.insert(cur_app, enabled);
                     }
                     st.engine.reset();
+                        st.caret_back = 0;
                     update_tray_tooltip(st.hwnd, st.enabled, st.method);
                 }
             });
@@ -2311,6 +2312,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
             STATE.with(|s| {
                 if let Ok(mut st) = s.try_borrow_mut() {
                     st.engine.reset();
+                        st.caret_back = 0;
                 }
             });
             return CallNextHookEx(null_mut(), code, wparam, lparam);
@@ -2331,6 +2333,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                     }
                 }
                 st.engine.reset();
+                        st.caret_back = 0;
                 return false;
             }
 
@@ -2356,6 +2359,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                     }
                 } else {
                     st.engine.reset();
+                        st.caret_back = 0;
                     st.caret_back = 0;
                 }
                 return false;
@@ -2365,6 +2369,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                 VK_UP | VK_DOWN | VK_HOME | VK_END | VK_PRIOR | VK_NEXT | VK_TAB | VK_RETURN
             ) {
                 st.engine.reset();
+                        st.caret_back = 0;
                 st.caret_back = 0;
                 return false;
             }
@@ -2384,6 +2389,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                     }
                     st.caret_back = 0;
                     st.engine.reset();
+                        st.caret_back = 0;
                 }
                 if !ch.is_alphanumeric() && st.engine.macro_enabled() {
                     st.engine.set_clipboard_text(read_win32_clipboard_text());
@@ -2432,6 +2438,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                 STATE.with(|s| {
                     if let Ok(mut st) = s.try_borrow_mut() {
                         st.engine.reset();
+                        st.caret_back = 0;
                     }
                 });
             }
@@ -2811,7 +2818,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
         AppendMenuW(menu, MF_SEPARATOR, 0, null_mut());
 
         // 8. Thoát
-        AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, to_wstring("Thoát VnCharKey").as_ptr());
+        AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, to_wstring("Thoát vnchKey").as_ptr());
 
         let mut pt = POINT { x: 0, y: 0 };
         GetCursorPos(&mut pt);
@@ -2861,6 +2868,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                                 st.app_states.insert(cur_app, enabled);
                             }
                             st.engine.reset();
+                        st.caret_back = 0;
                             update_tray_tooltip(hwnd, st.enabled, st.method);
                         }
                     });
@@ -2881,6 +2889,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                                 st.app_states.insert(cur_app, enabled);
                             }
                             st.engine.reset();
+                        st.caret_back = 0;
                             update_tray_tooltip(hwnd, st.enabled, st.method);
                         }
                         ID_TOGGLE_PER_APP => {
@@ -2896,6 +2905,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                                     st.excluded_apps.push(cur);
                                     st.enabled = false;
                                     st.engine.reset();
+                        st.caret_back = 0;
                                     update_tray_tooltip(hwnd, st.enabled, st.method);
                                 }
                                 save_app_config(&st);
@@ -3365,6 +3375,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                         // engine/screen desync (e.g. caret moved or text mutated by the
                         // previous app) from leaking into the newly focused app.
                         st.engine.reset();
+                        st.caret_back = 0;
 
                         if !st.per_app {
                             st.current_app = proc_name;

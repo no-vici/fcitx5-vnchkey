@@ -649,6 +649,7 @@ public class KeyTapManager {
     }
 
     public func resetEngine() {
+        caretBack = 0
         if let engine = self.engine {
             fcitx5_vnchkey_reset(engine)
         }

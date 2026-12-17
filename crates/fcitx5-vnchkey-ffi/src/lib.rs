@@ -642,7 +642,7 @@ pub unsafe extern "C" fn fcitx5_vnchkey_get_habit_promote_threshold(ctx: *mut Fc
     if !ctx.is_null() {
         (*ctx).engine.habit_promote_threshold()
     } else {
-        4
+        0
     }
 }
 
