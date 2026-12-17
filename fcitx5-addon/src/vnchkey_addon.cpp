@@ -613,6 +613,9 @@ void VnchkeyEngine::activate(const fcitx::InputMethodEntry &entry, fcitx::InputC
 
         updateActionState(ic);
         ic->statusArea().clearGroup(fcitx::StatusGroup::InputMethod);
+        if (actionMethodAuto_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionMethodAuto_.get());
+        if (actionMethodTelex_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionMethodTelex_.get());
+        if (actionMethodVni_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionMethodVni_.get());
         if (actionOutputModeDirect_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionOutputModeDirect_.get());
         if (actionOutputModePreedit_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionOutputModePreedit_.get());
         if (actionPreeditTooltip_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionPreeditTooltip_.get());
