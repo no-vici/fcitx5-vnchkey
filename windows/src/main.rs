@@ -1139,11 +1139,22 @@ mod win_app {
         let hwnd = CreateWindowExW(
             WS_EX_APPWINDOW,
             class_name.as_ptr(),
-            to_wstring("VnCharKey - Bảng Điều Khiển").as_ptr(),
+            to_wstring("vnchKey - Bảng Điều Khiển").as_ptr(),
             WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_VISIBLE,
             CW_USEDEFAULT, CW_USEDEFAULT, 560, 560,
             null_mut(), null_mut(), hinstance, null_mut(),
         );
+        // Enable Windows 10/11 Dark Mode titlebar dynamically via dwmapi.dll
+        let dwm = LoadLibraryW(to_wstring("dwmapi.dll").as_ptr());
+        if !dwm.is_null() {
+            if let Some(proc) = GetProcAddress(dwm, b"DwmSetWindowAttribute\0".as_ptr() as _) {
+                type DwmSetWindowAttributeFn = unsafe extern "system" fn(HWND, u32, *const i32, u32) -> i32;
+                let func: DwmSetWindowAttributeFn = std::mem::transmute(proc);
+                let use_dark: i32 = 1;
+                func(hwnd, 20, &use_dark, std::mem::size_of::<i32>() as u32); // DWMWA_USE_IMMERSIVE_DARK_MODE = 20
+            }
+            FreeLibrary(dwm);
+        }
         SendMessageW(hwnd, WM_SETICON, ICON_SMALL as WPARAM, app_icon as LPARAM);
         SendMessageW(hwnd, WM_SETICON, ICON_BIG as WPARAM, app_icon as LPARAM);
 
@@ -2750,7 +2761,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
         AppendMenuW(advanced_sub, MF_STRING | if dev_mode { MF_CHECKED } else { 0 }, ID_TOGGLE_DEV_MODE, to_wstring("Chế độ Code (Tự ngắt dấu trong `code`)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if sentence_momentum { MF_CHECKED } else { 0 }, ID_TOGGLE_SENTENCE_MOMENTUM, to_wstring("Sentence Momentum (giữ tiếng Anh trong câu song ngữ)").as_ptr());
         let allow_foreign = STATE.with(|s| s.try_borrow().ok().map(|st| st.engine.allow_foreign_consonants()).unwrap_or(true));
-        AppendMenuW(advanced_sub, MF_STRING | if allow_foreign { MF_CHECKED } else { 0 }, ID_TOGGLE_FOREIGN_CONSONANTS, to_wstring("Phụ âm đầu mở rộng (f, w, z, dz)").as_ptr());
+        AppendMenuW(advanced_sub, MF_STRING | if allow_foreign { MF_CHECKED } else { 0 }, ID_TOGGLE_FOREIGN_CONSONANTS, to_wstring("Phụ âm đầu mở rộng (f, j, w, z, dz)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if math_context { MF_CHECKED } else { 0 }, ID_TOGGLE_MATH_CONTEXT, to_wstring("Math Context (giữ tiếng Anh sau sin/cos/tan)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if collision_prefers_vietnamese { MF_CHECKED } else { 0 }, ID_TOGGLE_COLLISION_VIETNAMESE, to_wstring("Ưu tiên tiếng Việt khi từ va chạm (list → lít)").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if frequency_disambiguation { MF_CHECKED } else { 0 }, ID_TOGGLE_FREQUENCY_DISAMBIGUATION, to_wstring("Phân giải va chạm theo tần suất (thử nghiệm)").as_ptr());

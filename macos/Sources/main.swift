@@ -223,6 +223,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let toggleTitle = badge.isEmpty ? "Bật gõ Tiếng Việt" : "Bật gõ Tiếng Việt  (\(badge))"
         let toggleItem = NSMenuItem(title: toggleTitle, action: #selector(toggleEnabled(_:)), keyEquivalent: "")
         toggleItem.state = km.isEnabled ? .on : .off
+        if #available(macOS 11.0, *) {
+            toggleItem.image = NSImage(systemSymbolName: km.isEnabled ? "keyboard.fill" : "keyboard", accessibilityDescription: nil)
+        }
         menu.addItem(toggleItem)
 
         // Mở nhanh Bảng điều khiển... (kiểu xKey / OpenKey)
@@ -358,7 +361,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         sentenceMomentumItem.state = km.getSentenceMomentum() ? .on : .off
         advancedMenu.addItem(sentenceMomentumItem)
 
-        let foreignConsonantsItem = NSMenuItem(title: "Phụ âm đầu mở rộng (f, w, z, dz)", action: #selector(toggleAllowForeignConsonants(_:)), keyEquivalent: "")
+        let foreignConsonantsItem = NSMenuItem(title: "Phụ âm đầu mở rộng (f, j, w, z, dz)", action: #selector(toggleAllowForeignConsonants(_:)), keyEquivalent: "")
         foreignConsonantsItem.state = (defaults.object(forKey: "vnchkey.allowForeignConsonants") as? Bool ?? true) ? .on : .off
         advancedMenu.addItem(foreignConsonantsItem)
 

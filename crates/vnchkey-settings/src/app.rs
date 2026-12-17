@@ -17,6 +17,7 @@ pub enum TabPage {
     Appearance,
     Backup,
     Doctor,
+    Inspector,
     About,
 }
 
@@ -353,6 +354,7 @@ impl eframe::App for SettingsApp {
                     (TabPage::Appearance, "Appearance"),
                     (TabPage::Backup, "Backup"),
                     (TabPage::Doctor, "Doctor"),
+                    (TabPage::Inspector, "Inspector"),
                 ];
 
                 for (page, title) in nav_items {
@@ -393,6 +395,7 @@ impl eframe::App for SettingsApp {
                             TabPage::Appearance => self.show_appearance_page(ui),
                             TabPage::Backup => self.show_backup_page(ui),
                             TabPage::Doctor => self.show_doctor_page(ui),
+                            TabPage::Inspector => self.show_inspector_page(ui),
                             TabPage::About => self.show_about_page(ui),
                         });
                 }
@@ -626,6 +629,13 @@ impl SettingsApp {
                     egui::Stroke::new(2.0_f32, dark),
                 );
             }
+            TabPage::Inspector => {
+                painter.circle_stroke(c - egui::vec2(1.5, 1.5), 4.5, egui::Stroke::new(1.8_f32, white));
+                painter.line_segment(
+                    [c + egui::vec2(2.0, 2.0), c + egui::vec2(6.0, 6.0)],
+                    egui::Stroke::new(1.8_f32, white),
+                );
+            }
         }
     }
 
@@ -828,56 +838,6 @@ impl SettingsApp {
                 .size(11.0)
                 .color(egui::Color32::from_rgb(0xa6, 0xad, 0xc8)),
         );
-
-        self.render_group_header(ui, "Typing");
-
-        ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Type w to Produce ư").size(13.0));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                egui::ComboBox::from_id_salt("type_w2u")
-                    .selected_text(&self.config.type_w_to_u)
-                    .width(200.0)
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(
-                            &mut self.config.type_w_to_u,
-                            "Non-Start".to_string(),
-                            "Non-Start",
-                        );
-                        ui.selectable_value(
-                            &mut self.config.type_w_to_u,
-                            "Always".to_string(),
-                            "Always",
-                        );
-                        ui.selectable_value(
-                            &mut self.config.type_w_to_u,
-                            "Disabled".to_string(),
-                            "Disabled",
-                        );
-                    });
-            });
-        });
-        ui.add_space(8.0);
-
-        ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư").size(13.0));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                egui::ComboBox::from_id_salt("bracket_transform")
-                    .selected_text(&self.config.bracket_transform)
-                    .width(200.0)
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(
-                            &mut self.config.bracket_transform,
-                            "Disabled".to_string(),
-                            "Disabled",
-                        );
-                        ui.selectable_value(
-                            &mut self.config.bracket_transform,
-                            "Enabled".to_string(),
-                            "Enabled",
-                        );
-                    });
-            });
-        });
     }
 
     // 2. Typing Page
@@ -1023,22 +983,75 @@ impl SettingsApp {
         );
         ui.add_space(6.0);
 
-        ui.checkbox(
-            &mut self.config.fast_consonant_doubling,
-            "Gõ nhanh phụ âm đôi (cc -> ch, gg -> gi, kk -> kh, nn -> ng, pp -> ph, tt -> th)",
-        );
-        ui.add_space(6.0);
+        egui::CollapsingHeader::new("⚡ Tốc ký (Shorthand)")
+            .default_open(false)
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new("Type w to produce ư").size(13.0));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        egui::ComboBox::from_id_salt("type_w2u")
+                            .selected_text(&self.config.type_w_to_u)
+                            .width(200.0)
+                            .show_ui(ui, |ui| {
+                                ui.selectable_value(
+                                    &mut self.config.type_w_to_u,
+                                    "Non-Start".to_string(),
+                                    "Non-Start",
+                                );
+                                ui.selectable_value(
+                                    &mut self.config.type_w_to_u,
+                                    "Always".to_string(),
+                                    "Always",
+                                );
+                                ui.selectable_value(
+                                    &mut self.config.type_w_to_u,
+                                    "Disabled".to_string(),
+                                    "Disabled",
+                                );
+                            });
+                    });
+                });
+                ui.add_space(6.0);
 
-        ui.checkbox(
-            &mut self.config.quick_start_consonant,
-            "Gõ nhanh phụ âm đầu (f -> ph, j -> gi, w -> qu)",
-        );
-        ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new("Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư").size(13.0));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        egui::ComboBox::from_id_salt("bracket_transform")
+                            .selected_text(&self.config.bracket_transform)
+                            .width(200.0)
+                            .show_ui(ui, |ui| {
+                                ui.selectable_value(
+                                    &mut self.config.bracket_transform,
+                                    "Disabled".to_string(),
+                                    "Disabled",
+                                );
+                                ui.selectable_value(
+                                    &mut self.config.bracket_transform,
+                                    "Enabled".to_string(),
+                                    "Enabled",
+                                );
+                            });
+                    });
+                });
+                ui.add_space(6.0);
 
-        ui.checkbox(
-            &mut self.config.quick_end_consonant,
-            "Gõ nhanh phụ âm cuối (g -> ng, h -> nh, k -> ch)",
-        );
+                ui.checkbox(
+                    &mut self.config.fast_consonant_doubling,
+                    "Gõ nhanh phụ âm đôi (cc -> ch, gg -> gi, kk -> kh, nn -> ng, pp -> ph, tt -> th)",
+                );
+                ui.add_space(6.0);
+
+                ui.checkbox(
+                    &mut self.config.quick_start_consonant,
+                    "Gõ nhanh phụ âm đầu (f -> ph, j -> gi, w -> qu)",
+                );
+                ui.add_space(6.0);
+
+                ui.checkbox(
+                    &mut self.config.quick_end_consonant,
+                    "Gõ nhanh phụ âm cuối (g -> ng, h -> nh, k -> ch)",
+                );
+            });
         ui.add_space(6.0);
 
         ui.checkbox(
@@ -2833,6 +2846,69 @@ impl SettingsApp {
                 }
             },
         );
+    }
+
+    fn show_inspector_page(&mut self, ui: &mut egui::Ui) {
+        self.render_header(
+            ui,
+            "Inspector (Debug)",
+            "Real-time keystroke diagnostics, debug log export, and Rust test case generator",
+        );
+
+        ui.group(|ui| {
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new("Live Inspector (Debug)").strong());
+                let live_id = egui::Id::new("live_inspector_fcitx5");
+                let mut live_fcitx5 = ui.data_mut(|d| d.get_temp::<bool>(live_id).unwrap_or(false));
+                if ui.checkbox(&mut live_fcitx5, "Live từ Fcitx5 (Realtime)").changed() {
+                    ui.data_mut(|d| d.insert_temp(live_id, live_fcitx5));
+                    if live_fcitx5 {
+                        let _ = std::fs::write("/tmp/vnchkey-inspector.lock", b"1");
+                        let _ = std::fs::remove_file("/tmp/vnchkey-inspector.log");
+                    } else {
+                        let _ = std::fs::remove_file("/tmp/vnchkey-inspector.lock");
+                    }
+                }
+            });
+            let live_fcitx5 = ui.data_mut(|d| d.get_temp::<bool>(egui::Id::new("live_inspector_fcitx5")).unwrap_or(false));
+            if live_fcitx5 {
+                ui.ctx().request_repaint_after(std::time::Duration::from_millis(150));
+                let state = std::fs::read_to_string("/tmp/vnchkey-inspector.txt")
+                    .unwrap_or_else(|_| "Đang chờ bạn gõ ở bất kỳ ứng dụng nào...".to_string());
+                ui.label(egui::RichText::new(state).monospace().size(11.5));
+            } else {
+                let id = egui::Id::new("live_inspector_input");
+                let mut input = ui.data_mut(|d| d.get_temp::<String>(id).unwrap_or_default());
+                ui.horizontal(|ui| {
+                    ui.label("Gõ thử:");
+                    ui.text_edit_singleline(&mut input);
+                });
+                ui.data_mut(|d| d.insert_temp(id, input.clone()));
+                let mut eng = vnchkey_core::Engine::new(vnchkey_core::EngineConfig::default());
+                for ch in input.chars() {
+                    eng.process_key(ch, 0.0);
+                }
+                ui.label(egui::RichText::new(eng.inspect_state()).monospace().size(11.5));
+            }
+        });
+        ui.add_space(10.0);
+
+        ui.horizontal(|ui| {
+            if ui.add(egui::Button::new("Export Debug Logs").min_size(egui::vec2(202.0, 32.0))).clicked() {
+                self.export_debug_logs();
+            }
+            ui.add_space(10.0);
+            if ui.add(egui::Button::new("📋 Copy Rust Test Case").min_size(egui::vec2(202.0, 32.0))).clicked() {
+                let trace = std::fs::read_to_string("/tmp/vnchkey-inspector.log").unwrap_or_default();
+                let last_line = trace.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("");
+                let snippet = format!(
+                    "#[test]\nfn repro_case() {{\n    // Trace: {}\n    let mut engine = Engine::new(EngineConfig::default());\n    assert_eq!(type_word(&mut engine, \"duowcj \"), \"được \");\n}}",
+                    last_line
+                );
+                ui.ctx().copy_text(snippet);
+                self.status_message = Some(("Đã copy Rust Test Case vào clipboard!".to_string(), true));
+            }
+        });
     }
 
     fn export_debug_logs(&mut self) {
