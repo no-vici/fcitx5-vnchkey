@@ -1107,6 +1107,12 @@ mod win_app {
                 }
                 0
             }
+            WM_CTLCOLORSTATIC | WM_CTLCOLORDLG => {
+                let hdc = wparam as HDC;
+                SetTextColor(hdc, 0x00F4D6CD); // #CDD6F4
+                SetBkColor(hdc, 0x002D1E1E);   // #1E1E2D
+                CreateSolidBrush(0x002D1E1E) as LRESULT
+            }
             WM_CLOSE => { DestroyWindow(hwnd); 0 }
             WM_DESTROY => { PostQuitMessage(0); 0 }
             _ => DefWindowProcW(hwnd, msg, wparam, lparam),

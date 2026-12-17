@@ -230,6 +230,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Mở nhanh Bảng điều khiển... (kiểu xKey / OpenKey)
         let dashItem = NSMenuItem(title: "Bảng điều khiển...", action: #selector(openDashboardWindow), keyEquivalent: ",")
+        if #available(macOS 11.0, *) {
+            dashItem.image = NSImage(systemSymbolName: "slider.horizontal.3", accessibilityDescription: nil)
+        }
         menu.addItem(dashItem)
 
         // Phím tắt chuyển chế độ Việt / Anh tự do
@@ -539,7 +542,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(NSMenuItem.separator())
 
-        menu.addItem(NSMenuItem(title: "Thoát vnchKey", action: #selector(quitApp), keyEquivalent: "q"))
+        let quitItem = NSMenuItem(title: "Thoát vnchKey", action: #selector(quitApp), keyEquivalent: "q")
+        if #available(macOS 11.0, *) {
+            quitItem.image = NSImage(systemSymbolName: "power", accessibilityDescription: nil)
+        }
+        menu.addItem(quitItem)
 
         statusItem?.menu = menu
     }
