@@ -133,6 +133,9 @@ VnchkeyEngine::VnchkeyEngine(fcitx::AddonManager* manager)
     if (manager_ && manager_->instance()) {
         auto& uiMgr = manager_->instance()->userInterfaceManager();
         if (statusAction_) uiMgr.registerAction("vnchkey-status", statusAction_.get());
+        if (actionMethodAuto_) uiMgr.registerAction("vnchkey-method-auto", actionMethodAuto_.get());
+        if (actionMethodTelex_) uiMgr.registerAction("vnchkey-method-telex", actionMethodTelex_.get());
+        if (actionMethodVni_) uiMgr.registerAction("vnchkey-method-vni", actionMethodVni_.get());
         if (actionOutputModeDirect_) uiMgr.registerAction("vnchkey-mode-direct", actionOutputModeDirect_.get());
         if (actionOutputModePreedit_) uiMgr.registerAction("vnchkey-mode-preedit", actionOutputModePreedit_.get());
         if (actionPreeditTooltip_) uiMgr.registerAction("vnchkey-preedit-tooltip", actionPreeditTooltip_.get());
@@ -148,6 +151,9 @@ VnchkeyEngine::~VnchkeyEngine() {
     if (manager_ && manager_->instance()) {
         auto& uiMgr = manager_->instance()->userInterfaceManager();
         if (statusAction_) uiMgr.unregisterAction(statusAction_.get());
+        if (actionMethodAuto_) uiMgr.unregisterAction(actionMethodAuto_.get());
+        if (actionMethodTelex_) uiMgr.unregisterAction(actionMethodTelex_.get());
+        if (actionMethodVni_) uiMgr.unregisterAction(actionMethodVni_.get());
         if (actionOutputModeDirect_) uiMgr.unregisterAction(actionOutputModeDirect_.get());
         if (actionOutputModePreedit_) uiMgr.unregisterAction(actionOutputModePreedit_.get());
         if (actionPreeditTooltip_) uiMgr.unregisterAction(actionPreeditTooltip_.get());
