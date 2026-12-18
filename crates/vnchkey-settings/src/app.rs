@@ -2789,50 +2789,105 @@ impl SettingsApp {
             "Real-time keystroke diagnostics, debug log export, and Rust test case generator",
         );
 
-        ui.group(|ui| {
-            ui.horizontal(|ui| {
-                ui.label(egui::RichText::new("Live Inspector (Debug)").strong());
-                let live_id = egui::Id::new("live_inspector_fcitx5");
-                let mut live_fcitx5 = ui.data_mut(|d| d.get_temp::<bool>(live_id).unwrap_or(false));
-                if ui.checkbox(&mut live_fcitx5, "Live từ Fcitx5 (Realtime)").changed() {
-                    ui.data_mut(|d| d.insert_temp(live_id, live_fcitx5));
-                    if live_fcitx5 {
-                        let _ = std::fs::write("/tmp/vnchkey-inspector.lock", b"1");
-                        let _ = std::fs::remove_file("/tmp/vnchkey-inspector.log");
-                    } else {
-                        let _ = std::fs::remove_file("/tmp/vnchkey-inspector.lock");
+        let avail_w = ui.available_width();
+        egui::Frame::new()
+            .fill(egui::Color32::from_rgb(0x24, 0x24, 0x36))
+            .stroke(egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x3b, 0x3b, 0x54)))
+            .corner_radius(egui::CornerRadius::same(10))
+            .inner_margin(egui::Margin::same(16))
+            .show(ui, |ui| {
+                ui.set_min_width((avail_w - 32.0).max(200.0));
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new("Live Inspector (Debug)").size(15.0).strong());
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let live_id = egui::Id::new("live_inspector_fcitx5");
+                        let mut live_fcitx5 = ui.data_mut(|d| d.get_temp::<bool>(live_id).unwrap_or(false));
+                        if ui.checkbox(&mut live_fcitx5, "Live từ Fcitx5 (Realtime)").changed() {
+                            ui.data_mut(|d| d.insert_temp(live_id, live_fcitx5));
+                            if live_fcitx5 {
+                                let _ = std::fs::write("/tmp/vnchkey-inspector.lock", b"1");
+                                let _ = std::fs::remove_file("/tmp/vnchkey-inspector.log");
+                            } else {
+                                let _ = std::fs::remove_file("/tmp/vnchkey-inspector.lock");
+                            }
+                        }
+                    });
+                });
+                ui.add_space(10.0);
+
+                let live_fcitx5 = ui.data_mut(|d| d.get_temp::<bool>(egui::Id::new("live_inspector_fcitx5")).unwrap_or(false));
+                if live_fcitx5 {
+                    ui.ctx().request_repaint_after(std::time::Duration::from_millis(150));
+                    let state = std::fs::read_to_string("/tmp/vnchkey-inspector.txt")
+                        .unwrap_or_else(|_| "Đang chờ bạn gõ ở bất kỳ ứng dụng nào...".to_string());
+                    egui::Frame::new()
+                        .fill(egui::Color32::from_rgb(0x18, 0x18, 0x25))
+                        .corner_radius(egui::CornerRadius::same(8))
+                        .inner_margin(egui::Margin::same(12))
+                        .show(ui, |ui| {
+                            ui.set_min_width(ui.available_width());
+                            ui.set_min_height(140.0);
+                            ui.add(egui::Label::new(egui::RichText::new(state).monospace().size(12.5)).wrap());
+                        });
+                } else {
+                    let id = egui::Id::new("live_inspector_input");
+                    let mut input = ui.data_mut(|d| d.get_temp::<String>(id).unwrap_or_default());
+                    ui.label(
+                        egui::RichText::new("Gõ thử (Sandbox Engine):")
+                            .size(12.5)
+                            .color(egui::Color32::from_rgb(0xa6, 0xad, 0xc8)),
+                    );
+                    ui.add_space(6.0);
+                    ui.add(
+                        egui::TextEdit::multiline(&mut input)
+                            .desired_width(f32::INFINITY)
+                            .desired_rows(7)
+                            .hint_text("Gõ thử câu Tiếng Việt hoặc song ngữ ở đây để kiểm tra bộ gõ..."),
+                    );
+                    ui.data_mut(|d| d.insert_temp(id, input.clone()));
+                    ui.add_space(12.0);
+
+                    let mut eng = vnchkey_core::Engine::new(vnchkey_core::EngineConfig::default());
+                    for ch in input.chars() {
+                        eng.process_key(ch, 0.0);
                     }
+                    egui::Frame::new()
+                        .fill(egui::Color32::from_rgb(0x18, 0x18, 0x25))
+                        .corner_radius(egui::CornerRadius::same(8))
+                        .inner_margin(egui::Margin::same(12))
+                        .show(ui, |ui| {
+                            ui.set_min_width(ui.available_width());
+                            ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(eng.inspect_state())
+                                        .monospace()
+                                        .size(12.0)
+                                        .color(egui::Color32::from_rgb(0xcd, 0xd6, 0xf4)),
+                                )
+                                .wrap(),
+                            );
+                        });
+                    ui.add_space(8.0);
+                    let st = eng.stats();
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "TypingStats — Từ đã gõ: {} | Khôi phục EN: {} | Macro: {} | Phím tiết kiệm: {}",
+                            st.words_typed, st.english_restored, st.macros_expanded, st.keystrokes_saved
+                        ))
+                        .size(12.0)
+                        .color(egui::Color32::from_rgb(0xa6, 0xe3, 0xa1)),
+                    );
                 }
             });
-            let live_fcitx5 = ui.data_mut(|d| d.get_temp::<bool>(egui::Id::new("live_inspector_fcitx5")).unwrap_or(false));
-            if live_fcitx5 {
-                ui.ctx().request_repaint_after(std::time::Duration::from_millis(150));
-                let state = std::fs::read_to_string("/tmp/vnchkey-inspector.txt")
-                    .unwrap_or_else(|_| "Đang chờ bạn gõ ở bất kỳ ứng dụng nào...".to_string());
-                ui.label(egui::RichText::new(state).monospace().size(11.5));
-            } else {
-                let id = egui::Id::new("live_inspector_input");
-                let mut input = ui.data_mut(|d| d.get_temp::<String>(id).unwrap_or_default());
-                ui.horizontal(|ui| {
-                    ui.label("Gõ thử:");
-                    ui.text_edit_singleline(&mut input);
-                });
-                ui.data_mut(|d| d.insert_temp(id, input.clone()));
-                let mut eng = vnchkey_core::Engine::new(vnchkey_core::EngineConfig::default());
-                for ch in input.chars() {
-                    eng.process_key(ch, 0.0);
-                }
-                ui.label(egui::RichText::new(eng.inspect_state()).monospace().size(11.5));
-            }
-        });
-        ui.add_space(10.0);
+        ui.add_space(14.0);
 
+        let btn_w = ((avail_w - 12.0) / 2.0).max(160.0);
         ui.horizontal(|ui| {
-            if ui.add(egui::Button::new("Export Debug Logs").min_size(egui::vec2(202.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new("Export Debug Logs").min_size(egui::vec2(btn_w, 36.0))).clicked() {
                 self.export_debug_logs();
             }
-            ui.add_space(10.0);
-            if ui.add(egui::Button::new("📋 Copy Rust Test Case").min_size(egui::vec2(202.0, 32.0))).clicked() {
+            ui.add_space(12.0);
+            if ui.add(egui::Button::new("📋 Copy Rust Test Case").min_size(egui::vec2(btn_w, 36.0))).clicked() {
                 let trace = std::fs::read_to_string("/tmp/vnchkey-inspector.log").unwrap_or_default();
                 let last_line = trace.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("");
                 let snippet = format!(
