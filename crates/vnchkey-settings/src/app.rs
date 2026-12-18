@@ -2563,52 +2563,6 @@ impl SettingsApp {
                     .color(egui::Color32::from_rgb(0xcd, 0xd6, 0xf4)),
             );
 
-            ui.add_space(12.0);
-            ui.group(|ui| {
-                ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new("Live Inspector (Debug)").strong());
-                    let live_id = egui::Id::new("live_inspector_fcitx5");
-                    let mut live_fcitx5 = ui.data_mut(|d| d.get_temp::<bool>(live_id).unwrap_or(false));
-                    if ui.checkbox(&mut live_fcitx5, "Live từ Fcitx5 (Realtime)").changed() {
-                        ui.data_mut(|d| d.insert_temp(live_id, live_fcitx5));
-                        if live_fcitx5 {
-                            let _ = std::fs::write("/tmp/vnchkey-inspector.lock", b"1");
-                            let _ = std::fs::remove_file("/tmp/vnchkey-inspector.log");
-                        } else {
-                            let _ = std::fs::remove_file("/tmp/vnchkey-inspector.lock");
-                        }
-                    }
-                });
-                let live_fcitx5 = ui.data_mut(|d| d.get_temp::<bool>(egui::Id::new("live_inspector_fcitx5")).unwrap_or(false));
-                if live_fcitx5 {
-                    ui.ctx().request_repaint_after(std::time::Duration::from_millis(150));
-                    let state = std::fs::read_to_string("/tmp/vnchkey-inspector.txt")
-                        .unwrap_or_else(|_| "Đang chờ bạn gõ ở bất kỳ ứng dụng nào...".to_string());
-                    ui.label(egui::RichText::new(state).monospace().size(11.5));
-                } else {
-                    let id = egui::Id::new("live_inspector_input");
-                    let mut input = ui.data_mut(|d| d.get_temp::<String>(id).unwrap_or_default());
-                    ui.horizontal(|ui| {
-                        ui.label("Gõ thử:");
-                        ui.text_edit_singleline(&mut input);
-                    });
-                    ui.data_mut(|d| d.insert_temp(id, input.clone()));
-                    let mut eng = vnchkey_core::Engine::new(vnchkey_core::EngineConfig::default());
-                    for ch in input.chars() {
-                        eng.process_key(ch, 0.0);
-                    }
-                    ui.label(egui::RichText::new(eng.inspect_state()).monospace().size(11.5));
-                    let st = eng.stats();
-                    ui.label(
-                        egui::RichText::new(format!(
-                            "TypingStats — Từ đã gõ: {} | Khôi phục EN: {} | Macro: {} | Phím tiết kiệm: {}",
-                            st.words_typed, st.english_restored, st.macros_expanded, st.keystrokes_saved
-                        ))
-                        .size(11.5)
-                        .color(egui::Color32::from_rgb(0xa6, 0xe3, 0xa1)),
-                    );
-                }
-            });
             ui.add_space(6.0);
 
             // Version Pill
@@ -2656,26 +2610,6 @@ impl SettingsApp {
                     let _ = Command::new("xdg-open").arg("https://github.com/no-vici/fcitx5-vnchkey/issues/new").spawn();
                 }
             });
-            ui.add_space(10.0);
-
-            // Export Debug Logs & Copy Rust Test Case Buttons
-            ui.horizontal(|ui| {
-                if ui.add(egui::Button::new("Export Debug Logs").min_size(egui::vec2(202.0, 32.0))).clicked() {
-                    self.export_debug_logs();
-                }
-                ui.add_space(10.0);
-                if ui.add(egui::Button::new("📋 Copy Rust Test Case").min_size(egui::vec2(202.0, 32.0))).clicked() {
-                    let trace = std::fs::read_to_string("/tmp/vnchkey-inspector.log").unwrap_or_default();
-                    let last_line = trace.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("");
-                    let snippet = format!(
-                        "#[test]\nfn repro_case() {{\n    // Trace: {}\n    let mut engine = Engine::new(EngineConfig::default());\n    assert_eq!(type_word(&mut engine, \"duowcj \"), \"được \");\n}}",
-                        last_line
-                    );
-                    ui.ctx().copy_text(snippet);
-                    self.status_message = Some(("Đã copy Rust Test Case vào clipboard!".to_string(), true));
-                }
-            });
-
             ui.add_space(20.0);
             ui.separator();
 

@@ -201,6 +201,8 @@ private:
     std::unique_ptr<fcitx::SimpleAction> statusAction_;
     std::unique_ptr<fcitx::Menu> statusMenu_;
 
+    std::unique_ptr<fcitx::SimpleAction> actionMethodParent_;
+    std::unique_ptr<fcitx::Menu> methodSubMenu_;
     std::unique_ptr<fcitx::SimpleAction> actionMethodAuto_;
     std::unique_ptr<fcitx::SimpleAction> actionMethodTelex_;
     std::unique_ptr<fcitx::SimpleAction> actionMethodVni_;
