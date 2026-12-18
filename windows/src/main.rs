@@ -1107,12 +1107,6 @@ mod win_app {
                 }
                 0
             }
-            WM_CTLCOLORSTATIC | WM_CTLCOLORDLG => {
-                let hdc = wparam as HDC;
-                SetTextColor(hdc, 0x00F4D6CD); // #CDD6F4
-                SetBkColor(hdc, 0x002D1E1E);   // #1E1E2D
-                CreateSolidBrush(0x002D1E1E) as LRESULT
-            }
             WM_CLOSE => { DestroyWindow(hwnd); 0 }
             WM_DESTROY => { PostQuitMessage(0); 0 }
             _ => DefWindowProcW(hwnd, msg, wparam, lparam),
@@ -1121,18 +1115,7 @@ mod win_app {
 
     pub unsafe fn run_settings() {
         ensure_config_files();
-        let options = eframe::NativeOptions {
-            viewport: eframe::egui::ViewportBuilder::default()
-                .with_inner_size([880.0, 620.0])
-                .with_min_inner_size([720.0, 500.0])
-                .with_title("vnchKey - Bảng Điều Khiển"),
-            ..Default::default()
-        };
-        let _ = eframe::run_native(
-            "vnchKey - Bảng Điều Khiển",
-            options,
-            Box::new(|cc| Ok(Box::new(fcitx5_vnchkey_settings::SettingsApp::new(cc)))),
-        );
+        let _ = fcitx5_vnchkey_settings::run_gui();
     }
 
     pub unsafe fn run_settings_win32_legacy() {
@@ -1166,17 +1149,6 @@ mod win_app {
             CW_USEDEFAULT, CW_USEDEFAULT, 560, 560,
             null_mut(), null_mut(), hinstance, null_mut(),
         );
-        // Enable Windows 10/11 Dark Mode titlebar dynamically via dwmapi.dll
-        let dwm = LoadLibraryW(to_wstring("dwmapi.dll").as_ptr());
-        if !dwm.is_null() {
-            if let Some(proc) = GetProcAddress(dwm, b"DwmSetWindowAttribute\0".as_ptr() as _) {
-                type DwmSetWindowAttributeFn = unsafe extern "system" fn(HWND, u32, *const i32, u32) -> i32;
-                let func: DwmSetWindowAttributeFn = std::mem::transmute(proc);
-                let use_dark: i32 = 1;
-                func(hwnd, 20, &use_dark, std::mem::size_of::<i32>() as u32); // DWMWA_USE_IMMERSIVE_DARK_MODE = 20
-            }
-            FreeLibrary(dwm);
-        }
         SendMessageW(hwnd, WM_SETICON, ICON_SMALL as WPARAM, app_icon as LPARAM);
         SendMessageW(hwnd, WM_SETICON, ICON_BIG as WPARAM, app_icon as LPARAM);
 
