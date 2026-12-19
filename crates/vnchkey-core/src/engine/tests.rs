@@ -1390,6 +1390,17 @@
     }
 
     #[test]
+    fn test_uif_produces_ui_grave_in_telex_and_auto() {
+        let mut auto_eng = Engine::new(EngineConfig::default());
+        assert_eq!(type_word(&mut auto_eng, "uif "), "ùi ");
+
+        let mut telex_cfg = EngineConfig::default();
+        telex_cfg.method = InputMethod::Telex;
+        let mut telex_eng = Engine::new(telex_cfg);
+        assert_eq!(type_word(&mut telex_eng, "uif "), "ùi ");
+    }
+
+    #[test]
     fn test_extended_consonant_j_telex_and_auto() {
         let mut config = EngineConfig::default();
         config.allow_foreign_consonants = true;

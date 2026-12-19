@@ -6,7 +6,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var vnchIcon: NSImage?
     var dashboardWindow: NSWindow?
 
-    // Lưu cấu hình bền vững qua UserDefaults
+    // Lưu configurations permanently qua UserDefaults
     private let defaults = UserDefaults.standard
 
     // Các control trong Bảng Điều Khiển để đồng bộ 2 chiều với Menu Bar
@@ -31,6 +31,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var dashTimeoutValueLabel: NSTextField?
     private var dashMacroCheckbox: NSButton?
     private var dashDictCheckbox: NSButton?
+    private var dashUserVnWordsField: NSTextField?
     private var dashOpenAtLoginCheckbox: NSButton?
     private var dashPerAppCheckbox: NSButton?
 
@@ -119,7 +120,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             defaults.set(false, forKey: "vnchkey.habitLearning") // Tắt mặc định Học thói quen sửa từ
             defaults.set(0, forKey: "vnchkey.habitThreshold")   // Ngưỡng sửa/xoá (mặc định 0)
             defaults.set(true, forKey: "vnchkey.escRestore")  // Bấm Esc hoàn nguyên từ
-            defaults.set(1, forKey: "vnchkey.toneStyle")      // Dấu cũ (hòa, ủy)
+            defaults.set(1, forKey: "vnchkey.toneStyle")      // Bỏ dấu theo phong cách cổ điển (hòa, ủy)
             defaults.set(0, forKey: "vnchkey.charset")        // Unicode dựng sẵn NFC
             defaults.set(false, forKey: "vnchkey.bracket")    // Gõ [ ] thành ơ ư
             defaults.set(false, forKey: "vnchkey.caseAnchor") // Đồng nhất chữ hoa theo chữ cái đầu
@@ -168,6 +169,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         km.setCollisionPrefersVietnamese(defaults.bool(forKey: "vnchkey.collisionPrefersVietnamese"))
         km.setFrequencyDisambiguation(defaults.bool(forKey: "vnchkey.frequencyDisambiguation"))
         km.setAutoCapitalize(defaults.bool(forKey: "vnchkey.autoCapitalize"))
+        km.setUserVietnameseWords(defaults.string(forKey: "vnchkey.userVietnameseWords") ?? "")
         if let savedVnWords = defaults.string(forKey: "vnchkey.userVietnameseWords") {
             km.setUserVietnameseWords(savedVnWords)
         }
@@ -228,7 +230,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         menu.addItem(toggleItem)
 
-        // Mở nhanh Bảng điều khiển... (kiểu xKey / OpenKey)
+        // Mở nhanh Bảng điều khiển... (theo style của xKey / OpenKey)
         let dashItem = NSMenuItem(title: "Bảng điều khiển...", action: #selector(openDashboardWindow), keyEquivalent: ",")
         if #available(macOS 11.0, *) {
             dashItem.image = NSImage(systemSymbolName: "slider.horizontal.3", accessibilityDescription: nil)
@@ -314,14 +316,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         styleMenu.addItem(nfcItem)
         styleMenu.addItem(nfdItem)
 
-        let styleParent = NSMenuItem(title: "Quy tắc dấu & Bảng mã", action: nil, keyEquivalent: "")
+        let styleParent = NSMenuItem(title: "Quy tắc dấu & bảng mã", action: nil, keyEquivalent: "")
         styleParent.submenu = styleMenu
         menu.addItem(styleParent)
 
         menu.addItem(NSMenuItem.separator())
 
         // 4. Các tuỳ chọn Thông Minh (Chánh Tả, Khôi phục Tiếng Anh, Esc, Gõ tắt...)
-        let spellItem = NSMenuItem(title: "Kiểm tra Chánh Tả", action: #selector(toggleSpellCheck(_:)), keyEquivalent: "")
+        let spellItem = NSMenuItem(title: "Kiểm tra chánh tả", action: #selector(toggleSpellCheck(_:)), keyEquivalent: "")
         spellItem.state = km.getSpellCheck() ? .on : .off
         menu.addItem(spellItem)
 
@@ -360,7 +362,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         allowBacktickItem.state = km.getAllowVietnameseInBacktick() ? .on : .off
         advancedMenu.addItem(allowBacktickItem)
 
-        let sentenceMomentumItem = NSMenuItem(title: "Sentence Momentum (giữ tiếng Anh trong câu song ngữ)", action: #selector(toggleSentenceMomentum(_:)), keyEquivalent: "")
+        let sentenceMomentumItem = NSMenuItem(title: "Sentence Momentum (giữ Tiếng Anh trong câu song ngữ)", action: #selector(toggleSentenceMomentum(_:)), keyEquivalent: "")
         sentenceMomentumItem.state = km.getSentenceMomentum() ? .on : .off
         advancedMenu.addItem(sentenceMomentumItem)
 
@@ -368,11 +370,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         foreignConsonantsItem.state = (defaults.object(forKey: "vnchkey.allowForeignConsonants") as? Bool ?? true) ? .on : .off
         advancedMenu.addItem(foreignConsonantsItem)
 
-        let mathContextItem = NSMenuItem(title: "Math Context (giữ tiếng Anh sau sin/cos/tan)", action: #selector(toggleMathContext(_:)), keyEquivalent: "")
+        let mathContextItem = NSMenuItem(title: "Math Context (giữ Tiếng Anh sau sin/cos/tan)", action: #selector(toggleMathContext(_:)), keyEquivalent: "")
         mathContextItem.state = km.getMathContext() ? .on : .off
         advancedMenu.addItem(mathContextItem)
 
-        let collisionVnItem = NSMenuItem(title: "Ưu tiên tiếng Việt khi từ va chạm (list → lít)", action: #selector(toggleCollisionPrefersVietnamese(_:)), keyEquivalent: "")
+        let collisionVnItem = NSMenuItem(title: "Ưu tiên Tiếng Việt khi từ va chạm (list → lít)", action: #selector(toggleCollisionPrefersVietnamese(_:)), keyEquivalent: "")
         collisionVnItem.state = km.getCollisionPrefersVietnamese() ? .on : .off
         advancedMenu.addItem(collisionVnItem)
 
@@ -398,7 +400,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         quickEndItem.state = defaults.bool(forKey: "vnchkey.quick_end") ? .on : .off
         quickMenu.addItem(quickEndItem)
 
-        let quickParent = NSMenuItem(title: "Tùy chọn Tốc ký...", action: nil, keyEquivalent: "")
+        let quickParent = NSMenuItem(title: "Tùy chọn Tốc Ký...", action: nil, keyEquivalent: "")
         quickParent.submenu = quickMenu
         menu.addItem(quickParent)
 
@@ -430,7 +432,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         macroSubmenu.addItem(NSMenuItem.separator())
-        macroSubmenu.addItem(NSMenuItem(title: "📜 Nạp Mẫu Sài Gòn Xưa...", action: #selector(loadSaigonXuaPresets), keyEquivalent: ""))
+        macroSubmenu.addItem(NSMenuItem(title: "📜 Nạp mẫu Sài Gòn Xưa...", action: #selector(loadSaigonXuaPresets), keyEquivalent: ""))
         macroSubmenu.addItem(NSMenuItem(title: "Mở tập tin macros.conf bằng TextEdit...", action: #selector(openMacrosFile), keyEquivalent: ""))
 
         let macroListParent = NSMenuItem(title: "Danh sách Gõ Tắt (\(macrosList.count))", action: nil, keyEquivalent: "")
@@ -453,7 +455,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             emptyItem.isEnabled = false
             dictSubmenu.addItem(emptyItem)
         } else {
-            let hintItem = NSMenuItem(title: "Bấm vào từ bất kỳ để Xoá khỏi Từ Điển:", action: nil, keyEquivalent: "")
+            let hintItem = NSMenuItem(title: "Bấm vào từ bất kỳ để Xóa khỏi Từ Điển:", action: nil, keyEquivalent: "")
             hintItem.isEnabled = false
             dictSubmenu.addItem(hintItem)
             dictSubmenu.addItem(NSMenuItem.separator())
@@ -486,7 +488,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         habitSubmenu.addItem(thHint)
 
         for th in [2, 3, 4, 5, 6, 8] {
-            let label = th == 4 ? "\(th) lần (Khuyên dùng)" : (th == 5 ? "\(th) lần (An toàn)" : "\(th) lần")
+            let label = th == 4 ? "\(th) lần (khuyên dùng)" : (th == 5 ? "\(th) lần (an toàn)" : "\(th) lần")
             let item = NSMenuItem(title: label, action: #selector(selectHabitThreshold(_:)), keyEquivalent: "")
             item.tag = th
             item.state = (curTh == th) ? .on : .off
@@ -533,7 +535,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         loginItem.state = isOpenAtLoginEnabled() ? .on : .off
         menu.addItem(loginItem)
 
-        menu.addItem(NSMenuItem(title: "Kiểm tra quyền Trợ năng (Accessibility)", action: #selector(checkPermissionAction), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Kiểm tra quyền trợ năng (Accessibility)", action: #selector(checkPermissionAction), keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
 
         menu.addItem(NSMenuItem(title: "Kiểm tra bản cập nhật mới...", action: #selector(checkForUpdatesMenuAction), keyEquivalent: ""))
@@ -890,7 +892,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        let winRect = NSRect(x: 0, y: 0, width: 520, height: 655)
+        let winRect = NSRect(x: 0, y: 0, width: 520, height: 701)
         let win = NSWindow(
             contentRect: winRect,
             styleMask: [.titled, .closable, .miniaturizable],
@@ -906,24 +908,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Header: Logo + Tiêu đề
         if let appIconPath = Bundle.main.path(forResource: "AppIcon", ofType: "png"),
            let iconImg = NSImage(contentsOfFile: appIconPath) {
-            let imageView = NSImageView(frame: NSRect(x: 24, y: 587, width: 48, height: 48))
+            let imageView = NSImageView(frame: NSRect(x: 24, y: 633, width: 48, height: 48))
             imageView.image = iconImg
             content.addSubview(imageView)
         }
 
         let titleLabel = NSTextField(labelWithString: "vnchKey cho macOS — Bảng Điều Khiển")
         titleLabel.font = NSFont.boldSystemFont(ofSize: 16)
-        titleLabel.frame = NSRect(x: 84, y: 611, width: 410, height: 22)
+        titleLabel.frame = NSRect(x: 84, y: 657, width: 410, height: 22)
         content.addSubview(titleLabel)
 
         let subtitleLabel = NSTextField(labelWithString: "Bộ gõ Tiếng Việt hiệu năng cao • Tự do tuỳ biến phím tắt & tính năng")
         subtitleLabel.font = NSFont.systemFont(ofSize: 12)
         subtitleLabel.textColor = .secondaryLabelColor
-        subtitleLabel.frame = NSRect(x: 84, y: 589, width: 410, height: 18)
+        subtitleLabel.frame = NSRect(x: 84, y: 635, width: 410, height: 18)
         content.addSubview(subtitleLabel)
 
         // Khung 1: Chế độ gõ & Phím tắt tự do (kiểu xKey / OpenKey)
-        let generalBox = NSBox(frame: NSRect(x: 20, y: 363, width: 480, height: 214))
+        let generalBox = NSBox(frame: NSRect(x: 20, y: 409, width: 480, height: 214))
         generalBox.title = "Thiết lập Kiểu gõ & Phím tắt chuyển Việt / Anh tự do"
         content.addSubview(generalBox)
 
@@ -1015,7 +1017,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         self.dashRecordShortcutBtn = recordBtn
 
         // Khung 2: Tính năng thông minh & Tối ưu Neovim
-        let smartBox = NSBox(frame: NSRect(x: 20, y: 189, width: 480, height: 166))
+        let smartBox = NSBox(frame: NSRect(x: 20, y: 235, width: 480, height: 166))
         smartBox.title = "Tính năng thông minh & Tối ưu Neovim / Terminal"
         content.addSubview(smartBox)
 
@@ -1074,39 +1076,58 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         self.dashTimeoutValueLabel = timeoutValLabel
 
         // Khung 3: Quản lý Gõ Tắt & Từ Điển Cá Nhân
-        let dataBox = NSBox(frame: NSRect(x: 20, y: 52, width: 480, height: 129))
+        let dataBox = NSBox(frame: NSRect(x: 20, y: 52, width: 480, height: 175))
         dataBox.title = "Gõ Tắt (Macros), Từ Điển & Thói Quen (Habit Learner)"
         content.addSubview(dataBox)
 
         let macroCheck = NSButton(checkboxWithTitle: "Bật Gõ Tắt (Macro)", target: self, action: #selector(dashMacroChanged(_:)))
-        macroCheck.frame = NSRect(x: 16, y: 81, width: 155, height: 22)
+        macroCheck.frame = NSRect(x: 16, y: 127, width: 155, height: 22)
         dataBox.addSubview(macroCheck)
         self.dashMacroCheckbox = macroCheck
 
         let addMacroBtn = NSButton(title: "➕ Thêm Gõ Tắt", target: self, action: #selector(promptAddMacro))
         addMacroBtn.bezelStyle = .rounded
-        addMacroBtn.frame = NSRect(x: 180, y: 77, width: 140, height: 28)
+        addMacroBtn.frame = NSRect(x: 180, y: 123, width: 140, height: 28)
         dataBox.addSubview(addMacroBtn)
 
         let openMacroBtn = NSButton(title: "Mở macros.conf", target: self, action: #selector(openMacrosFile))
         openMacroBtn.bezelStyle = .rounded
-        openMacroBtn.frame = NSRect(x: 326, y: 77, width: 135, height: 28)
+        openMacroBtn.frame = NSRect(x: 326, y: 123, width: 135, height: 28)
         dataBox.addSubview(openMacroBtn)
 
         let dictCheck = NSButton(checkboxWithTitle: "Bật Từ Điển Riêng", target: self, action: #selector(dashDictChanged(_:)))
-        dictCheck.frame = NSRect(x: 16, y: 51, width: 155, height: 22)
+        dictCheck.frame = NSRect(x: 16, y: 97, width: 155, height: 22)
         dataBox.addSubview(dictCheck)
         self.dashDictCheckbox = dictCheck
 
         let addDictBtn = NSButton(title: "➕ Thêm Từ Điển", target: self, action: #selector(promptAddDictionaryWord))
         addDictBtn.bezelStyle = .rounded
-        addDictBtn.frame = NSRect(x: 180, y: 47, width: 140, height: 28)
+        addDictBtn.frame = NSRect(x: 180, y: 93, width: 140, height: 28)
         dataBox.addSubview(addDictBtn)
 
         let openDictBtn = NSButton(title: "Mở dictionary.conf", target: self, action: #selector(openDictionaryFile))
         openDictBtn.bezelStyle = .rounded
-        openDictBtn.frame = NSRect(x: 326, y: 47, width: 135, height: 28)
+        openDictBtn.frame = NSRect(x: 326, y: 93, width: 135, height: 28)
         dataBox.addSubview(openDictBtn)
+
+        let userVnLabel = NSTextField(labelWithString: "Từ TV riêng:")
+        userVnLabel.frame = NSRect(x: 16, y: 54, width: 88, height: 20)
+        dataBox.addSubview(userVnLabel)
+
+        let userVnField = NSTextField(frame: NSRect(x: 106, y: 53, width: 198, height: 22))
+        userVnField.placeholderString = "fải, ùi, júp..."
+        dataBox.addSubview(userVnField)
+        self.dashUserVnWordsField = userVnField
+
+        let saveUserVnBtn = NSButton(title: "Lưu", target: self, action: #selector(saveUserVietnameseWords))
+        saveUserVnBtn.bezelStyle = .rounded
+        saveUserVnBtn.frame = NSRect(x: 310, y: 49, width: 55, height: 28)
+        dataBox.addSubview(saveUserVnBtn)
+
+        let openUserVnBtn = NSButton(title: "Mở file...", target: self, action: #selector(openUserVietnameseWordsFile))
+        openUserVnBtn.bezelStyle = .rounded
+        openUserVnBtn.frame = NSRect(x: 370, y: 49, width: 91, height: 28)
+        dataBox.addSubview(openUserVnBtn)
 
         let exportHabitBtn = NSButton(title: "📥 Xuất Sao Lưu & Thói Quen (JSON)", target: self, action: #selector(exportBackupAndHabits))
         exportHabitBtn.bezelStyle = .rounded
@@ -1169,6 +1190,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         dashMacroCheckbox?.state = km.getMacroEnabled() ? .on : .off
         dashDictCheckbox?.state = km.getDictionaryEnabled() ? .on : .off
+        dashUserVnWordsField?.stringValue = defaults.string(forKey: "vnchkey.userVietnameseWords") ?? ""
         dashOpenAtLoginCheckbox?.state = isOpenAtLoginEnabled() ? .on : .off
         dashPerAppCheckbox?.state = isPerAppEnabled() ? .on : .off
     }
@@ -1527,6 +1549,43 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         guard let km = keyManager else { return }
         km.ensureDefaultConfigFiles()
         openConfigFileInTextEditor(km.dictionaryFilePath())
+    }
+
+    @objc func saveUserVietnameseWords() {
+        let raw = dashUserVnWordsField?.stringValue ?? ""
+        defaults.set(raw, forKey: "vnchkey.userVietnameseWords")
+        keyManager?.setUserVietnameseWords(raw)
+    }
+
+    @objc func openUserVietnameseWordsFile() {
+        NSApp.activate(ignoringOtherApps: true)
+        let panel = NSOpenPanel()
+        panel.title = "Chọn file danh sách từ Tiếng Việt cá nhân (.txt / .conf)"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let content = try? String(contentsOf: url, encoding: .utf8) else { return }
+
+        var seen = Set<String>()
+        var merged: [String] = []
+        let parseTokens: (String) -> [String] = { text in
+            text.components(separatedBy: CharacterSet(charactersIn: ",;\r\n"))
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty && !$0.hasPrefix("#") }
+        }
+
+        let current = dashUserVnWordsField?.stringValue ?? ""
+        for token in parseTokens(current) + parseTokens(content) {
+            if seen.insert(token).inserted {
+                merged.append(token)
+            }
+        }
+
+        let result = merged.joined(separator: ", ")
+        dashUserVnWordsField?.stringValue = result
+        defaults.set(result, forKey: "vnchkey.userVietnameseWords")
+        keyManager?.setUserVietnameseWords(result)
     }
 
     @objc func promptAddMacro() {
@@ -1968,7 +2027,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         alert.addButton(withTitle: "Đóng")
         alert.addButton(withTitle: "Kiểm tra bản mới...")
-        alert.addButton(withTitle: "Xem GitHub")
+        alert.addButton(withTitle: "Mở GitHub")
 
         let resp = alert.runModal()
         if resp == .alertSecondButtonReturn {
