@@ -130,6 +130,8 @@ pub const DEFAULT_ENGLISH_WORDS: &[&str] = &[
     "justify",
     // Tech, Developer & Linux Words
     "in", "or", "of", "if", "on", "to", "at", "by", "do", "go", "no", "so", "up",
+    // Tier-2 high-frequency English words (prefer English on Space; 2x Backspace reverts to VN)
+    "is", "us", "her", "nor", "gas", "see", "goo", "ax", "ex", "ox", "hose", "rose", "pose",
     "alacritty", "api", "app", "arch", "assets", "async", "await", "back", "base",
     "bash", "because", "best", "blog", "branch", "bug", "build", "bundle", "cargo",
     "case", "catch", "cell", "chat", "chrome", "circle", "city", "class", "click",
@@ -171,13 +173,19 @@ pub const DEFAULT_ENGLISH_WORDS: &[&str] = &[
     "2d", "3d", "4k", "8k",
 ];
 
-/// Vietnamese Telex input sequences that happen to spell common English words (`thí`, `thế`, `thể`, `rết`, `cháo`, `á`, `í`, `ó`, `ú`, `mã`, `sẽ`, `sĩ`, `vả`)
+/// Vietnamese Telex input sequences that happen to spell common English words (`thí`, `thế`, `thể`, `rết`, `cháo`, `cả`, `bả`, `tã`, `cô`, `bơ`, `sĩ`, `vả`)
 /// and must never override valid Vietnamese words unless the user explicitly forces them.
 const VIETNAMESE_COLLISION_EXCEPTIONS: &[&str] = &[
-    "as", "is", "os", "us",
-    "this", "these", "there", "those", "has", "his", "bus", "her", "see", "can", "man", "son", "con",
+    "as", "os",
+    "this", "these", "there", "those", "has", "his", "bus", "can", "man", "son", "con",
     "chaos", "its", "boss", "less", "reset", "must",
     "max", "mix", "sex", "six", "var",
+    // Tier-1 high-frequency Vietnamese words (prefer Vietnamese over English)
+    "car", "bar", "sir", "tax", "chef",
+    "bee", "lee", "tee", "tree",
+    "too", "boo", "coo", "moo", "zoo",
+    "how", "now", "cow", "bow", "low", "row", "sow", "tow", "vow",
+    "our", "tour",
 ];
 
 /// High-speed dictionary for English auto-restore and user custom bypass words.

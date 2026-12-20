@@ -120,8 +120,9 @@
         });
 
         assert_eq!(type_word(&mut engine, "text "), "text ");
-        // Single vowel words with accents ('á', 'í', 'ó', 'ú') are valid Vietnamese words and must NOT be restored to English
+        // Tier-1 high-frequency Vietnamese words ('á', 'ó') stay Vietnamese on Space
         assert_eq!(type_word(&mut engine, "as "), "á ");
+        assert_eq!(type_word(&mut engine, "os "), "ó ");
         assert_eq!(type_word(&mut engine, "post "), "post ");
         assert_eq!(type_word(&mut engine, "general "), "general ");
         assert_eq!(type_word(&mut engine, "filter "), "filter ");
@@ -1398,6 +1399,41 @@
         telex_cfg.method = InputMethod::Telex;
         let mut telex_eng = Engine::new(telex_cfg);
         assert_eq!(type_word(&mut telex_eng, "uif "), "ùi ");
+    }
+
+    #[test]
+    fn test_her_tier2_auto_restores_and_two_step_backspace_reverts_to_he() {
+        for method in [InputMethod::Auto, InputMethod::Telex] {
+            let mut cfg = EngineConfig::default();
+            cfg.method = method;
+            cfg.auto_restore_english = true;
+            let mut engine = Engine::new(cfg);
+
+            // 1. "her " auto-restores to English "her " (Tier 2)
+            assert_eq!(type_word(&mut engine, "her "), "her ");
+
+            // 2. 1st Backspace deletes only the trailing space
+            assert_eq!(engine.undo_macro_expansion(), Some((1, String::new())));
+
+            // 3. 2nd Backspace reverts "her" back to Vietnamese "hẻ"
+            assert_eq!(engine.undo_macro_expansion(), Some((3, "hẻ".to_string())));
+            assert_eq!(engine.current_word(), "hẻ");
+
+            // 4. Subsequent Space keeps "hẻ " without auto-restoring to "her"
+            assert_eq!(type_word(&mut engine, " "), " ");
+        }
+    }
+
+    #[test]
+    fn test_tier1_collision_words_prefer_vietnamese() {
+        let mut cfg = EngineConfig::default();
+        cfg.auto_restore_english = true;
+        let mut engine = Engine::new(cfg);
+
+        assert_eq!(type_word(&mut engine, "car "), "cả ");
+        assert_eq!(type_word(&mut engine, "tax "), "tã ");
+        assert_eq!(type_word(&mut engine, "coo "), "cô ");
+        assert_eq!(type_word(&mut engine, "bow "), "bơ ");
     }
 
     #[test]

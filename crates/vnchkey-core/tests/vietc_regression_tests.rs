@@ -528,12 +528,14 @@ fn test_nightmare_sloppy_typing_and_bilingual_edge_cases() {
         );
     }
 
-    // 3. Bảo vệ từ tiếng Việt khi trùng từ tiếng Anh
+    // 3. Bảo vệ từ tiếng Việt khi trùng từ tiếng Anh (Tier 1)
     let collision_cases = [
         ("as ", "á "),
-        ("is ", "í "),
         ("os ", "ó "),
-        ("us ", "ú "),
+        ("car ", "cả "),
+        ("tax ", "tã "),
+        ("coo ", "cô "),
+        ("bow ", "bơ "),
         ("this ", "thí "),
         ("these ", "thế "),
         ("there ", "thể "),
@@ -541,7 +543,6 @@ fn test_nightmare_sloppy_typing_and_bilingual_edge_cases() {
         ("chaos ", "cháo "),
         ("bus ", "bú "),
         ("has ", "há "),
-        ("see ", "sê "),
         ("reset ", "rết "),
     ];
 

@@ -87,13 +87,11 @@ fn test_vietnamese_collision_exceptions_protected() {
         ..EngineConfig::default()
     });
 
-    // Keystroke sequences that collide with valid Vietnamese words
+    // Keystroke sequences that collide with high-frequency Vietnamese words (Tier 1)
     // MUST remain Vietnamese and NEVER be turned into English:
     let collisions = [
         ("as ", "á "),          // Tiếng kêu á / á khẩu (NOT English 'as')
-        ("is ", "í "),          // Í ới / chí ít (NOT English 'is')
         ("os ", "ó "),          // Chim ó / la ó (NOT English 'os')
-        ("us ", "ú "),          // Béo ú / ú ớ (NOT English 'us')
         ("es ", "é "),          // Chim én / é (NOT English 'es')
         ("Es ", "É "),          // É (capitalized)
         ("uf ", "ù "),          // Béo ù / ù lì
@@ -102,7 +100,6 @@ fn test_vietnamese_collision_exceptions_protected() {
         ("this ", "thí "),      // Thí sinh, thí dụ (NOT English 'this')
         ("bus ", "bú "),        // Bú sữa (NOT English 'bus')
         ("has ", "há "),        // Há miệng (NOT English 'has')
-        ("see ", "sê "),        // Sê-ri (NOT English 'see')
         ("these ", "thế "),    // Thực tế, thế giới (NOT English 'these')
         ("there ", "thể "),    // Có thể, cơ thể (NOT English 'there')
         ("reset ", "rết "),    // Con rết, rắn rết (NOT English 'reset')
@@ -111,6 +108,10 @@ fn test_vietnamese_collision_exceptions_protected() {
         ("sex ", "sẽ "),        // Sẽ làm (NOT English 'sex')
         ("six ", "sĩ "),        // Nghệ sĩ, chiến sĩ (NOT English 'six')
         ("var ", "vả "),        // Vả lại (NOT English 'var')
+        ("car ", "cả "),        // Tất cả (NOT English 'car')
+        ("tax ", "tã "),        // Tã lót (NOT English 'tax')
+        ("coo ", "cô "),        // Cô giáo (NOT English 'coo')
+        ("bow ", "bơ "),        // Quả bơ (NOT English 'bow')
         ("son ", "son "),      // Son môi / son sắt (stays valid Vietnamese)
         ("con ", "con "),      // Con cái
     ];
@@ -121,6 +122,21 @@ fn test_vietnamese_collision_exceptions_protected() {
         assert_eq!(
             actual, expected,
             "Collision violation for '{input}': got '{actual}', expected '{expected}'"
+        );
+    }
+
+    // Tier-2 high-frequency English words prefer English on Space (2x Backspace reverts to VN):
+    for (input, expected) in [
+        ("is ", "is "),
+        ("us ", "us "),
+        ("see ", "see "),
+        ("her ", "her "),
+    ] {
+        engine.reset();
+        let actual = type_word(&mut engine, input);
+        assert_eq!(
+            actual, expected,
+            "Tier-2 English-first violation for '{input}': got '{actual}', expected '{expected}'"
         );
     }
 }

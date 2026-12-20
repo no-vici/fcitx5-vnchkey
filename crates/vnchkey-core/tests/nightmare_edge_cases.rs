@@ -328,7 +328,7 @@ let vn_protected = [
 ("chaos ", "cháo "),
 ("bus ", "bú "),
 ("has ", "há "),
-("see ", "sê "),
+("car ", "cả "),
 ("reset ", "rết "),
 ];
 for (raw, expected) in vn_protected {
@@ -339,6 +339,7 @@ assert_eq!(actual, expected, "Vietnamese collision broken for '{raw}': got '{act
 // Chiều 2: Từ tiếng Anh kết thúc bằng phím dấu Telex PHẢI khôi phục tiếng Anh
 let en_restored = [
 ("status ", "status "),
+("see ", "see "),
 ("focus ", "focus "),
 ("virus ", "virus "),
 ("plus ", "plus "),

@@ -837,7 +837,7 @@ impl Engine {
 
     /// Returns true if `word` is in either the built-in Vietnamese dictionary or the user's personal Vietnamese dictionary.
     fn is_in_any_vietnamese_dictionary(&self, word: &str) -> bool {
-        if matches!(word, "fải" | "Fải" | "ùi" | "Ùi") {
+        if matches!(word, "fải" | "Fải" | "ùi" | "Ùi" | "hẻ" | "Hẻ") {
             return true;
         }
         is_in_vietnamese_dictionary(word) || self.is_user_vietnamese_word(word)
