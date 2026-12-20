@@ -102,24 +102,24 @@ impl SettingsApp {
 
         cc.egui_ctx.set_visuals(visuals);
 
-        // Setup Vietnamese font with complete diacritics support (Roboto Regular)
+        // Setup Inter font with complete Vietnamese diacritics & UI arrow/symbol support
         let mut fonts = egui::FontDefinitions::default();
         fonts.font_data.insert(
-            "roboto_vietnamese".to_owned(),
+            "inter_vietnamese".to_owned(),
             std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
-                "../../../assets/fonts/Roboto-Regular.ttf"
+                "../../../assets/fonts/Inter-Regular.ttf"
             ))),
         );
         fonts
             .families
             .entry(egui::FontFamily::Proportional)
             .or_default()
-            .insert(0, "roboto_vietnamese".to_owned());
+            .insert(0, "inter_vietnamese".to_owned());
         fonts
             .families
             .entry(egui::FontFamily::Monospace)
             .or_default()
-            .push("roboto_vietnamese".to_owned());
+            .push("inter_vietnamese".to_owned());
         cc.egui_ctx.set_fonts(fonts);
 
         // Load logo texture
@@ -925,34 +925,6 @@ impl SettingsApp {
         );
         ui.add_space(6.0);
 
-        egui::CollapsingHeader::new("🧪 Experimental / Labs (Thử nghiệm)")
-            .default_open(false)
-            .show(ui, |ui| {
-                ui.checkbox(
-                    &mut self.config.sentence_momentum,
-                    "Sentence Momentum: Giữ nguyên từ Tiếng Anh va chạm trong câu song ngữ (the tree, he must see this room). Mặc định TẮT — có thể gây khó gõ đế/để/đó/đã, tắt nếu gặp vấn đề.",
-                );
-                ui.add_space(6.0);
-
-                ui.checkbox(
-                    &mut self.config.math_context,
-                    "Math Context: Giữ nguyên từ Tiếng Anh va chạm sau hàm toán (sin and cos, tan or cos). Mặc định TẮT.",
-                );
-                ui.add_space(6.0);
-
-                ui.checkbox(
-                    &mut self.config.collision_prefers_vietnamese,
-                    "Ưu tiên Tiếng Việt khi từ va chạm (list → lít, last → lát). Mặc định TẮT để giữ hành vi hiện tại.",
-                );
-                ui.add_space(6.0);
-
-                ui.checkbox(
-                    &mut self.config.frequency_disambiguation,
-                    "Phân giải va chạm EN/VN theo tần suất (Phase 3, thử nghiệm). Mặc định TẮT; chỉ áp dụng khi chưa bật ưu tiên Tiếng Việt.",
-                );
-            });
-        ui.add_space(6.0);
-
         ui.checkbox(
             &mut self.config.auto_space_after_punctuation,
             "Auto-space after sentence-ending punctuation: Tự thêm khoảng trắng sau `.`, `?`, `!` khi từ trước là chữ cái. Mặc định TẮT.",
@@ -981,78 +953,76 @@ impl SettingsApp {
             &mut self.config.free_marking,
             "Cho phép bỏ dấu tự do trên bất kỳ nguyên âm nào",
         );
-        ui.add_space(6.0);
+        ui.add_space(12.0);
 
-        egui::CollapsingHeader::new("⚡ Tốc ký (Shorthand)")
-            .default_open(false)
-            .show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new("Type w to produce ư").size(13.0));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        egui::ComboBox::from_id_salt("type_w2u")
-                            .selected_text(&self.config.type_w_to_u)
-                            .width(200.0)
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(
-                                    &mut self.config.type_w_to_u,
-                                    "Non-Start".to_string(),
-                                    "Non-Start",
-                                );
-                                ui.selectable_value(
-                                    &mut self.config.type_w_to_u,
-                                    "Always".to_string(),
-                                    "Always",
-                                );
-                                ui.selectable_value(
-                                    &mut self.config.type_w_to_u,
-                                    "Disabled".to_string(),
-                                    "Disabled",
-                                );
-                            });
+        self.render_group_header(ui, "Tốc ký / Fast typing");
+
+        ui.horizontal(|ui| {
+            ui.label(egui::RichText::new("Type w to produce ư").size(13.0));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                egui::ComboBox::from_id_salt("type_w2u")
+                    .selected_text(&self.config.type_w_to_u)
+                    .width(200.0)
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(
+                            &mut self.config.type_w_to_u,
+                            "Non-Start".to_string(),
+                            "Non-Start",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.type_w_to_u,
+                            "Always".to_string(),
+                            "Always",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.type_w_to_u,
+                            "Disabled".to_string(),
+                            "Disabled",
+                        );
                     });
-                });
-                ui.add_space(6.0);
-
-                ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new("Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư").size(13.0));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        egui::ComboBox::from_id_salt("bracket_transform")
-                            .selected_text(&self.config.bracket_transform)
-                            .width(200.0)
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(
-                                    &mut self.config.bracket_transform,
-                                    "Disabled".to_string(),
-                                    "Disabled",
-                                );
-                                ui.selectable_value(
-                                    &mut self.config.bracket_transform,
-                                    "Enabled".to_string(),
-                                    "Enabled",
-                                );
-                            });
-                    });
-                });
-                ui.add_space(6.0);
-
-                ui.checkbox(
-                    &mut self.config.fast_consonant_doubling,
-                    "Gõ nhanh phụ âm đôi (cc -> ch, gg -> gi, kk -> kh, nn -> ng, pp -> ph, tt -> th)",
-                );
-                ui.add_space(6.0);
-
-                ui.checkbox(
-                    &mut self.config.quick_start_consonant,
-                    "Gõ nhanh phụ âm đầu (f -> ph, j -> gi, w -> qu)",
-                );
-                ui.add_space(6.0);
-
-                ui.checkbox(
-                    &mut self.config.quick_end_consonant,
-                    "Gõ nhanh phụ âm cuối (g -> ng, h -> nh, k -> ch)",
-                );
             });
+        });
         ui.add_space(6.0);
+
+        ui.horizontal(|ui| {
+            ui.label(egui::RichText::new("Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư").size(13.0));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                egui::ComboBox::from_id_salt("bracket_transform")
+                    .selected_text(&self.config.bracket_transform)
+                    .width(200.0)
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(
+                            &mut self.config.bracket_transform,
+                            "Disabled".to_string(),
+                            "Disabled",
+                        );
+                        ui.selectable_value(
+                            &mut self.config.bracket_transform,
+                            "Enabled".to_string(),
+                            "Enabled",
+                        );
+                    });
+            });
+        });
+        ui.add_space(6.0);
+
+        ui.checkbox(
+            &mut self.config.fast_consonant_doubling,
+            "Gõ nhanh phụ âm đôi (cc -> ch, gg -> gi, kk -> kh, nn -> ng, pp -> ph, tt -> th)",
+        );
+        ui.add_space(6.0);
+
+        ui.checkbox(
+            &mut self.config.quick_start_consonant,
+            "Gõ nhanh phụ âm đầu (f -> ph, j -> gi, w -> qu)",
+        );
+        ui.add_space(6.0);
+
+        ui.checkbox(
+            &mut self.config.quick_end_consonant,
+            "Gõ nhanh phụ âm cuối (g -> ng, h -> nh, k -> ch)",
+        );
+        ui.add_space(12.0);
 
         ui.checkbox(
             &mut self.config.esc_restore_raw,
@@ -1103,9 +1073,35 @@ impl SettingsApp {
             });
         });
         ui.label(
-            egui::RichText::new("   💡 Chuyển đổi nhanh giữa: chữ thường ➔ CHỮ HOA ➔ Viết Hoa Đầu Từ cho từ đang gõ hoặc văn bản được bôi đen.")
+            egui::RichText::new("   💡 Chuyển đổi nhanh giữa: chữ thường → CHỮ HOA → Viết Hoa Đầu Từ cho từ đang gõ hoặc văn bản được bôi đen.")
                 .size(11.0)
                 .color(egui::Color32::from_rgb(0xa6, 0xad, 0xc8)),
+        );
+        ui.add_space(14.0);
+
+        self.render_group_header(ui, "Experimental / Lab");
+
+        ui.checkbox(
+            &mut self.config.sentence_momentum,
+            "Sentence Momentum: Giữ nguyên từ Tiếng Anh va chạm trong câu song ngữ (the tree, he must see this room). Mặc định TẮT — có thể gây khó gõ đế/để/đó/đã, tắt nếu gặp vấn đề.",
+        );
+        ui.add_space(6.0);
+
+        ui.checkbox(
+            &mut self.config.math_context,
+            "Math Context: Giữ nguyên từ Tiếng Anh va chạm sau hàm toán (sin and cos, tan or cos). Mặc định TẮT.",
+        );
+        ui.add_space(6.0);
+
+        ui.checkbox(
+            &mut self.config.collision_prefers_vietnamese,
+            "Ưu tiên Tiếng Việt khi từ va chạm (list → lít, last → lát). Mặc định TẮT để giữ hành vi hiện tại.",
+        );
+        ui.add_space(6.0);
+
+        ui.checkbox(
+            &mut self.config.frequency_disambiguation,
+            "Phân giải va chạm EN/VN theo tần suất (Phase 3, thử nghiệm). Mặc định TẮT; chỉ áp dụng khi chưa bật ưu tiên Tiếng Việt.",
         );
     }
 

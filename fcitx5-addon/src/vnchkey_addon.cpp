@@ -121,7 +121,6 @@ VnchkeyEngine::VnchkeyEngine(fcitx::AddonManager* manager)
     if (manager_ && manager_->instance()) {
         auto& uiMgr = manager_->instance()->userInterfaceManager();
         if (statusAction_) uiMgr.registerAction("vnchkey-status", statusAction_.get());
-        if (actionMethodParent_) uiMgr.registerAction("vnchkey-input-methods", actionMethodParent_.get());
         if (actionMethodAuto_) uiMgr.registerAction("vnchkey-method-auto", actionMethodAuto_.get());
         if (actionMethodTelex_) uiMgr.registerAction("vnchkey-method-telex", actionMethodTelex_.get());
         if (actionMethodVni_) uiMgr.registerAction("vnchkey-method-vni", actionMethodVni_.get());
@@ -140,7 +139,6 @@ VnchkeyEngine::~VnchkeyEngine() {
     if (manager_ && manager_->instance()) {
         auto& uiMgr = manager_->instance()->userInterfaceManager();
         if (statusAction_) uiMgr.unregisterAction(statusAction_.get());
-        if (actionMethodParent_) uiMgr.unregisterAction(actionMethodParent_.get());
         if (actionMethodAuto_) uiMgr.unregisterAction(actionMethodAuto_.get());
         if (actionMethodTelex_) uiMgr.unregisterAction(actionMethodTelex_.get());
         if (actionMethodVni_) uiMgr.unregisterAction(actionMethodVni_.get());
@@ -195,55 +193,44 @@ void VnchkeyEngine::setupStatusMenu() {
     statusMenu_ = std::make_unique<fcitx::Menu>();
     statusAction_->setMenu(statusMenu_.get());
 
-    // 1. Input Method Group in Quick Menu (collapsible submenu)
-    actionMethodParent_ = std::make_unique<fcitx::SimpleAction>();
-    actionMethodParent_->setShortText("Input Methods");
-    actionMethodParent_->setLongText("Chọn kiểu gõ (Input Methods)...");
-    methodSubMenu_ = std::make_unique<fcitx::Menu>();
-    actionMethodParent_->setMenu(methodSubMenu_.get());
+    // 1. Input Methods at Level 1 in Quick Menu (Fcitx5 status area only reliably routes 1-level menus)
+    auto applyMethodSelection = [this](fcitx::InputContext* ic, const char* methodName) {
+        if (!ic && manager_ && manager_->instance()) {
+            ic = manager_->instance()->inputContextManager().mostRecentInputContext();
+            if (!ic) ic = manager_->instance()->inputContextManager().lastFocusedInputContext();
+        }
+        config_method_ = methodName;
+        updateActionState(ic);
+        saveConfig();
+        if (actionMethodAuto_) actionMethodAuto_->update(ic);
+        if (actionMethodTelex_) actionMethodTelex_->update(ic);
+        if (actionMethodVni_) actionMethodVni_->update(ic);
+        if (statusAction_) statusAction_->update(ic);
+        if (ic) {
+            ic->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
+        }
+    };
 
     actionMethodAuto_ = std::make_unique<fcitx::SimpleAction>();
     actionMethodAuto_->setCheckable(true);
     actionMethodAuto_->setLongText("Kiểu gõ: Tự Động (Auto Telex & VNI)");
-    connections_.push_back(actionMethodAuto_->connect<fcitx::SimpleAction::Activated>([this](fcitx::InputContext* ic) {
-        config_method_ = "Auto";
-        updateActionState();
-        saveConfig();
-        if (ic && statusAction_) {
-            statusAction_->update(ic);
-            ic->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
-        }
-    }));
-    methodSubMenu_->addAction(actionMethodAuto_.get());
+    connections_.push_back(actionMethodAuto_->connect<fcitx::SimpleAction::Activated>(
+        [applyMethodSelection](fcitx::InputContext* ic) { applyMethodSelection(ic, "Auto"); }));
+    statusMenu_->addAction(actionMethodAuto_.get());
 
     actionMethodTelex_ = std::make_unique<fcitx::SimpleAction>();
     actionMethodTelex_->setCheckable(true);
     actionMethodTelex_->setLongText("Kiểu gõ: Telex");
-    connections_.push_back(actionMethodTelex_->connect<fcitx::SimpleAction::Activated>([this](fcitx::InputContext* ic) {
-        config_method_ = "Telex";
-        updateActionState();
-        saveConfig();
-        if (ic && statusAction_) {
-            statusAction_->update(ic);
-            ic->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
-        }
-    }));
-    methodSubMenu_->addAction(actionMethodTelex_.get());
+    connections_.push_back(actionMethodTelex_->connect<fcitx::SimpleAction::Activated>(
+        [applyMethodSelection](fcitx::InputContext* ic) { applyMethodSelection(ic, "Telex"); }));
+    statusMenu_->addAction(actionMethodTelex_.get());
 
     actionMethodVni_ = std::make_unique<fcitx::SimpleAction>();
     actionMethodVni_->setCheckable(true);
     actionMethodVni_->setLongText("Kiểu gõ: VNI");
-    connections_.push_back(actionMethodVni_->connect<fcitx::SimpleAction::Activated>([this](fcitx::InputContext* ic) {
-        config_method_ = "VNI";
-        updateActionState();
-        saveConfig();
-        if (ic && statusAction_) {
-            statusAction_->update(ic);
-            ic->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
-        }
-    }));
-    methodSubMenu_->addAction(actionMethodVni_.get());
-    statusMenu_->addAction(actionMethodParent_.get());
+    connections_.push_back(actionMethodVni_->connect<fcitx::SimpleAction::Activated>(
+        [applyMethodSelection](fcitx::InputContext* ic) { applyMethodSelection(ic, "VNI"); }));
+    statusMenu_->addAction(actionMethodVni_.get());
 
     // Separator 1
     actionSeparator1_ = std::make_unique<fcitx::SimpleAction>();
@@ -261,6 +248,9 @@ void VnchkeyEngine::setupStatusMenu() {
         }
         setOutputModeForContext(ic, "Direct");
         updateActionState(ic);
+        if (actionMethodAuto_) actionMethodAuto_->update(ic);
+        if (actionMethodTelex_) actionMethodTelex_->update(ic);
+        if (actionMethodVni_) actionMethodVni_->update(ic);
         if (actionOutputModeDirect_) actionOutputModeDirect_->update(ic);
         if (actionOutputModePreedit_) actionOutputModePreedit_->update(ic);
         if (statusAction_) statusAction_->update(ic);
@@ -280,6 +270,9 @@ void VnchkeyEngine::setupStatusMenu() {
         }
         setOutputModeForContext(ic, "Preedit");
         updateActionState(ic);
+        if (actionMethodAuto_) actionMethodAuto_->update(ic);
+        if (actionMethodTelex_) actionMethodTelex_->update(ic);
+        if (actionMethodVni_) actionMethodVni_->update(ic);
         if (actionOutputModeDirect_) actionOutputModeDirect_->update(ic);
         if (actionOutputModePreedit_) actionOutputModePreedit_->update(ic);
         if (actionPreeditTooltip_) actionPreeditTooltip_->update(ic);
@@ -610,7 +603,9 @@ void VnchkeyEngine::activate(const fcitx::InputMethodEntry &entry, fcitx::InputC
 
         updateActionState(ic);
         ic->statusArea().clearGroup(fcitx::StatusGroup::InputMethod);
-        if (actionMethodParent_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionMethodParent_.get());
+        if (actionMethodAuto_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionMethodAuto_.get());
+        if (actionMethodTelex_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionMethodTelex_.get());
+        if (actionMethodVni_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionMethodVni_.get());
         if (actionOutputModeDirect_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionOutputModeDirect_.get());
         if (actionOutputModePreedit_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionOutputModePreedit_.get());
         if (actionPreeditTooltip_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionPreeditTooltip_.get());
@@ -620,6 +615,9 @@ void VnchkeyEngine::activate(const fcitx::InputMethodEntry &entry, fcitx::InputC
         if (actionDictionary_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionDictionary_.get());
         if (actionSettings_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionSettings_.get());
 
+        if (actionMethodAuto_) actionMethodAuto_->update(ic);
+        if (actionMethodTelex_) actionMethodTelex_->update(ic);
+        if (actionMethodVni_) actionMethodVni_->update(ic);
         if (actionOutputModeDirect_) actionOutputModeDirect_->update(ic);
         if (actionOutputModePreedit_) actionOutputModePreedit_->update(ic);
         if (actionPreeditTooltip_) actionPreeditTooltip_->update(ic);
@@ -1629,13 +1627,31 @@ void VnchkeyEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEve
                         is_forwarding_ = false;
                     }
                 }
-                if (undo_commit && undo_commit[0] != '\0') {
-                    ic->commitString(undo_commit);
-                }
-                if (isPreeditMode) {
-                    ic->inputPanel().reset();
+                bool put_on_preedit = isPreeditMode && fcitx5_vnchkey_has_active_word(ctx) &&
+                                      undo_commit && undo_commit[0] != '\0';
+                if (put_on_preedit) {
+                    fcitx::Text text(undo_commit, fcitx::TextFormatFlag::Underline);
+                    const bool show_tooltip = config_preedit_tooltip_ || isWpsOffice(ic->program());
+                    if (show_tooltip) {
+                        ic->inputPanel().setClientPreedit(fcitx::Text());
+                        ic->inputPanel().setPreedit(fcitx::Text());
+                        ic->inputPanel().setAuxUp(text);
+                    } else {
+                        ic->inputPanel().setClientPreedit(text);
+                        ic->inputPanel().setPreedit(fcitx::Text());
+                        ic->inputPanel().setAuxUp(fcitx::Text());
+                    }
                     ic->updatePreedit();
                     ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
+                } else {
+                    if (undo_commit && undo_commit[0] != '\0') {
+                        ic->commitString(undo_commit);
+                    }
+                    if (isPreeditMode) {
+                        ic->inputPanel().reset();
+                        ic->updatePreedit();
+                        ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
+                    }
                 }
             }
             if (undo_commit) {

@@ -317,6 +317,7 @@ pub struct Engine {
     preceded_by_tech_delimiter: bool,
     preceded_by_leading_slash: bool,
     dev_code_state: DevCodeState,
+    collision_ctx: crate::collision::CollisionContext,
     in_english_context: bool,
     in_vietnamese_context: bool,
     math_context_words_remaining: u8,
@@ -342,6 +343,8 @@ pub struct ReopenWordState {
     pub manual_undo: bool,
     /// Whether English mode was locked
     pub english_locked: bool,
+    /// Snapshot of `CollisionContext` prior to committing this word
+    pub prev_collision_ctx: crate::collision::CollisionContext,
 }
 
 /// Stage of macro undo tracking on Backspace.
@@ -379,6 +382,8 @@ pub struct LastAutoRestore {
     pub word_used_telex: bool,
     /// Whether VNI was used for this word
     pub word_used_vni: bool,
+    /// Snapshot of `CollisionContext` prior to committing this word
+    pub prev_collision_ctx: crate::collision::CollisionContext,
 }
 
 /// Tracks the most recent macro expansion for two-step undo on Backspace.
@@ -653,6 +658,7 @@ impl Engine {
             preceded_by_tech_delimiter: false,
             preceded_by_leading_slash: false,
             dev_code_state: DevCodeState::default(),
+            collision_ctx: crate::collision::CollisionContext::new(),
             in_english_context: false,
             in_vietnamese_context: false,
             math_context_words_remaining: 0,
@@ -837,7 +843,7 @@ impl Engine {
 
     /// Returns true if `word` is in either the built-in Vietnamese dictionary or the user's personal Vietnamese dictionary.
     fn is_in_any_vietnamese_dictionary(&self, word: &str) -> bool {
-        if matches!(word, "fải" | "Fải" | "ùi" | "Ùi" | "hẻ" | "Hẻ") {
+        if crate::collision::is_slang_vietnamese_syllable(word) {
             return true;
         }
         is_in_vietnamese_dictionary(word) || self.is_user_vietnamese_word(word)
@@ -858,6 +864,7 @@ impl Engine {
         self.config.developer_mode = enabled;
         if !enabled {
             self.dev_code_state.reset();
+        self.collision_ctx.reset_sentence();
         }
     }
 
@@ -871,6 +878,7 @@ impl Engine {
         self.config.allow_vietnamese_in_backtick = enabled;
         if enabled {
             self.dev_code_state.reset();
+        self.collision_ctx.reset_sentence();
         }
     }
 
@@ -1084,6 +1092,7 @@ impl Engine {
         self.preceded_by_tech_delimiter = false;
         self.preceded_by_leading_slash = false;
         self.dev_code_state.reset();
+        self.collision_ctx.reset_sentence();
         self.in_english_context = false;
         self.in_vietnamese_context = false;
         self.math_context_words_remaining = 0;
@@ -1308,12 +1317,14 @@ impl Engine {
         delimiter: char,
     ) {
         if matches!(delimiter, '.' | '!' | '?' | '\n' | '\r') {
+            self.collision_ctx.reset_sentence();
             self.in_english_context = false;
             self.in_vietnamese_context = false;
             self.math_context_words_remaining = 0;
             self.prev_word_was_english = false;
             return;
         }
+        self.collision_ctx.commit_word(final_word, false);
         let has_non_ascii = !final_word.is_ascii();
         let final_lower = final_word.to_lowercase();
         if !has_non_ascii && is_vietnamese_loanword(raw_lower) {
@@ -1366,6 +1377,7 @@ impl Engine {
                 self.word_used_vni = saved.word_used_vni;
                 self.manual_undo = false;
                 self.english_locked = saved.english_locked;
+                self.collision_ctx.restore(saved.prev_collision_ctx);
                 return true;
             }
             self.reset();
@@ -1616,6 +1628,8 @@ impl Engine {
                 self.word_used_vni = restore_state.word_used_vni;
                 self.english_locked = false;
                 self.manual_undo = false;
+                self.collision_ctx.restore(restore_state.prev_collision_ctx);
+                self.reopen_history.pop_back();
                 Some((delete_count, commit))
             }
         } else {
@@ -2287,10 +2301,36 @@ impl Engine {
                 let context_english_collision = !self.config.collision_prefers_vietnamese
                     && (math_context_collision || sentence_momentum_collision || prev_word_collision);
 
-                let is_english_keyword = self.config.auto_restore_english
+                let is_suppressed_restore = self.suppressed_auto_restore.take().as_deref()
+                    == Some(self.raw_strokes.as_str());
+
+                let collision_decision = if !is_suppressed_restore
                     && !has_digits
+                    && !self.manual_undo
                     && self.current_word != self.raw_strokes
-                    && self.auto_restore.is_english_keyword(&self.raw_strokes);
+                    && self.config.auto_restore_english
+                    && !self.config.collision_prefers_vietnamese
+                    && !self.config.frequency_disambiguation
+                {
+                    crate::collision::resolve_collision(
+                        &self.raw_strokes,
+                        &self.collision_ctx,
+                        self.config.allow_foreign_consonants,
+                    )
+                } else {
+                    crate::collision::CollisionDecision::Neutral
+                };
+
+                let is_english_keyword = match collision_decision {
+                    crate::collision::CollisionDecision::English => true,
+                    crate::collision::CollisionDecision::Vietnamese => false,
+                    crate::collision::CollisionDecision::Neutral => {
+                        self.config.auto_restore_english
+                            && !has_digits
+                            && self.current_word != self.raw_strokes
+                            && self.auto_restore.is_english_keyword(&self.raw_strokes)
+                    }
+                };
                 let is_ambiguous_collision = is_english_keyword
                     && self.is_in_any_vietnamese_dictionary(&self.current_word);
                 let vn_preferred_collision = if self.config.collision_prefers_vietnamese {
@@ -2307,6 +2347,7 @@ impl Engine {
                 let dev_tech_english_collision = self.config.developer_mode
                     && !self.config.collision_prefers_vietnamese
                     && !self.config.frequency_disambiguation
+                    && !matches!(collision_decision, crate::collision::CollisionDecision::Vietnamese)
                     && is_dev_tech_collision_word(&raw_lower);
                 let is_known_english = is_slash_command_or_path
                     || is_dot_module_prefix
@@ -2318,9 +2359,6 @@ impl Engine {
                     && (!is_valid_vietnamese_syllable(&self.current_word)
                         || self.current_word.chars().any(|c| c.is_ascii_digit()));
 
-                let is_suppressed_restore = self.suppressed_auto_restore.take().as_deref()
-                    == Some(self.raw_strokes.as_str());
-
                 if !is_suppressed_restore
                     && (is_known_english
                         || (!self.manual_undo
@@ -2330,6 +2368,7 @@ impl Engine {
                 {
                     let learned_restore = !has_digits && self.habit_learner.is_learned_word(&self.raw_strokes);
                     let dict_restore = !has_digits
+                        && !matches!(collision_decision, crate::collision::CollisionDecision::Vietnamese)
                         && self.config.enable_dictionary
                         && self.auto_restore.should_restore_with_options(
                             &self.raw_strokes,
@@ -2372,6 +2411,7 @@ impl Engine {
                             }
                         }
 
+                        let prev_ctx_snapshot = self.collision_ctx.snapshot();
                         if ch == ' ' && self.raw_strokes.len() <= 32 {
                             if self.reopen_history.len() >= 24 {
                                 self.reopen_history.pop_front();
@@ -2383,9 +2423,10 @@ impl Engine {
                                 word_used_vni: self.word_used_vni,
                                 manual_undo: self.manual_undo,
                                 english_locked: true,
+                                prev_collision_ctx: prev_ctx_snapshot,
                             });
                         }
-                        if ch == ' ' {
+                        if ch == ' ' || ch.is_ascii_punctuation() {
                             let vn_word = self
                                 .pre_restore_vietnamese_word
                                 .take()
@@ -2399,6 +2440,7 @@ impl Engine {
                                     stage: AutoRestoreUndoStage::Restored,
                                     word_used_telex: self.word_used_telex,
                                     word_used_vni: self.word_used_vni,
+                                    prev_collision_ctx: prev_ctx_snapshot,
                                 });
                             }
                         }
@@ -2503,6 +2545,7 @@ impl Engine {
                     };
                 }
             }
+            let prev_ctx_snapshot = self.collision_ctx.snapshot();
             if ch == ' ' && has_word && self.raw_strokes.len() <= 32 {
                 if self.reopen_history.len() >= 24 {
                     self.reopen_history.pop_front();
@@ -2514,6 +2557,7 @@ impl Engine {
                     word_used_vni: self.word_used_vni,
                     manual_undo: self.manual_undo,
                     english_locked: self.english_locked,
+                    prev_collision_ctx: prev_ctx_snapshot,
                 });
             }
             if has_word {
@@ -2524,6 +2568,7 @@ impl Engine {
                     ch,
                 );
             } else if matches!(ch, '.' | '!' | '?' | '\n' | '\r') {
+                self.collision_ctx.reset_sentence();
                 self.in_english_context = false;
                 self.in_vietnamese_context = false;
                 self.math_context_words_remaining = 0;
@@ -2539,6 +2584,7 @@ impl Engine {
                         stage: AutoRestoreUndoStage::Restored,
                         word_used_telex: self.word_used_telex,
                         word_used_vni: self.word_used_vni,
+                        prev_collision_ctx: prev_ctx_snapshot,
                     });
                 }
             }
@@ -2976,9 +3022,21 @@ impl Engine {
                 'ă' | 'Ă' | 'â' | 'Â' | 'ê' | 'Ê' | 'ô' | 'Ô' | 'ơ' | 'Ơ' | 'ư' | 'Ư'
             )
         });
+        let mid_word_collision_vn = self.config.auto_restore_english
+            && !self.config.collision_prefers_vietnamese
+            && !self.config.frequency_disambiguation
+            && matches!(
+                crate::collision::resolve_collision(
+                    &self.raw_strokes,
+                    &self.collision_ctx,
+                    self.config.allow_foreign_consonants,
+                ),
+                crate::collision::CollisionDecision::Vietnamese
+            );
         let dict_match = !is_vni_word
             && has_diacritic
             && (!ends_with_modified_vowel || invalid_structure)
+            && !mid_word_collision_vn
             && self.config.enable_dictionary
             && self
                 .auto_restore

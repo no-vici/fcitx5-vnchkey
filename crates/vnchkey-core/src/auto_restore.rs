@@ -132,6 +132,7 @@ pub const DEFAULT_ENGLISH_WORDS: &[&str] = &[
     "in", "or", "of", "if", "on", "to", "at", "by", "do", "go", "no", "so", "up",
     // Tier-2 high-frequency English words (prefer English on Space; 2x Backspace reverts to VN)
     "is", "us", "her", "nor", "gas", "see", "goo", "ax", "ex", "ox", "hose", "rose", "pose",
+    "far", "fee", "war",
     "alacritty", "api", "app", "arch", "assets", "async", "await", "back", "base",
     "bash", "because", "best", "blog", "branch", "bug", "build", "bundle", "cargo",
     "case", "catch", "cell", "chat", "chrome", "circle", "city", "class", "click",
