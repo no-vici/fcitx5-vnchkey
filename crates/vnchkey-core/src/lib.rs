@@ -10,6 +10,7 @@
 
 pub mod auto_restore;
 pub mod casing;
+pub mod collision;
 pub mod engine;
 pub mod english_frequency;
 pub mod glyph;

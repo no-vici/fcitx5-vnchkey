@@ -1964,7 +1964,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
         class_name.starts_with("Chrome_WidgetWin_")
     }
 
-    unsafe fn emit_output(backspaces: usize, commit_text: &str) {
+    unsafe fn emit_output(backspaces: usize, commit_text: &str, allow_omnibox_cleanup: bool) {
         let utf16: Vec<u16> = commit_text.encode_utf16().collect();
         if backspaces == 0 && utf16.is_empty() {
             return;
@@ -1976,7 +1976,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
             // after the caret; the first Backspace only clears that selection instead of
             // deleting the typed character (causing "TRÀ" -> "traà"). Send a Forward Delete
             // first to dismiss any inline-autocomplete selection.
-            if is_foreground_chromium() {
+            if allow_omnibox_cleanup && is_foreground_chromium() {
                 emit_forward_deletes(1);
                 std::thread::yield_now();
             }
@@ -2279,7 +2279,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                 && st.engine.has_active_word()
             {
                 if let Some(out) = st.engine.flip_current_word() {
-                    emit_output(out.backspaces, &out.commit_text);
+                    emit_output(out.backspaces, &out.commit_text, false);
                     return true;
                 }
             }
@@ -2303,7 +2303,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
             };
             if st.enabled && case_triggered && st.engine.has_active_word() {
                 if let Some(out) = st.engine.cycle_current_word_case() {
-                    emit_output(out.backspaces, &out.commit_text);
+                    emit_output(out.backspaces, &out.commit_text, false);
                     return true;
                 }
             }
@@ -2333,7 +2333,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
             if vk == VK_ESCAPE {
                 if st.esc_restore {
                     if let Some(output) = st.engine.undo_to_raw() {
-                        emit_output(output.backspaces, &output.commit_text);
+                        emit_output(output.backspaces, &output.commit_text, false);
                         return true;
                     }
                 }
@@ -2346,7 +2346,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
             if vk == VK_BACK {
                 if st.macro_enabled {
                     if let Some((bs, commit)) = st.engine.undo_macro_expansion() {
-                        emit_output(bs, &commit);
+                        emit_output(bs, &commit, false);
                         return true;
                     }
                 }
@@ -2388,7 +2388,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                             emit_forward_deletes(edit.forward_deletes);
                         }
                         if edit.backspaces > 0 || !edit.commit_text.is_empty() {
-                            emit_output(edit.backspaces, &edit.commit_text);
+                            emit_output(edit.backspaces, &edit.commit_text, false);
                         }
                         return true;
                     }
@@ -2418,7 +2418,7 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                     {
                         return false;
                     }
-                    emit_output(output.backspaces, &output.commit_text);
+                    emit_output(output.backspaces, &output.commit_text, true);
                     return true;
                 }
             }

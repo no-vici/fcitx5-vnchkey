@@ -1629,13 +1629,31 @@ void VnchkeyEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEve
                         is_forwarding_ = false;
                     }
                 }
-                if (undo_commit && undo_commit[0] != '\0') {
-                    ic->commitString(undo_commit);
-                }
-                if (isPreeditMode) {
-                    ic->inputPanel().reset();
+                bool put_on_preedit = isPreeditMode && fcitx5_vnchkey_has_active_word(ctx) &&
+                                      undo_commit && undo_commit[0] != '\0';
+                if (put_on_preedit) {
+                    fcitx::Text text(undo_commit, fcitx::TextFormatFlag::Underline);
+                    const bool show_tooltip = config_preedit_tooltip_ || isWpsOffice(ic->program());
+                    if (show_tooltip) {
+                        ic->inputPanel().setClientPreedit(fcitx::Text());
+                        ic->inputPanel().setPreedit(fcitx::Text());
+                        ic->inputPanel().setAuxUp(text);
+                    } else {
+                        ic->inputPanel().setClientPreedit(text);
+                        ic->inputPanel().setPreedit(fcitx::Text());
+                        ic->inputPanel().setAuxUp(fcitx::Text());
+                    }
                     ic->updatePreedit();
                     ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
+                } else {
+                    if (undo_commit && undo_commit[0] != '\0') {
+                        ic->commitString(undo_commit);
+                    }
+                    if (isPreeditMode) {
+                        ic->inputPanel().reset();
+                        ic->updatePreedit();
+                        ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
+                    }
                 }
             }
             if (undo_commit) {

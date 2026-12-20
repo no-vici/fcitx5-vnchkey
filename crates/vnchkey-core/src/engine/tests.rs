@@ -1135,12 +1135,12 @@
         });
         assert_eq!(type_word(&mut engine_off, "d9a4 "), "đã ");
 
-        // Default OFF: bilingual collisions resolve to Vietnamese
+        // Default OFF: standalone/VN-context bilingual collisions resolve to Vietnamese
         let mut engine_off2 = Engine::new(EngineConfig {
             method: InputMethod::Telex,
             ..EngineConfig::default()
         });
-        assert_eq!(type_word(&mut engine_off2, "the tree "), "the trê ");
+        assert_eq!(type_word(&mut engine_off2, "cá tree "), "cá trê ");
         assert_eq!(type_word(&mut engine_off2, "sin and cos "), "sin and có ");
 
         // ON: preserve English collision after anchor
@@ -1468,4 +1468,155 @@
         let exported = engine.export_rust_test_case();
         assert!(exported.contains("type_word(&mut engine, \"vieetj \")"));
         assert!(exported.contains("\"việt \""));
+    }
+
+    #[test]
+    fn test_bigram_context_and_sentence_start_collisions() {
+        let mut cfg = EngineConfig::default();
+        cfg.auto_restore_english = true;
+        cfg.allow_foreign_consonants = true;
+        let mut engine = Engine::new(cfg);
+
+        // 1. Sentence-start capitalization: English starters stay English, VN starters ('Cô', 'Cả', 'Tô', 'Á') stay VN
+        assert_eq!(type_word(&mut engine, "Her car is too low. "), "Her car is too low. ");
+        assert_eq!(type_word(&mut engine, "Coo aays "), "Cô ấy ");
+        assert_eq!(type_word(&mut engine, "Car nhaf "), "Cả nhà ");
+
+        // 2. Tier-2 English default overridden to Vietnamese by preceding bigram
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "tof of "), "tò ò ");
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "orn or "), "ỏn ỏ ");
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "chef her "), "chè hẻ ");
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "quas fee "), "quá fê ");
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "beos us "), "béo ú ");
+
+        // Bilingual guard: "Mình gửi her file" -> "gửi" has diacritics, but "her" keeps English
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "Minhf guwir her "), "Mình gửi her ");
+
+        // 3. Tier-1 Vietnamese default overridden to English by English markers/bigrams
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "a car "), "a car ");
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "me too "), "me too ");
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "binary tree "), "binary tree ");
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "at the zoo "), "at the zoo ");
+
+        // 4. Sentence punctuation resets context cleanly
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "Chef her. Her car "), "Chè hẻ. Her car ");
+    }
+
+    #[test]
+    fn test_bigram_two_step_backspace_undo_preserves_context() {
+        let mut cfg = EngineConfig::default();
+        cfg.auto_restore_english = true;
+        cfg.allow_foreign_consonants = true;
+        let mut engine = Engine::new(cfg);
+
+        // Scenario 1: Tier-1 ("car" -> "cả") forced to "a car " by "a", then 2x Backspace -> "cả"
+        assert_eq!(type_word(&mut engine, "a car "), "a car ");
+        assert_eq!(engine.undo_macro_expansion(), Some((1, String::new())));
+        assert_eq!(engine.undo_macro_expansion(), Some((3, "cả".to_string())));
+        assert_eq!(engine.current_word(), "cả");
+
+        // Subsequent Space must keep "cả " (not re-trigger bigram "a car")
+        let out_space = engine.process_key(' ', 0.0);
+        assert!(!out_space.auto_restored);
+        assert_eq!(out_space.commit_text, " ");
+
+        // Scenario 2: Sentence-start capitalization ("Her ") -> 2x Backspace -> "Hẻ "
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "Her "), "Her ");
+        assert_eq!(engine.undo_macro_expansion(), Some((1, String::new())));
+        assert_eq!(engine.undo_macro_expansion(), Some((3, "Hẻ".to_string())));
+        assert_eq!(engine.current_word(), "Hẻ");
+        let out_space_her = engine.process_key(' ', 0.0);
+        assert!(!out_space_her.auto_restored);
+        assert_eq!(out_space_her.commit_text, " ");
+
+        // Scenario 3: Tier-2 ("chè hẻ ") -> reopen on Backspace + flip to "her"
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "chef her "), "chè hẻ ");
+        assert!(engine.handle_backspace());
+        assert_eq!(engine.current_word(), "hẻ");
+        let flipped = engine.flip_current_word().unwrap();
+        assert_eq!(engine.current_word(), "her");
+        assert!(flipped.commit_text.contains("er"));
+    }
+
+    #[test]
+    fn test_bigram_punctuation_edge_cases() {
+        let mut cfg = EngineConfig::default();
+        cfg.auto_restore_english = true;
+        cfg.allow_foreign_consonants = true;
+        let mut engine = Engine::new(cfg);
+
+        // 1. Bigram + comma ("a car,") -> 1-step Backspace undo removes "car," and restores "cả"
+        assert_eq!(type_word(&mut engine, "a car,"), "a car,");
+        assert_eq!(engine.undo_macro_expansion(), Some((4, "cả".to_string())));
+        assert_eq!(engine.current_word(), "cả");
+        assert_eq!(type_word(&mut engine, ","), ",");
+
+        // 2. Sentence-start capitalization + '?' resets sentence start for next sentence
+        engine.reset();
+        assert_eq!(type_word(&mut engine, "Her? Car nhaf "), "Her? Cả nhà ");
+    }
+
+    #[test]
+    #[ignore = "benchmark: run with `cargo test --release -p vnchkey-core bench_ -- --ignored --nocapture`"]
+    fn bench_collision_and_keystroke_hot_path_1m() {
+        let mut engine = Engine::new(EngineConfig {
+            method: InputMethod::Auto,
+            auto_restore_english: true,
+            spell_check: true,
+            enable_dictionary: true,
+            allow_foreign_consonants: true,
+            ..EngineConfig::default()
+        });
+
+        let workload = [
+            "Her ", "car ", "is ", "too ", "low. ", "chef ", "her ", "tof ", "of ",
+            "duowcj ", "tieengs ", "vieetj ", "text ", "window ",
+        ];
+
+        for _ in 0..1_000 {
+            for w in workload {
+                let _ = type_word(&mut engine, w);
+            }
+        }
+
+        const BATCH_SIZE: usize = 1_000;
+        const BATCHES: usize = 1_000; // 1,000,000 words total
+        let mut batch_ns = Vec::with_capacity(BATCHES);
+        let mut idx = 0usize;
+
+        let total_start = std::time::Instant::now();
+        for _ in 0..BATCHES {
+            let b_start = std::time::Instant::now();
+            for _ in 0..BATCH_SIZE {
+                let word = workload[idx];
+                idx = (idx + 1) % workload.len();
+                for ch in word.chars() {
+                    std::hint::black_box(engine.process_key(ch, 0.0));
+                }
+            }
+            batch_ns.push(b_start.elapsed().as_nanos() / BATCH_SIZE as u128);
+        }
+        let total_elapsed = total_start.elapsed();
+        batch_ns.sort_unstable();
+        let p50 = batch_ns[BATCHES / 2];
+        let p95 = batch_ns[(BATCHES * 95) / 100];
+        let p99 = batch_ns[(BATCHES * 99) / 100];
+        let mean = total_elapsed.as_nanos() as f64 / (BATCHES * BATCH_SIZE) as f64;
+        println!(
+            "1,000,000 words processed in {:?} (mean={:.1} ns/word, p50={} ns, p95={} ns, p99={} ns)",
+            total_elapsed, mean, p50, p95, p99
+        );
     }

@@ -631,7 +631,7 @@ public class KeyTapManager {
         var backspaces: Int = 0
         var outCommit: UnsafeMutablePointer<CChar>? = nil
         if fcitx5_vnchkey_flip_word(engine, &backspaces, &outCommit) == 1 {
-            emitOutput(backspaces: backspaces, commitPtr: outCommit)
+            emitOutput(backspaces: backspaces, commitPtr: outCommit, clearSelection: false)
             return true
         }
         return false
@@ -642,7 +642,7 @@ public class KeyTapManager {
         var backspaces: Int = 0
         var outCommit: UnsafeMutablePointer<CChar>? = nil
         if fcitx5_vnchkey_cycle_word_case(engine, &backspaces, &outCommit) == 1 {
-            emitOutput(backspaces: backspaces, commitPtr: outCommit)
+            emitOutput(backspaces: backspaces, commitPtr: outCommit, clearSelection: false)
             return true
         }
         return false
@@ -957,7 +957,7 @@ public class KeyTapManager {
                 var backspaces: Int = 0
                 var outCommit: UnsafeMutablePointer<CChar>? = nil
                 if fcitx5_vnchkey_undo_escape(engine, &backspaces, &outCommit) == 1 {
-                    emitOutput(backspaces: backspaces, commitPtr: outCommit)
+                    emitOutput(backspaces: backspaces, commitPtr: outCommit, clearSelection: false)
                     return nil
                 }
             }
@@ -975,7 +975,7 @@ public class KeyTapManager {
             var backspaces: Int = 0
             var outCommit: UnsafeMutablePointer<CChar>? = nil
             if fcitx5_vnchkey_undo_macro(engine, &backspaces, &outCommit) == 1 {
-                emitOutput(backspaces: backspaces, commitPtr: outCommit)
+                emitOutput(backspaces: backspaces, commitPtr: outCommit, clearSelection: false)
                 return nil
             }
             fcitx5_vnchkey_handle_backspace(engine)
@@ -1028,7 +1028,7 @@ public class KeyTapManager {
                         postVirtualKey(src: eventSource, keyCode: 117) // Forward Delete
                     }
                 }
-                emitOutput(backspaces: editBs, commitPtr: editCommit)
+                emitOutput(backspaces: editBs, commitPtr: editCommit, clearSelection: false)
                 return nil
             }
             caretBack = 0
@@ -1057,7 +1057,7 @@ public class KeyTapManager {
                             postVirtualKey(src: eventSource, keyCode: 117) // Forward Delete
                         }
                     }
-                    emitOutput(backspaces: editBs, commitPtr: editCommit)
+                    emitOutput(backspaces: editBs, commitPtr: editCommit, clearSelection: false)
                     return nil
                 }
             }
@@ -1133,7 +1133,7 @@ public class KeyTapManager {
         return str
     }
 
-    private func emitOutput(backspaces: Int, commitPtr: UnsafeMutablePointer<CChar>?) {
+    private func emitOutput(backspaces: Int, commitPtr: UnsafeMutablePointer<CChar>?, clearSelection: Bool = true) {
         let commitStr: String
         if let commitPtr = commitPtr {
             commitStr = String(cString: commitPtr)
@@ -1158,7 +1158,7 @@ public class KeyTapManager {
         if backspaces > 0 {
             // Chrome/Browser Omnibox inline-autocomplete selects the suggested suffix;
             // the first Backspace only clears that selection (causing "ọp" -> "oọp").
-            if isBrowser && Self.focusedElementHasSelection() {
+            if clearSelection && isBrowser && Self.focusedElementHasSelection() {
                 postVirtualKey(src: src, keyCode: 51)
             }
             for _ in 0..<backspaces {
