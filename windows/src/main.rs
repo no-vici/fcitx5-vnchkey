@@ -256,19 +256,21 @@ mod win_app {
     }
 
     thread_local! {
-        static STATE: RefCell<AppState> = RefCell::new(AppState {
-            engine: Engine::new(EngineConfig::default()),
-            enabled: true,
-            method: InputMethod::Auto,
-            charset: Charset::Unicode,
-            tone_style: ToneStyle::Classic,
-            spell_check: true,
-            auto_restore: true,
-            esc_restore: true,
-            bracket_transform: false,
-            macro_enabled: true,
-            dict_enabled: true,
-            per_app: true,
+        static STATE: RefCell<AppState> = RefCell::new({
+            let def_cfg = EngineConfig::default();
+            AppState {
+                engine: Engine::new(def_cfg.clone()),
+                enabled: true,
+                method: def_cfg.method,
+                charset: def_cfg.charset,
+                tone_style: def_cfg.tone_style,
+                spell_check: def_cfg.spell_check,
+                auto_restore: def_cfg.auto_restore_english,
+                esc_restore: false,
+                bracket_transform: def_cfg.bracket_transform,
+                macro_enabled: def_cfg.enable_macro,
+                dict_enabled: def_cfg.enable_dictionary,
+                per_app: true,
             app_states: HashMap::new(),
             current_app: String::new(),
             shortcut: CustomShortcut::default(),
@@ -289,7 +291,7 @@ mod win_app {
             tracing_enabled: false,
             caret_back: 0,
             trace_log: std::collections::VecDeque::with_capacity(200),
-        });
+        }});
     }
 
     fn read_win32_clipboard_text() -> String {
@@ -366,8 +368,9 @@ mod win_app {
                                tone_style=classic\n\
                                spell_check=true\n\
                                auto_restore=true\n\
-                               esc_restore=true\n\
+                               esc_restore=false\n\
                                bracket_transform=false\n\
+                               allow_foreign_consonants=true\n\
                                quick_telex=false\n\
                                quick_start_consonant=false\n\
                                quick_end_consonant=false\n\
@@ -1203,7 +1206,7 @@ mod win_app {
         let mut yr = y;
         add_check("Kiểm tra chánh tả", SID_SPELL, "spell_check", true, left, &mut yl);
         add_check("Tự khôi phục Tiếng Anh", SID_AUTORESTORE, "auto_restore", true, left, &mut yl);
-        add_check("ESC khôi phục gốc", SID_ESCRESTORE, "esc_restore", true, left, &mut yl);
+        add_check("ESC khôi phục gốc", SID_ESCRESTORE, "esc_restore", false, left, &mut yl);
         add_check("Gõ tắt ngoặc []", SID_BRACKET, "bracket_transform", false, left, &mut yl);
         add_check("Quick Telex (cc=ch...)", SID_QUICK_TELEX, "quick_telex", false, left, &mut yl);
         add_check("Phụ âm đầu nhanh", SID_QUICK_START, "quick_start_consonant", false, left, &mut yl);
@@ -1217,7 +1220,7 @@ mod win_app {
         add_check("Tự viết hoa đầu câu", SID_AUTO_CAP, "auto_capitalize", false, col2, &mut yr);
         add_check("Neo viết hoa/thường đầu từ", SID_CASE_ANCHOR, "initial_case_anchor", false, col2, &mut yr);
         add_check("Sentence momentum", SID_MOMENTUM, "sentence_momentum", false, col2, &mut yr);
-        add_check("Phụ âm mở rộng (f, w, z, dz)", SID_FOREIGN_CONSONANTS, "allow_foreign_consonants", false, col2, &mut yr);
+        add_check("Phụ âm mở rộng (f, w, z, dz)", SID_FOREIGN_CONSONANTS, "allow_foreign_consonants", true, col2, &mut yr);
         add_check("Biến w đứng sau thành ư", SID_W_NON_START, "w_non_start", false, col2, &mut yr);
         add_check("Ngữ cảnh toán học", SID_MATH, "math_context", false, col2, &mut yr);
         add_check("Ưu tiên TV khi va chạm", SID_COLLISION_VN, "collision_prefers_vietnamese", false, col2, &mut yr);

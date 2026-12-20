@@ -16,6 +16,7 @@ pub mod english_frequency;
 pub mod glyph;
 pub mod habit_learner;
 pub mod macros;
+pub mod presets;
 pub mod symbols;
 pub mod syllable_parser;
 pub mod telex;

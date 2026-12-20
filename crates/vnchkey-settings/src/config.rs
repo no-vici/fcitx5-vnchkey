@@ -187,9 +187,10 @@ impl ConfigManager {
         Self::config_dir().join("math-science-macro.conf")
     }
 
-    pub const SAIGON_MACRO_CONTENT: &'static str = include_str!("../../../presets/saigon-xua-macro.conf");
-    pub const DEV_GIT_MACRO_CONTENT: &'static str = include_str!("../../../presets/dev-git-macro.conf");
-    pub const MATH_SCIENCE_MACRO_CONTENT: &'static str = include_str!("../../../presets/math-science-macro.conf");
+    pub const SAIGON_MACRO_CONTENT: &'static str = vnchkey_core::presets::SAIGON_MACRO_CONTENT;
+    pub const DEV_GIT_MACRO_CONTENT: &'static str = vnchkey_core::presets::DEV_GIT_MACRO_CONTENT;
+    pub const MATH_SCIENCE_MACRO_CONTENT: &'static str =
+        vnchkey_core::presets::MATH_SCIENCE_MACRO_CONTENT;
 
     pub fn ensure_saigon_macro_preset() {
         let _ = fs::create_dir_all(Self::config_dir());
