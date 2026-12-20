@@ -238,7 +238,7 @@ unsafe fn undo_macro_core(ptr: jlong) -> Option<(i32, String)> {
 
 #[no_mangle]
 pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKey_nativeUndoMacro(
-    mut env: JNIEnv,
+    env: JNIEnv,
     _class: JClass,
     ptr: jlong,
     out_commit_holder: jni::objects::JObjectArray,
