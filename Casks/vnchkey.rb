@@ -1,6 +1,6 @@
 cask "vnchkey" do
   version "0.6.0"
-  sha256 "c18e452a36369fe7b22e2d37453acd4c51d5d6383f754097952f4d363da654d8"
+  sha256 "d57f826a66f506cfabc23f9adf4a93eec6e64016c82a2f41b87838eceb376ba9"
 
   url "https://github.com/no-vici/fcitx5-vnchkey/releases/download/v#{version}/vnchKey-#{version}.dmg"
   name "vnchKey"
