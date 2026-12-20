@@ -224,3 +224,85 @@ pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKe
         .map(|s| s.into_raw())
         .unwrap_or(std::ptr::null_mut())
 }
+
+#[inline]
+unsafe fn undo_macro_core(ptr: jlong) -> Option<(i32, String)> {
+    if ptr == 0 {
+        return None;
+    }
+    let engine = &mut *(ptr as *mut Engine);
+    engine
+        .undo_macro_expansion()
+        .map(|(bs, commit)| (bs as i32, commit))
+}
+
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKey_nativeUndoMacro(
+    mut env: JNIEnv,
+    _class: JClass,
+    ptr: jlong,
+    out_commit_holder: jni::objects::JObjectArray,
+) -> jni::sys::jintArray {
+    let mut meta = [0i32; 2];
+    if let Some((bs, commit)) = undo_macro_core(ptr) {
+        meta[0] = 1;
+        meta[1] = bs;
+        if !out_commit_holder.is_null() {
+            if let Ok(jstr) = env.new_string(&commit) {
+                let _ = env.set_object_array_element(&out_commit_holder, 0, jstr);
+            }
+        }
+    }
+    let arr = env.new_int_array(2).expect("new_int_array");
+    let _ = env.set_int_array_region(&arr, 0, &meta);
+    arr.into_raw()
+}
+
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKey_nativeSetAllowForeignConsonants(
+    _env: JNIEnv,
+    _class: JClass,
+    ptr: jlong,
+    enabled: jni::sys::jboolean,
+) {
+    if ptr == 0 {
+        return;
+    }
+    let engine = &mut *(ptr as *mut Engine);
+    engine.set_allow_foreign_consonants(enabled != 0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_jni_undo_macro_core_null_and_two_step_bigram() {
+        unsafe {
+            assert_eq!(undo_macro_core(0), None);
+
+            let config = EngineConfig {
+                method: InputMethod::Telex,
+                tone_style: ToneStyle::Classic,
+                charset: Charset::Unicode,
+                auto_restore_english: true,
+                spell_check: true,
+                enable_dictionary: true,
+                ..EngineConfig::default()
+            };
+            let ptr = Box::into_raw(Box::new(Engine::new(config))) as jlong;
+            let engine = &mut *(ptr as *mut Engine);
+
+            for ch in "a car ".chars() {
+                engine.process_key(ch, 0.0);
+            }
+
+            assert_eq!(undo_macro_core(ptr), Some((1, String::new())));
+            assert_eq!(undo_macro_core(ptr), Some((3, "cả".to_string())));
+            assert_eq!(engine.current_word(), "cả");
+            assert_eq!(undo_macro_core(ptr), None);
+
+            drop(Box::from_raw(ptr as *mut Engine));
+        }
+    }
+}
