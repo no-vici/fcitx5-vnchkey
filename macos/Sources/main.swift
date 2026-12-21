@@ -535,21 +535,32 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let loginItem = NSMenuItem(title: "Khởi động cùng máy (Open at login)", action: #selector(toggleOpenAtLoginFromMenu(_:)), keyEquivalent: "")
         loginItem.state = isOpenAtLoginEnabled() ? .on : .off
+        loginItem.image = NSImage(systemSymbolName: "app.badge.checkmark", accessibilityDescription: nil)
         menu.addItem(loginItem)
 
-        menu.addItem(NSMenuItem(title: "Kiểm tra quyền trợ năng (Accessibility)", action: #selector(checkPermissionAction), keyEquivalent: ""))
+        if !(keyManager?.checkAccessibilityPermission(prompt: false) ?? false) {
+            let permItem = NSMenuItem(title: "Cấp quyền trợ năng (Accessibility)...", action: #selector(checkPermissionAction), keyEquivalent: "")
+            permItem.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
+            menu.addItem(permItem)
+        }
         menu.addItem(NSMenuItem.separator())
 
-        menu.addItem(NSMenuItem(title: "Kiểm tra bản cập nhật mới...", action: #selector(checkForUpdatesMenuAction), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Thông tin vnchKey (About)...", action: #selector(showAboutWindow), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Live Inspector (Debug)...", action: #selector(showLiveInspector), keyEquivalent: ""))
+        let updateItem = NSMenuItem(title: "Kiểm tra bản cập nhật mới...", action: #selector(checkForUpdatesMenuAction), keyEquivalent: "")
+        updateItem.image = NSImage(systemSymbolName: "arrow.triangle.2.circlepath", accessibilityDescription: nil)
+        menu.addItem(updateItem)
+
+        let aboutItem = NSMenuItem(title: "Thông tin vnchKey (About)...", action: #selector(showAboutWindow), keyEquivalent: "")
+        aboutItem.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: nil)
+        menu.addItem(aboutItem)
+
+        let inspectorItem = NSMenuItem(title: "Live Inspector (Debug)...", action: #selector(showLiveInspector), keyEquivalent: "")
+        inspectorItem.image = NSImage(systemSymbolName: "waveform.path.ecg", accessibilityDescription: nil)
+        menu.addItem(inspectorItem)
 
         menu.addItem(NSMenuItem.separator())
 
         let quitItem = NSMenuItem(title: "Thoát vnchKey", action: #selector(quitApp), keyEquivalent: "q")
-        if #available(macOS 11.0, *) {
-            quitItem.image = NSImage(systemSymbolName: "power", accessibilityDescription: nil)
-        }
+        quitItem.image = NSImage(systemSymbolName: "power", accessibilityDescription: nil)
         menu.addItem(quitItem)
 
         statusItem?.menu = menu
