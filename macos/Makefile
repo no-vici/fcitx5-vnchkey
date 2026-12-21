@@ -55,7 +55,7 @@ app: rust
     <key>CFBundleShortVersionString</key>\
     <string>0.6.0</string>\
     <key>LSMinimumSystemVersion</key>\
-    <string>11.0</string>\
+    <string>13.0</string>\
     <key>LSUIElement</key>\
     <true/>\
     <key>NSHighResolutionCapable</key>\
@@ -63,13 +63,13 @@ app: rust
 </dict>\
 </plist>' > $(CONTENTS)/Info.plist
 
-	@if swiftc -target arm64-apple-macos11.0 -version >/dev/null 2>&1; then \
+	@if swiftc -target arm64-apple-macos13.0 -version >/dev/null 2>&1; then \
 		echo "🍎 Đang biên dịch Swift Universal Binary (x86_64 + arm64)..."; \
-		swiftc $(SWIFT_SOURCES) -target arm64-apple-macos11.0 \
+		swiftc $(SWIFT_SOURCES) -target arm64-apple-macos13.0 \
 			-import-objc-header $(BRIDGING_HEADER) \
 			$(TARGET_DIR)/libfcitx5_vnchkey_ffi.a \
 			-o $(MACOS_DIR)/$(APP_NAME)-arm64 || true; \
-		swiftc $(SWIFT_SOURCES) -target x86_64-apple-macos11.0 \
+		swiftc $(SWIFT_SOURCES) -target x86_64-apple-macos13.0 \
 			-import-objc-header $(BRIDGING_HEADER) \
 			$(TARGET_DIR)/libfcitx5_vnchkey_ffi.a \
 			-o $(MACOS_DIR)/$(APP_NAME)-x86_64 || true; \

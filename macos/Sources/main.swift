@@ -1,4 +1,5 @@
 import Cocoa
+import ServiceManagement
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     var statusItem: NSStatusItem?
@@ -1750,55 +1751,35 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         syncDashboardControls()
     }
 
-    // MARK: - Open at Login (LaunchAgent)
-    private var launchAgentPlistPath: URL {
+    // MARK: - Open at Login (SMAppService)
+    private var legacyLaunchAgentPlistPath: URL {
         let home = FileManager.default.homeDirectoryForCurrentUser
         return home.appendingPathComponent("Library/LaunchAgents/com.vnchkey.macos.plist")
     }
 
     func isOpenAtLoginEnabled() -> Bool {
-        return FileManager.default.fileExists(atPath: launchAgentPlistPath.path)
+        return SMAppService.mainApp.status == .enabled
     }
 
     func setOpenAtLoginEnabled(_ enabled: Bool) {
-        let fileManager = FileManager.default
-        let plistURL = launchAgentPlistPath
-        if enabled {
-            let appBundlePath = Bundle.main.bundlePath
-            let executablePath = Bundle.main.executablePath ?? (appBundlePath + "/Contents/MacOS/vnchKey")
-            let plistContent = """
-            <?xml version="1.0" encoding="UTF-8"?>
-            <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-            <plist version="1.0">
-            <dict>
-                <key>Label</key>
-                <string>com.vnchkey.macos</string>
-                <key>ProgramArguments</key>
-                <array>
-                    <string>\(executablePath)</string>
-                </array>
-                <key>RunAtLoad</key>
-                <true/>
-                <key>KeepAlive</key>
-                <false/>
-                <key>ProcessType</key>
-                <string>Interactive</string>
-            </dict>
-            </plist>
-            """
-            do {
-                let launchAgentsDir = plistURL.deletingLastPathComponent()
-                if !fileManager.fileExists(atPath: launchAgentsDir.path) {
-                    try fileManager.createDirectory(at: launchAgentsDir, withIntermediateDirectories: true)
+        // Dọn dẹp LaunchAgent cũ (nếu có) để tránh chạy trùng hoặc hiện icon exec đen trong Login Items
+        let legacyURL = legacyLaunchAgentPlistPath
+        if FileManager.default.fileExists(atPath: legacyURL.path) {
+            try? FileManager.default.removeItem(at: legacyURL)
+        }
+
+        do {
+            if enabled {
+                if SMAppService.mainApp.status != .enabled {
+                    try SMAppService.mainApp.register()
                 }
-                try plistContent.write(to: plistURL, atomically: true, encoding: .utf8)
-            } catch {
-                NSLog("[vnchKey] Lỗi khi tạo LaunchAgent plist: \(error)")
+            } else {
+                if SMAppService.mainApp.status == .enabled {
+                    try SMAppService.mainApp.unregister()
+                }
             }
-        } else {
-            if fileManager.fileExists(atPath: plistURL.path) {
-                try? fileManager.removeItem(at: plistURL)
-            }
+        } catch {
+            NSLog("[vnchKey] Lỗi khi cập nhật Open at Login (SMAppService): \(error)")
         }
     }
 
