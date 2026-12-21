@@ -183,6 +183,7 @@ private:
     bool config_backspace_by_syllable_ = false;
     bool config_macro_preview_ = false;
     bool config_debug_logging_ = false;
+    std::string config_debug_log_path_;
     bool config_learn_typing_habits_ = false;
     uint32_t config_habit_promote_threshold_ = 0;
 

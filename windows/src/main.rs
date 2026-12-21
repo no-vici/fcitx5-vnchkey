@@ -627,7 +627,12 @@ mod win_app {
                         "debug_logging" => {
                             let val = v == "true" || v == "1";
                             if val {
-                                let log_path = config_dir().join("vnchkey-debug.log");
+                                let custom = map.get("debug_log_path").map(|s| s.trim()).unwrap_or("");
+                                let log_path = if custom.is_empty() {
+                                    config_dir().join("vnchkey-debug.log")
+                                } else {
+                                    PathBuf::from(custom)
+                                };
                                 st.engine.attach_file_logger(
                                     &log_path.to_string_lossy(),
                                     2 * 1024 * 1024,

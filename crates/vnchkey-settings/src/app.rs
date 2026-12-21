@@ -2827,12 +2827,29 @@ impl SettingsApp {
             let _ = ConfigManager::save_config(&self.config);
         }
         if self.config.debug_logging {
-            let log_path = ConfigManager::debug_log_path();
-            ui.label(
-                egui::RichText::new(format!("   File log: {}", log_path.display()))
-                    .size(11.5)
-                    .color(egui::Color32::from_rgb(0x89, 0xb4, 0xfa)),
-            );
+            let effective = ConfigManager::effective_debug_log_path(&self.config);
+            ui.horizontal(|ui| {
+                ui.label(
+                    egui::RichText::new(format!("   File log: {}", effective.display()))
+                        .size(11.5)
+                        .color(egui::Color32::from_rgb(0x89, 0xb4, 0xfa)),
+                );
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if !self.config.debug_log_path.trim().is_empty()
+                        && ui.button("Mặc định").clicked()
+                    {
+                        self.config.debug_log_path.clear();
+                        let _ = ConfigManager::save_config(&self.config);
+                    }
+                    if ui.button("Chọn thư mục...").clicked() {
+                        if let Some(folder) = rfd::FileDialog::new().pick_folder() {
+                            self.config.debug_log_path =
+                                folder.join("vnchkey-debug.log").to_string_lossy().to_string();
+                            let _ = ConfigManager::save_config(&self.config);
+                        }
+                    }
+                });
+            });
         }
         ui.add_space(6.0);
 
@@ -3003,7 +3020,7 @@ impl SettingsApp {
                 }
             }
 
-            if let Ok(dbg_log) = fs::read_to_string(ConfigManager::debug_log_path()) {
+            if let Ok(dbg_log) = fs::read_to_string(ConfigManager::effective_debug_log_path(&self.config)) {
                 if !dbg_log.trim().is_empty() {
                     log_content.push_str("--- Engine Debug Log (vnchkey-debug.log, last 200 lines) ---\n");
                     let lines: Vec<&str> = dbg_log.lines().collect();
