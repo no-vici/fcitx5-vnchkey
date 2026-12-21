@@ -478,14 +478,16 @@ mod win_app {
     fn load_full_config(st: &mut AppState) {
         let path = config_path();
         if let Ok(content) = fs::read_to_string(&path) {
+            let mut debug_logging_enabled = false;
+            let mut custom_debug_log_path = String::new();
             for line in content.lines() {
                 let trimmed = line.trim();
                 if trimmed.is_empty() || trimmed.starts_with('#') {
                     continue;
                 }
-                if let Some((k, v)) = trimmed.split_once('=') {
+                if let Some((k, v_raw)) = trimmed.split_once('=') {
                     let k = k.trim().to_lowercase();
-                    let v = v.trim().to_lowercase();
+                    let v = v_raw.trim().to_lowercase();
                     match k.as_str() {
                         "method" => {
                             match v.as_str() {
@@ -625,21 +627,10 @@ mod win_app {
                             st.engine.set_auto_capitalize(val);
                         }
                         "debug_logging" => {
-                            let val = v == "true" || v == "1";
-                            if val {
-                                let custom = map.get("debug_log_path").map(|s| s.trim()).unwrap_or("");
-                                let log_path = if custom.is_empty() {
-                                    config_dir().join("vnchkey-debug.log")
-                                } else {
-                                    PathBuf::from(custom)
-                                };
-                                st.engine.attach_file_logger(
-                                    &log_path.to_string_lossy(),
-                                    2 * 1024 * 1024,
-                                );
-                            } else {
-                                st.engine.detach_file_logger();
-                            }
+                            debug_logging_enabled = v == "true" || v == "1";
+                        }
+                        "debug_log_path" => {
+                            custom_debug_log_path = v_raw.trim().to_string();
                         }
                         "user_vietnamese_words" => {
                             let words: Vec<String> = v
@@ -663,6 +654,17 @@ mod win_app {
                         _ => {}
                     }
                 }
+            }
+            if debug_logging_enabled {
+                let log_path = if custom_debug_log_path.is_empty() {
+                    config_dir().join("vnchkey-debug.log")
+                } else {
+                    PathBuf::from(&custom_debug_log_path)
+                };
+                st.engine
+                    .attach_file_logger(&log_path.to_string_lossy(), 2 * 1024 * 1024);
+            } else {
+                st.engine.detach_file_logger();
             }
         }
     }
