@@ -375,20 +375,17 @@ impl ConfigManager {
         fs::rename(&tmp_path, path)
     }
 
-    pub fn load_macros() -> Vec<(String, String)> {
+    pub fn ensure_default_macros() {
         let path = Self::macro_path();
         if !path.exists() {
-            return vec![
-                ("vn".to_string(), "Việt Nam".to_string()),
-                ("ch".to_string(), "Cộng Hòa".to_string()),
-                ("td".to_string(), "Tự Do".to_string()),
-                ("dc".to_string(), "được".to_string()),
-                ("ko".to_string(), "không".to_string()),
-                ("ng".to_string(), "người".to_string()),
-                ("hn".to_string(), "hôm nay".to_string()),
-            ];
+            let _ = fs::create_dir_all(Self::config_dir());
+            let _ = fs::write(&path, vnchkey_core::presets::DEFAULT_MACRO_CONTENT);
         }
-        Self::load_macros_from_file(&path)
+    }
+
+    pub fn load_macros() -> Vec<(String, String)> {
+        Self::ensure_default_macros();
+        Self::load_macros_from_file(&Self::macro_path())
     }
 
     pub fn load_macros_from_file(path: &Path) -> Vec<(String, String)> {

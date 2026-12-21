@@ -679,6 +679,11 @@ impl Engine {
         self.macro_table.load_from_file(path);
     }
 
+    /// Inserts or updates a single macro entry in the engine's macro table.
+    pub fn add_macro(&mut self, trigger: impl Into<String>, expansion: impl Into<String>) {
+        self.macro_table.insert(trigger.into(), expansion.into());
+    }
+
     /// Loads custom user dictionary words from configuration file.
     pub fn load_dictionary_from_file(&mut self, path: &str) {
         self.auto_restore.load_from_file(path);

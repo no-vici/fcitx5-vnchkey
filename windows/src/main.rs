@@ -395,18 +395,7 @@ mod win_app {
 
         let m_path = macros_path();
         if !m_path.exists() {
-            let default_macros = "# Bang Go Tat (Macros) cho VnCharKey\n\
-                                  # Cu phap: viet_tat=cum_tu_day_du\n\
-                                  vn=Việt Nam\n\
-                                  vnch=Việt Nam Cộng Hòa\n\
-                                  td=Tự Do\n\
-                                  sg=Sài Gòn\n\
-                                  dc=được\n\
-                                  ko=không\n\
-                                  ng=người\n\
-                                  hn=hôm nay\n\
-                                  cv=công việc\n";
-            let _ = fs::write(&m_path, default_macros);
+            let _ = fs::write(&m_path, vnchkey_core::presets::DEFAULT_MACRO_CONTENT);
         }
 
         let d_path = dict_path();

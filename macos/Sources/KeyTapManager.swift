@@ -212,18 +212,44 @@ public class KeyTapManager {
         let macroFile = macrosFilePath()
         if !fm.fileExists(atPath: macroFile) {
             let defaultMacros = """
-            # Bảng Gõ Tắt (Macros) của vnchKey
+            # Bảng Gõ Tắt (Macros) mặc định của vnchKey
             # Cú pháp: viết_tắt=cụm_từ_đầy_đủ
-            # Hỗ trợ biến động: $DATE, $TIME, $YEAR, $NOW, $DATETIME
-            vn=Việt Nam
-            vnch=Việt Nam Cộng Hòa
-            td=Tự Do
-            sg=Sài Gòn
-            dc=được
-            ko=không
-            ng=người
-            hn=hôm nay
+            # Hỗ trợ biến động: $DATE, $TIME, $YEAR, $NOW, $DATETIME, $WEEKDAY, $CLIPBOARD
+            # Bạn có thể tự do thêm, sửa hoặc xóa bất kỳ dòng nào dưới đây.
+            bvi=bệnh viện
+            cbi=chuẩn bị
+            ck=chuyển khoản
+            cntt=Công Nghệ Thông Tin
+            cso=cuộc sống
             cv=công việc
+            cx=cũng
+            dc=được
+            hn=hôm nay
+            hp=Hạnh Phúc
+            idk=tui hông biết
+            kbi=không biết
+            kd=Kinh Doanh
+            ko=không
+            kt=kinh tế
+            mb=Miền Bắc
+            mn=Miền Nam
+            mng=mọi người
+            mst=mã số thuế
+            mt=Miền Tây
+            ng=người
+            nk=nhập khẩu
+            nt=nhắn tin
+            nv=Người Việt
+            sg=Sài Gòn
+            sdt=số điện thoại
+            stk=số tài khoản
+            td=Tự Do
+            tn=tin nhắn
+            tvi=Tiếng Việt
+            vc=vợ chồng
+            vn=Việt Nam
+            xk=xuất khẩu
+            xl=xin lỗi
             """
             try? defaultMacros.write(toFile: macroFile, atomically: true, encoding: .utf8)
         }

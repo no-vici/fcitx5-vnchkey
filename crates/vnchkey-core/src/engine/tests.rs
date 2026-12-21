@@ -302,6 +302,7 @@
             enable_macro: true,
             ..EngineConfig::default()
         });
+        engine.macro_table.insert("vn".to_string(), "Việt Nam".to_string());
 
         // 'vn' is a default macro expanding to 'Việt Nam'
         for ch in ['v', 'n'] {
@@ -361,6 +362,7 @@
             enable_macro: true,
             ..EngineConfig::default()
         });
+        engine.macro_table.insert("vn".to_string(), "Việt Nam".to_string());
 
         for ch in ['v', 'n'] {
             engine.process_key(ch, 0.0);
@@ -938,7 +940,8 @@
         assert_eq!(type_word(&mut engine, "mp3 "), "MPEG Layer 3 ");
 
         // 4. Technical delimiter macro suppression (URLs, emails, paths, function calls):
-        // Note: 'vn' -> 'Việt Nam' and 'dc' -> 'được' are default macros!
+        engine.add_macro("vn", "Việt Nam");
+        engine.add_macro("dc", "được");
         engine.reset();
         assert_eq!(type_word(&mut engine, "google.com.vn "), "google.com.vn ");
         assert_eq!(type_word(&mut engine, "https://vn/dc "), "https://vn/dc ");

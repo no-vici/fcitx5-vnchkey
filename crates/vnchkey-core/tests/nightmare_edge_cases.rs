@@ -450,6 +450,7 @@ engine.reset();
 assert_eq!(type_with_controls(&mut engine, "tieengs\x1b "), "tieengs ");
 // 3. Hoàn tác Macro 2 bước & Hút dấu câu thông minh
 engine.reset();
+engine.add_macro("vn", "Việt Nam");
 // Bước 1: vn + Space -> "Việt Nam ", Backspace 1 -> xóa dấu cách -> "Việt Nam"
 assert_eq!(type_with_controls(&mut engine, "vn \x08"), "Việt Nam");
 // Bước 2: Backspace lần 2 -> hoàn nguyên về "vn"

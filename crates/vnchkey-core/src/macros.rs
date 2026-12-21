@@ -10,47 +10,19 @@ pub struct MacroTable {
 }
 
 impl MacroTable {
-    /// Creates a macro table with default abbreviations.
+    /// Creates an empty macro table (user macros are loaded from `macros.conf` / preset).
     pub fn new() -> Self {
-        let mut entries = HashMap::new();
-        entries.insert("bvi".to_string(), "bệnh viện".to_string());
-        entries.insert("cbi".to_string(), "chuẩn bị".to_string());
-        entries.insert("ck".to_string(), "chuyển khoản".to_string());
-        entries.insert("cntt".to_string(), "Công Nghệ Thông Tin".to_string());
-        entries.insert("cso".to_string(), "cuộc sống".to_string());
-        entries.insert("cv".to_string(), "công việc".to_string());
-        entries.insert("cx".to_string(), "cũng".to_string());
-        entries.insert("dc".to_string(), "được".to_string());
-        entries.insert("hn".to_string(), "hôm nay".to_string());
-        entries.insert("hp".to_string(), "Hạnh Phúc".to_string());
-        entries.insert("idk".to_string(), "tui hông biết".to_string());
-        entries.insert("kbi".to_string(), "không biết".to_string());
-        entries.insert("kd".to_string(), "Kinh Doanh".to_string());
-        entries.insert("ko".to_string(), "không".to_string());
-        entries.insert("kt".to_string(), "kinh tế".to_string());
-        entries.insert("mb".to_string(), "Miền Bắc".to_string());
-        entries.insert("mn".to_string(), "Miền Nam".to_string());
-        entries.insert("mng".to_string(), "mọi người".to_string());
-        entries.insert("mst".to_string(), "mã số thuế".to_string());
-        entries.insert("mt".to_string(), "Miền Tây".to_string());
-        entries.insert("ng".to_string(), "người".to_string());
-        entries.insert("nk".to_string(), "nhập khẩu".to_string());
-        entries.insert("nt".to_string(), "nhắn tin".to_string());
-        entries.insert("nv".to_string(), "Người Việt".to_string());
-        entries.insert("sg".to_string(), "Sài Gòn".to_string());
-        entries.insert("sdt".to_string(), "số điện thoại".to_string());
-        entries.insert("stk".to_string(), "số tài khoản".to_string());
-        entries.insert("td".to_string(), "Tự Do".to_string());
-        entries.insert("tn".to_string(), "tin nhắn".to_string());
-        entries.insert("tvi".to_string(), "Tiếng Việt".to_string());
-        entries.insert("vc".to_string(), "vợ chồng".to_string());
-        entries.insert("vn".to_string(), "Việt Nam".to_string());
-        entries.insert("xk".to_string(), "xuất khẩu".to_string());
-        entries.insert("xl".to_string(), "xin lỗi".to_string());
         Self {
-            entries,
+            entries: HashMap::new(),
             clipboard_text: String::new(),
         }
+    }
+
+    /// Creates a macro table pre-populated with `presets::DEFAULT_MACRO_CONTENT`.
+    pub fn with_defaults() -> Self {
+        let mut table = Self::new();
+        table.parse_from_str(crate::presets::DEFAULT_MACRO_CONTENT);
+        table
     }
 
     /// Clears all entries.
@@ -58,25 +30,32 @@ impl MacroTable {
         self.entries.clear();
     }
 
+    /// Parses macro definitions from a string (`k=v`, `k:v`, or `k;v` per line).
+    pub fn parse_from_str(&mut self, content: &str) {
+        for line in content.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let pair = if let Some(p) = line.split_once('=') {
+                Some(p)
+            } else if let Some(p) = line.split_once(':') {
+                Some(p)
+            } else {
+                line.split_once(';')
+            };
+            if let Some((k, v)) = pair {
+                self.insert(k.trim().to_string(), v.trim().to_string());
+            }
+        }
+    }
+
     /// Loads macro definitions from a configuration file.
     /// Supports vnchKey format (k=v), UniKey/EVKey format (k:v), and semicolon format (k;v).
     pub fn load_from_file(&mut self, path: &str) {
         if let Ok(content) = std::fs::read_to_string(path) {
             self.entries.clear();
-            for line in content.lines() {
-                let line = line.trim();
-                if line.is_empty() || line.starts_with('#') {
-                    continue;
-                }
-                let pair = if let Some(p) = line.split_once('=') {
-                    Some(p)
-                } else if let Some(p) = line.split_once(':') {
-                    Some(p)
-                } else { line.split_once(';') };
-                if let Some((k, v)) = pair {
-                    self.insert(k.trim().to_string(), v.trim().to_string());
-                }
-            }
+            self.parse_from_str(&content);
         }
     }
 

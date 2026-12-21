@@ -1,5 +1,8 @@
 //! Built-in macro presets shared across all platform frontends.
 
+/// Default user macro table preset seeded on first run when no `macros.conf` exists.
+pub const DEFAULT_MACRO_CONTENT: &str = include_str!("../../../presets/default-macros.conf");
+
 /// Saigon Xưa traditional macro preset content.
 pub const SAIGON_MACRO_CONTENT: &str = include_str!("../../../presets/saigon-xua-macro.conf");
 

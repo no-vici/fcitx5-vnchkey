@@ -995,6 +995,26 @@ void VnchkeyEngine::loadConfig() {
 
     // Load macro table & user dictionary if configured
     std::string macro_path = std::string(home) + "/.config/fcitx5/conf/vnchkey-macro-table.conf";
+    {
+        std::ifstream macro_check(macro_path);
+        if (!macro_check.good()) {
+            std::ofstream macro_out(macro_path);
+            if (macro_out.is_open()) {
+                macro_out
+                    << "# Bảng Gõ Tắt (Macros) mặc định của vnchKey\n"
+                    << "# Cú pháp: viết_tắt=cụm_từ_đầy_đủ\n"
+                    << "# Hỗ trợ biến động: $DATE, $TIME, $YEAR, $NOW, $DATETIME, $WEEKDAY, $CLIPBOARD\n"
+                    << "# Bạn có thể tự do thêm, sửa hoặc xóa bất kỳ dòng nào dưới đây.\n"
+                    << "bvi=bệnh viện\ncbi=chuẩn bị\nck=chuyển khoản\ncntt=Công Nghệ Thông Tin\n"
+                    << "cso=cuộc sống\ncv=công việc\ncx=cũng\ndc=được\nhn=hôm nay\nhp=Hạnh Phúc\n"
+                    << "idk=tui hông biết\nkbi=không biết\nkd=Kinh Doanh\nko=không\nkt=kinh tế\n"
+                    << "mb=Miền Bắc\nmn=Miền Nam\nmng=mọi người\nmst=mã số thuế\nmt=Miền Tây\n"
+                    << "ng=người\nnk=nhập khẩu\nnt=nhắn tin\nnv=Người Việt\nsg=Sài Gòn\n"
+                    << "sdt=số điện thoại\nstk=số tài khoản\ntd=Tự Do\ntn=tin nhắn\ntvi=Tiếng Việt\n"
+                    << "vc=vợ chồng\nvn=Việt Nam\nxk=xuất khẩu\nxl=xin lỗi\n";
+            }
+        }
+    }
     std::string dict_path = std::string(home) + "/.config/fcitx5/conf/vnchkey-dictionary.conf";
 
     for (void* ctx : {ctx_auto_, ctx_telex_, ctx_vni_}) {

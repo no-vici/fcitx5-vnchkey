@@ -72,9 +72,9 @@ pub struct SettingsApp {
 
 impl SettingsApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        // Setup Catppuccin Mocha / Lilypad dark theme styling
+        // Setup high-contrast Catppuccin Mocha / Lilypad dark theme styling
         let mut visuals = egui::Visuals::dark();
-        visuals.override_text_color = Some(egui::Color32::from_rgb(0xcd, 0xd6, 0xf4));
+        visuals.override_text_color = Some(egui::Color32::from_rgb(0xf1, 0xf5, 0xf9));
         visuals.panel_fill = egui::Color32::from_rgb(0x1e, 0x1e, 0x2d);
         visuals.window_fill = egui::Color32::from_rgb(0x1e, 0x1e, 0x2d);
         visuals.faint_bg_color = egui::Color32::from_rgb(0x18, 0x18, 0x25);
@@ -83,21 +83,27 @@ impl SettingsApp {
         // Widgets styling
         visuals.widgets.noninteractive.bg_fill = egui::Color32::from_rgb(0x1e, 0x1e, 0x2d);
         visuals.widgets.noninteractive.fg_stroke =
-            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0xcd, 0xd6, 0xf4));
+            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0xf1, 0xf5, 0xf9));
 
         visuals.widgets.inactive.bg_fill = egui::Color32::from_rgb(0x25, 0x28, 0x39);
         visuals.widgets.inactive.bg_stroke =
-            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x3b, 0x3e, 0x52));
+            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x45, 0x49, 0x62));
+        visuals.widgets.inactive.fg_stroke =
+            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0xeb, 0xf0, 0xf8));
         visuals.widgets.inactive.corner_radius = egui::CornerRadius::same(6);
 
         visuals.widgets.hovered.bg_fill = egui::Color32::from_rgb(0x38, 0x3a, 0x54);
         visuals.widgets.hovered.bg_stroke =
-            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x58, 0x56, 0xd6));
+            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x6c, 0x6a, 0xe8));
+        visuals.widgets.hovered.fg_stroke =
+            egui::Stroke::new(1.0_f32, egui::Color32::WHITE);
         visuals.widgets.hovered.corner_radius = egui::CornerRadius::same(6);
 
         visuals.widgets.active.bg_fill = egui::Color32::from_rgb(0x58, 0x56, 0xd6);
         visuals.widgets.active.bg_stroke =
-            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x58, 0x56, 0xd6));
+            egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x6c, 0x6a, 0xe8));
+        visuals.widgets.active.fg_stroke =
+            egui::Stroke::new(1.0_f32, egui::Color32::WHITE);
         visuals.widgets.active.corner_radius = egui::CornerRadius::same(6);
 
         cc.egui_ctx.set_visuals(visuals);
@@ -343,9 +349,10 @@ impl eframe::App for SettingsApp {
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing = egui::vec2(0.0, 4.0);
 
-                let nav_items = [
+                let nav_items: &[(TabPage, &str)] = &[
                     (TabPage::General, "General"),
                     (TabPage::Typing, "Typing"),
+                    #[cfg(target_os = "linux")]
                     (TabPage::Applications, "Applications"),
                     (TabPage::Macros, "Macros"),
                     (TabPage::Dictionary, "Dictionary"),
@@ -353,11 +360,12 @@ impl eframe::App for SettingsApp {
                     (TabPage::Shortcuts, "Shortcuts"),
                     (TabPage::Appearance, "Appearance"),
                     (TabPage::Backup, "Backup"),
+                    #[cfg(target_os = "linux")]
                     (TabPage::Doctor, "Doctor"),
                     (TabPage::Inspector, "Inspector"),
                 ];
 
-                for (page, title) in nav_items {
+                for &(page, title) in nav_items {
                     self.render_nav_button(ui, page, title);
                 }
 
@@ -429,7 +437,7 @@ impl SettingsApp {
         let text_color = if is_selected {
             egui::Color32::WHITE
         } else {
-            egui::Color32::from_rgb(0xa6, 0xad, 0xc8)
+            egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)
         };
 
         // Paint crisp colorful vector icon matching fcitx5-lilypad sidebar icons
@@ -644,12 +652,12 @@ impl SettingsApp {
         ui.label(
             egui::RichText::new(title)
                 .size(22.0)
-                .color(egui::Color32::from_rgb(0xcd, 0xd6, 0xf4)),
+                .color(egui::Color32::from_rgb(0xf8, 0xfa, 0xfc)),
         );
         ui.label(
             egui::RichText::new(subtitle)
                 .size(13.0)
-                .color(egui::Color32::from_rgb(0x7f, 0x84, 0x9c)),
+                .color(egui::Color32::from_rgb(0xc2, 0xcc, 0xe2)),
         );
         ui.add_space(18.0);
     }
@@ -725,10 +733,15 @@ impl SettingsApp {
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new("Bảng mã xuất (Output Charset)").size(13.0));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let nfd_label = if cfg!(target_os = "linux") {
+                    "Unicode Tổ Hợp (NFD / XWayland)"
+                } else {
+                    "Unicode Tổ Hợp (NFD)"
+                };
                 let current_label = if self.config.output_charset.contains("Composite")
                     || self.config.output_charset.contains("Tổ hợp")
                 {
-                    "Unicode Tổ Hợp (NFD / XWayland)"
+                    nfd_label
                 } else {
                     "Unicode Dựng Sẵn (NFC / Chuẩn)"
                 };
@@ -744,63 +757,66 @@ impl SettingsApp {
                         ui.selectable_value(
                             &mut self.config.output_charset,
                             "Unicode Composite".to_string(),
-                            "Unicode Tổ Hợp (NFD / XWayland)",
+                            nfd_label,
                         );
                     });
             });
         });
         ui.add_space(8.0);
 
-        ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Chế độ xuất chữ (Output Mode)").size(13.0));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let current_label = if self.config.output_mode == "Preedit" {
-                    "Gạch Chân (Preedit - Web/Google Docs)"
-                } else {
-                    "Trực Tiếp (Direct - Terminal/Editor)"
-                };
-                egui::ComboBox::from_id_salt("output_mode")
-                    .selected_text(current_label)
-                    .width(260.0)
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(
-                            &mut self.config.output_mode,
-                            "Direct".to_string(),
-                            "Trực Tiếp (Direct - Terminal/Editor)",
-                        );
-                        ui.selectable_value(
-                            &mut self.config.output_mode,
-                            "Preedit".to_string(),
-                            "Gạch Chân (Preedit - Web/Google Docs)",
-                        );
-                    });
+        #[cfg(target_os = "linux")]
+        {
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new("Chế độ xuất chữ (Output Mode)").size(13.0));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let current_label = if self.config.output_mode == "Preedit" {
+                        "Gạch Chân (Preedit - Web/Google Docs)"
+                    } else {
+                        "Trực Tiếp (Direct - Terminal/Editor)"
+                    };
+                    egui::ComboBox::from_id_salt("output_mode")
+                        .selected_text(current_label)
+                        .width(260.0)
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(
+                                &mut self.config.output_mode,
+                                "Direct".to_string(),
+                                "Trực Tiếp (Direct - Terminal/Editor)",
+                            );
+                            ui.selectable_value(
+                                &mut self.config.output_mode,
+                                "Preedit".to_string(),
+                                "Gạch Chân (Preedit - Web/Google Docs)",
+                            );
+                        });
+                });
             });
-        });
-        ui.add_space(8.0);
+            ui.add_space(8.0);
 
-        ui.checkbox(
-            &mut self.config.remember_app_mode,
-            "Tự động nhớ chế độ xuất chữ cho từng ứng dụng (Direct / Preedit)",
-        );
-        ui.add_space(8.0);
+            ui.checkbox(
+                &mut self.config.remember_app_mode,
+                "Tự động nhớ chế độ xuất chữ cho từng ứng dụng (Direct / Preedit)",
+            );
+            ui.add_space(8.0);
 
-        ui.checkbox(
-            &mut self.config.preedit_tooltip,
-            "Khung chữ nổi khi gõ gạch chân (Floating Preedit Tooltip - khuyên dùng cho Google Docs)",
-        );
-        ui.add_space(8.0);
+            ui.checkbox(
+                &mut self.config.preedit_tooltip,
+                "Khung chữ nổi khi gõ gạch chân (Floating Preedit Tooltip - khuyên dùng cho Google Docs)",
+            );
+            ui.add_space(8.0);
 
-        ui.checkbox(
-            &mut self.config.persistent_context_guard,
-            "Persistent Context Guard: Chống mất chữ khi hiện popup gợi ý trong IntelliJ / PyCharm / Wine",
-        );
-        ui.add_space(8.0);
+            ui.checkbox(
+                &mut self.config.persistent_context_guard,
+                "Persistent Context Guard: Chống mất chữ khi hiện popup gợi ý trong IntelliJ / PyCharm / Wine",
+            );
+            ui.add_space(8.0);
 
-        ui.checkbox(
-            &mut self.config.select_and_replace_web,
-            "Dokey Select-and-Replace: Dùng Shift+Mũi tên trái bôi đen thay vì Backspace trên Web & Electron (chống nuốt chữ Slack, Discord, Notion)",
-        );
-        ui.add_space(8.0);
+            ui.checkbox(
+                &mut self.config.select_and_replace_web,
+                "Dokey Select-and-Replace: Dùng Shift+Mũi tên trái bôi đen thay vì Backspace trên Web & Electron (chống nuốt chữ Slack, Discord, Notion)",
+            );
+            ui.add_space(8.0);
+        }
 
         ui.checkbox(
             &mut self.config.enable_word_rescue,
@@ -836,7 +852,7 @@ impl SettingsApp {
         ui.label(
             egui::RichText::new("   💡 Tự động chốt từ và dọn sạch bộ đệm khi dừng gõ. Chống kẹt phím lệnh Vim / Neovim.")
                 .size(11.0)
-                .color(egui::Color32::from_rgb(0xa6, 0xad, 0xc8)),
+                .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
         );
     }
 
@@ -1031,7 +1047,7 @@ impl SettingsApp {
         ui.label(
             egui::RichText::new("   💡 Khi bỏ chọn (mặc định): Esc thoát lệnh Neovim ngay lập tức; dùng Shift + Esc khi muốn hoàn nguyên.")
                 .size(11.0)
-                .color(egui::Color32::from_rgb(0xa6, 0xad, 0xc8)),
+                .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
         );
         ui.add_space(14.0);
 
@@ -1075,7 +1091,7 @@ impl SettingsApp {
         ui.label(
             egui::RichText::new("   💡 Chuyển đổi nhanh giữa: chữ thường → CHỮ HOA → Viết Hoa Đầu Từ cho từ đang gõ hoặc văn bản được bôi đen.")
                 .size(11.0)
-                .color(egui::Color32::from_rgb(0xa6, 0xad, 0xc8)),
+                .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
         );
         ui.add_space(14.0);
 
@@ -1773,7 +1789,7 @@ impl SettingsApp {
         ui.add_space(6.0);
         ui.label(
             egui::RichText::new("💡 Mẹo: Hỗ trợ biến động ngày giờ như $DATE (ngày), $TIME (giờ), $NOW (ngày giờ), $YEAR trong nội dung thay thế.")
-                .color(egui::Color32::from_rgb(0xa6, 0xad, 0xc8))
+                .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8))
                 .size(11.5),
         );
         ui.add_space(8.0);
@@ -2323,7 +2339,7 @@ impl SettingsApp {
                     )
                     .monospace()
                     .size(13.0)
-                    .color(egui::Color32::from_rgb(0xa6, 0xad, 0xc8)),
+                    .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
                 );
             });
     }
@@ -2484,7 +2500,7 @@ impl SettingsApp {
         ui.label(
             egui::RichText::new("Bao gồm: Cấu hình gõ, Bảng gõ tắt (Macros), Từ điển người dùng và Dữ liệu thói quen học tập (Habit Learner Log) để khi cài lại máy không phải cho bộ gõ học lại từ đầu.")
                 .size(12.0)
-                .color(egui::Color32::from_rgb(0xa6, 0xad, 0xc8)),
+                .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
         );
         ui.add_space(8.0);
 
@@ -2576,13 +2592,20 @@ impl SettingsApp {
             ui.add_space(12.0);
 
             // Description
+            let platform_desc = if cfg!(target_os = "windows") {
+                "Bộ gõ Tiếng Việt hiện đại và gọn nhẹ cho Windows (Win32 Low-Level Hook).\n\
+                 Phát triển hoàn toàn bằng 100% Safe Rust & Micro-diff Engine."
+            } else if cfg!(target_os = "macos") {
+                "Bộ gõ Tiếng Việt hiện đại và gọn nhẹ cho macOS (CGEventTap).\n\
+                 Phát triển hoàn toàn bằng 100% Safe Rust & Micro-diff Engine."
+            } else {
+                "Bộ gõ Tiếng Việt hiện đại và gọn nhẹ cho Linux (Fcitx5 / Wayland / X11).\n\
+                 Phát triển hoàn toàn bằng 100% Safe Rust & Micro-diff Engine."
+            };
             ui.label(
-                egui::RichText::new(
-                    "Bộ gõ Tiếng Việt hiện đại và gọn nhẹ cho Linux (Fcitx5 / Wayland / X11).\n\
-                     Phát triển hoàn toàn bằng 100% Safe Rust & Micro-diff Engine."
-                )
-                .size(13.0)
-                .color(egui::Color32::from_rgb(0xa6, 0xad, 0xc8)),
+                egui::RichText::new(platform_desc)
+                    .size(13.0)
+                    .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
             );
             ui.add_space(6.0);
 
@@ -2596,14 +2619,23 @@ impl SettingsApp {
             ui.add_space(16.0);
 
             // Action Buttons: [ Report Bug ]  [ Request Feature ]
+            let open_issue_url = || {
+                let url = "https://github.com/no-vici/fcitx5-vnchkey/issues/new";
+                #[cfg(target_os = "windows")]
+                let _ = Command::new("cmd").args(["/C", "start", "", url]).spawn();
+                #[cfg(target_os = "macos")]
+                let _ = Command::new("open").arg(url).spawn();
+                #[cfg(target_os = "linux")]
+                let _ = Command::new("xdg-open").arg(url).spawn();
+            };
             ui.horizontal(|ui| {
                 ui.add_space((ui.available_width() - 415.0).max(0.0) / 2.0);
                 if ui.add(egui::Button::new("Report Bug").min_size(egui::vec2(200.0, 32.0))).clicked() {
-                    let _ = Command::new("xdg-open").arg("https://github.com/no-vici/fcitx5-vnchkey/issues/new").spawn();
+                    open_issue_url();
                 }
                 ui.add_space(15.0);
                 if ui.add(egui::Button::new("Request Feature").min_size(egui::vec2(200.0, 32.0))).clicked() {
-                    let _ = Command::new("xdg-open").arg("https://github.com/no-vici/fcitx5-vnchkey/issues/new").spawn();
+                    open_issue_url();
                 }
             });
             ui.add_space(20.0);
@@ -2795,6 +2827,7 @@ impl SettingsApp {
                 ui.set_min_width((avail_w - 32.0).max(200.0));
                 ui.horizontal(|ui| {
                     ui.label(egui::RichText::new("Live Inspector (Debug)").size(15.0).strong());
+                    #[cfg(target_os = "linux")]
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let live_id = egui::Id::new("live_inspector_fcitx5");
                         let mut live_fcitx5 = ui.data_mut(|d| d.get_temp::<bool>(live_id).unwrap_or(false));
@@ -2811,7 +2844,10 @@ impl SettingsApp {
                 });
                 ui.add_space(10.0);
 
+                #[cfg(target_os = "linux")]
                 let live_fcitx5 = ui.data_mut(|d| d.get_temp::<bool>(egui::Id::new("live_inspector_fcitx5")).unwrap_or(false));
+                #[cfg(not(target_os = "linux"))]
+                let live_fcitx5 = false;
                 if live_fcitx5 {
                     ui.ctx().request_repaint_after(std::time::Duration::from_millis(150));
                     let state = std::fs::read_to_string("/tmp/vnchkey-inspector.txt")
@@ -2831,7 +2867,7 @@ impl SettingsApp {
                     ui.label(
                         egui::RichText::new("Gõ thử (Sandbox Engine):")
                             .size(12.5)
-                            .color(egui::Color32::from_rgb(0xa6, 0xad, 0xc8)),
+                            .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
                     );
                     ui.add_space(6.0);
                     ui.add(
@@ -2923,24 +2959,27 @@ impl SettingsApp {
             }
             log_content.push_str("\n\n");
 
-            log_content.push_str("--- Recent Systemd Journal Log (fcitx5) ---\n");
-            let journal = Command::new("journalctl")
-                .args(["--user", "-u", "fcitx5", "--no-pager", "-n", "100"])
-                .output();
-            if let Ok(out) = journal {
-                log_content.push_str(&String::from_utf8_lossy(&out.stdout));
-            } else {
-                log_content.push_str("Unable to query journalctl.\n");
-            }
-            if let Ok(inspector_log) = fs::read_to_string("/tmp/vnchkey-inspector.log") {
-                if !inspector_log.trim().is_empty() {
-                    log_content
-                        .push_str("\n--- Live Inspector Trace (/tmp/vnchkey-inspector.log) ---\n");
-                    let lines: Vec<&str> = inspector_log.lines().collect();
-                    let start = lines.len().saturating_sub(200);
-                    for line in &lines[start..] {
-                        log_content.push_str(line);
-                        log_content.push('\n');
+            #[cfg(target_os = "linux")]
+            {
+                log_content.push_str("--- Recent Systemd Journal Log (fcitx5) ---\n");
+                let journal = Command::new("journalctl")
+                    .args(["--user", "-u", "fcitx5", "--no-pager", "-n", "100"])
+                    .output();
+                if let Ok(out) = journal {
+                    log_content.push_str(&String::from_utf8_lossy(&out.stdout));
+                } else {
+                    log_content.push_str("Unable to query journalctl.\n");
+                }
+                if let Ok(inspector_log) = fs::read_to_string("/tmp/vnchkey-inspector.log") {
+                    if !inspector_log.trim().is_empty() {
+                        log_content
+                            .push_str("\n--- Live Inspector Trace (/tmp/vnchkey-inspector.log) ---\n");
+                        let lines: Vec<&str> = inspector_log.lines().collect();
+                        let start = lines.len().saturating_sub(200);
+                        for line in &lines[start..] {
+                            log_content.push_str(line);
+                            log_content.push('\n');
+                        }
                     }
                 }
             }
