@@ -67,6 +67,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             self?.syncDashboardControls()
         }
         applySavedPreferences()
+        migrateLegacyLaunchAgentIfNeeded()
         setupStatusBar()
 
         // Tự động lắng nghe chuyển đổi ứng dụng để lưu và phục hồi trạng thái gõ tương ứng
@@ -1759,6 +1760,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func isOpenAtLoginEnabled() -> Bool {
         return SMAppService.mainApp.status == .enabled
+    }
+
+    /// Tự động dọn dẹp LaunchAgent plist cũ khi nâng cấp từ bản trước và đăng ký lại qua SMAppService.
+    private func migrateLegacyLaunchAgentIfNeeded() {
+        let legacyURL = legacyLaunchAgentPlistPath
+        if FileManager.default.fileExists(atPath: legacyURL.path) {
+            try? FileManager.default.removeItem(at: legacyURL)
+            if SMAppService.mainApp.status != .enabled {
+                do {
+                    try SMAppService.mainApp.register()
+                    NSLog("[vnchKey] Đã tự động chuyển Open at Login từ LaunchAgent cũ sang SMAppService.mainApp.")
+                } catch {
+                    NSLog("[vnchKey] Lỗi khi migrate Open at Login sang SMAppService: \(error)")
+                }
+            }
+        }
     }
 
     func setOpenAtLoginEnabled(_ enabled: Bool) {
