@@ -2826,31 +2826,29 @@ impl SettingsApp {
         {
             let _ = ConfigManager::save_config(&self.config);
         }
-        if self.config.debug_logging {
-            let effective = ConfigManager::effective_debug_log_path(&self.config);
-            ui.horizontal(|ui| {
-                ui.label(
-                    egui::RichText::new(format!("   File log: {}", effective.display()))
-                        .size(11.5)
-                        .color(egui::Color32::from_rgb(0x89, 0xb4, 0xfa)),
-                );
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if !self.config.debug_log_path.trim().is_empty()
-                        && ui.button("Mặc định").clicked()
-                    {
-                        self.config.debug_log_path.clear();
+        let effective = ConfigManager::effective_debug_log_path(&self.config);
+        ui.horizontal(|ui| {
+            ui.label(
+                egui::RichText::new(format!("   Vị trí lưu log: {}", effective.display()))
+                    .size(11.5)
+                    .color(egui::Color32::from_rgb(0x89, 0xb4, 0xfa)),
+            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if !self.config.debug_log_path.trim().is_empty()
+                    && ui.button("Mặc định").clicked()
+                {
+                    self.config.debug_log_path.clear();
+                    let _ = ConfigManager::save_config(&self.config);
+                }
+                if ui.button("Chọn thư mục...").clicked() {
+                    if let Some(folder) = rfd::FileDialog::new().pick_folder() {
+                        self.config.debug_log_path =
+                            folder.join("vnchkey-debug.log").to_string_lossy().to_string();
                         let _ = ConfigManager::save_config(&self.config);
                     }
-                    if ui.button("Chọn thư mục...").clicked() {
-                        if let Some(folder) = rfd::FileDialog::new().pick_folder() {
-                            self.config.debug_log_path =
-                                folder.join("vnchkey-debug.log").to_string_lossy().to_string();
-                            let _ = ConfigManager::save_config(&self.config);
-                        }
-                    }
-                });
+                }
             });
-        }
+        });
         ui.add_space(6.0);
 
         let avail_w = ui.available_width();
