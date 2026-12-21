@@ -96,6 +96,8 @@ extern "C" {
     bool fcitx5_vnchkey_get_collision_prefers_vietnamese(const void* ctx);
     void fcitx5_vnchkey_set_frequency_disambiguation(void* ctx, bool enabled);
     bool fcitx5_vnchkey_get_frequency_disambiguation(const void* ctx);
+    void fcitx5_vnchkey_set_debug_logging(void* ctx, bool enabled, const char* log_path);
+    char* fcitx5_vnchkey_get_debug_logs(void* ctx);
 
     char* fcitx5_vnchkey_get_current_word(void* ctx);
     char* fcitx5_vnchkey_get_completed_word(void* ctx);
@@ -180,6 +182,7 @@ private:
     std::string config_user_vietnamese_words_;
     bool config_backspace_by_syllable_ = false;
     bool config_macro_preview_ = false;
+    bool config_debug_logging_ = false;
     bool config_learn_typing_habits_ = false;
     uint32_t config_habit_promote_threshold_ = 0;
 

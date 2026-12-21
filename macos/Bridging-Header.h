@@ -129,6 +129,8 @@ void fcitx5_vnchkey_set_frequency_disambiguation(Fcitx5VnchkeyContext* ctx, bool
 bool fcitx5_vnchkey_get_frequency_disambiguation(const Fcitx5VnchkeyContext* ctx);
 void fcitx5_vnchkey_set_auto_capitalize(Fcitx5VnchkeyContext* ctx, bool enabled);
 void fcitx5_vnchkey_set_user_vietnamese_words(Fcitx5VnchkeyContext* ctx, const char* words_csv);
+void fcitx5_vnchkey_set_debug_logging(Fcitx5VnchkeyContext* ctx, bool enabled, const char* log_path);
+char* fcitx5_vnchkey_get_debug_logs(Fcitx5VnchkeyContext* ctx);
 
 /// Configures type w to produce ư rule (0 = NonStart, 1 = Always, 2 = Disabled).
 void fcitx5_vnchkey_set_w2u(Fcitx5VnchkeyContext* ctx, uint32_t mode);

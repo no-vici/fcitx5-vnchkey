@@ -903,6 +903,46 @@ pub unsafe extern "C" fn fcitx5_vnchkey_set_allow_vietnamese_in_backtick(
     }
 }
 
+/// Enables or disables XKey-style debug logging with optional rotating file path (2 MB limit).
+#[no_mangle]
+pub unsafe extern "C" fn fcitx5_vnchkey_set_debug_logging(
+    ctx: *mut Fcitx5VnchkeyContext,
+    enabled: bool,
+    log_path: *const c_char,
+) {
+    if ctx.is_null() {
+        return;
+    }
+    if enabled {
+        if !log_path.is_null() {
+            if let Ok(path_str) = CStr::from_ptr(log_path).to_str() {
+                if !path_str.is_empty() {
+                    (*ctx).engine.attach_file_logger(path_str, 2 * 1024 * 1024);
+                    return;
+                }
+            }
+        }
+        (*ctx).engine.set_debug_logging(true);
+    } else {
+        (*ctx).engine.detach_file_logger();
+    }
+}
+
+/// Returns recent in-memory debug log lines joined by `\n` (free with `fcitx5_vnchkey_free_string`).
+#[no_mangle]
+pub unsafe extern "C" fn fcitx5_vnchkey_get_debug_logs(
+    ctx: *mut Fcitx5VnchkeyContext,
+) -> *mut c_char {
+    if ctx.is_null() {
+        return std::ptr::null_mut();
+    }
+    let joined = (*ctx).engine.recent_debug_logs().join("\n");
+    match CString::new(joined) {
+        Ok(c) => c.into_raw(),
+        Err(_) => std::ptr::null_mut(),
+    }
+}
+
 /// Returns whether typing Vietnamese inside Markdown backticks is allowed.
 #[no_mangle]
 pub unsafe extern "C" fn fcitx5_vnchkey_get_allow_vietnamese_in_backtick(

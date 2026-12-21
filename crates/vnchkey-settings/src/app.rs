@@ -2817,6 +2817,25 @@ impl SettingsApp {
             "Real-time keystroke diagnostics, debug log export, and Rust test case generator",
         );
 
+        if ui
+            .checkbox(
+                &mut self.config.debug_logging,
+                "Ghi Debug Log chi tiết ra file (XKey-style, non-blocking, xoay vòng 2 MB — 0% overhead khi tắt)",
+            )
+            .changed()
+        {
+            let _ = ConfigManager::save_config(&self.config);
+        }
+        if self.config.debug_logging {
+            let log_path = ConfigManager::debug_log_path();
+            ui.label(
+                egui::RichText::new(format!("   File log: {}", log_path.display()))
+                    .size(11.5)
+                    .color(egui::Color32::from_rgb(0x89, 0xb4, 0xfa)),
+            );
+        }
+        ui.add_space(6.0);
+
         let avail_w = ui.available_width();
         egui::Frame::new()
             .fill(egui::Color32::from_rgb(0x24, 0x24, 0x36))
@@ -2981,6 +3000,19 @@ impl SettingsApp {
                             log_content.push('\n');
                         }
                     }
+                }
+            }
+
+            if let Ok(dbg_log) = fs::read_to_string(ConfigManager::debug_log_path()) {
+                if !dbg_log.trim().is_empty() {
+                    log_content.push_str("--- Engine Debug Log (vnchkey-debug.log, last 200 lines) ---\n");
+                    let lines: Vec<&str> = dbg_log.lines().collect();
+                    let start = lines.len().saturating_sub(200);
+                    for line in &lines[start..] {
+                        log_content.push_str(line);
+                        log_content.push('\n');
+                    }
+                    log_content.push('\n');
                 }
             }
 

@@ -318,6 +318,7 @@ pub struct Engine {
     preceded_by_leading_slash: bool,
     dev_code_state: DevCodeState,
     collision_ctx: crate::collision::CollisionContext,
+    debug_logger: crate::logger::DebugLogger,
     in_english_context: bool,
     in_vietnamese_context: bool,
     math_context_words_remaining: u8,
@@ -659,6 +660,7 @@ impl Engine {
             preceded_by_leading_slash: false,
             dev_code_state: DevCodeState::default(),
             collision_ctx: crate::collision::CollisionContext::new(),
+            debug_logger: crate::logger::DebugLogger::new(),
             in_english_context: false,
             in_vietnamese_context: false,
             math_context_words_remaining: 0,
@@ -672,6 +674,48 @@ impl Engine {
     /// Returns offline typing statistics for the current session.
     pub fn stats(&self) -> TypingStats {
         self.stats
+    }
+
+    /// Enables or disables XKey-style debug logging (zero-cost when disabled).
+    pub fn set_debug_logging(&mut self, enabled: bool) {
+        self.debug_logger.set_enabled(enabled);
+    }
+
+    /// Returns whether debug logging is enabled.
+    pub fn debug_logging_enabled(&self) -> bool {
+        self.debug_logger.is_enabled()
+    }
+
+    /// Enables or disables verbose per-keystroke trace logs.
+    pub fn set_debug_verbose(&mut self, verbose: bool) {
+        self.debug_logger.set_verbose(verbose);
+    }
+
+    /// Attaches a custom `LogCallback` (e.g. for unit tests or custom UI sinks).
+    pub fn set_log_callback(&mut self, cb: Option<crate::logger::LogCallback>) {
+        self.debug_logger.set_callback(cb);
+    }
+
+    /// Attaches a non-blocking rotating background file logger and enables debug logging.
+    pub fn attach_file_logger(&mut self, path: &str, max_bytes: u64) {
+        self.debug_logger.attach_file(path, max_bytes);
+        self.debug_logger.set_enabled(true);
+    }
+
+    /// Detaches any file logger and disables debug logging.
+    pub fn detach_file_logger(&mut self) {
+        self.debug_logger.detach_file();
+        self.debug_logger.set_enabled(false);
+    }
+
+    /// Returns recent in-memory debug log lines.
+    pub fn recent_debug_logs(&self) -> Vec<String> {
+        self.debug_logger.recent_lines()
+    }
+
+    /// Clears recent in-memory debug log lines.
+    pub fn clear_debug_logs(&mut self) {
+        self.debug_logger.clear();
     }
 
     /// Loads custom macros from configuration file.
@@ -870,6 +914,10 @@ impl Engine {
         if !enabled {
             self.dev_code_state.reset();
         self.collision_ctx.reset_sentence();
+        self.debug_logger
+            .log_lazy(crate::logger::LogLevel::Debug, "Engine", || {
+                "Reset word buffers & sentence context".to_string()
+            });
         }
     }
 
@@ -884,6 +932,10 @@ impl Engine {
         if enabled {
             self.dev_code_state.reset();
         self.collision_ctx.reset_sentence();
+        self.debug_logger
+            .log_lazy(crate::logger::LogLevel::Debug, "Engine", || {
+                "Reset word buffers & sentence context".to_string()
+            });
         }
     }
 
@@ -1098,6 +1150,10 @@ impl Engine {
         self.preceded_by_leading_slash = false;
         self.dev_code_state.reset();
         self.collision_ctx.reset_sentence();
+        self.debug_logger
+            .log_lazy(crate::logger::LogLevel::Debug, "Engine", || {
+                "Reset word buffers & sentence context".to_string()
+            });
         self.in_english_context = false;
         self.in_vietnamese_context = false;
         self.math_context_words_remaining = 0;
@@ -1635,6 +1691,12 @@ impl Engine {
                 self.manual_undo = false;
                 self.collision_ctx.restore(restore_state.prev_collision_ctx);
                 self.reopen_history.pop_back();
+                let restored_vi = self.current_word.clone();
+                let restored_en = restore_state.english_word;
+                self.debug_logger
+                    .log_lazy(crate::logger::LogLevel::Info, "2xBS Undo", || {
+                        format!("Reverted '{}' -> '{}' (context restored)", restored_en, restored_vi)
+                    });
                 Some((delete_count, commit))
             }
         } else {
@@ -2198,6 +2260,10 @@ impl Engine {
                         }
                     });
                     if let Some((expansion, trigger)) = expansion_opt {
+                        self.debug_logger
+                            .log_lazy(crate::logger::LogLevel::Info, "Macro", || {
+                                format!("Expanded '{}' -> '{}'", trigger, expansion)
+                            });
                         let target = format!("{}{}", expansion, ch);
                         let formatted_old = self.format_commit(&self.current_word);
                         let formatted_target = self.format_commit(&target);
@@ -2327,8 +2393,23 @@ impl Engine {
                 };
 
                 let is_english_keyword = match collision_decision {
-                    crate::collision::CollisionDecision::English => true,
-                    crate::collision::CollisionDecision::Vietnamese => false,
+                    crate::collision::CollisionDecision::English => {
+                        self.debug_logger
+                            .log_lazy(crate::logger::LogLevel::Info, "Bigram", || {
+                                format!("'{}' -> English (context/sentence-start)", self.raw_strokes)
+                            });
+                        true
+                    }
+                    crate::collision::CollisionDecision::Vietnamese => {
+                        self.debug_logger
+                            .log_lazy(crate::logger::LogLevel::Info, "Bigram", || {
+                                format!(
+                                    "'{}' -> Vietnamese '{}' (bigram override)",
+                                    self.raw_strokes, self.current_word
+                                )
+                            });
+                        false
+                    }
                     crate::collision::CollisionDecision::Neutral => {
                         self.config.auto_restore_english
                             && !has_digits
@@ -2398,6 +2479,13 @@ impl Engine {
 
                     if learned_restore || dict_restore || english_or_spell_restore {
                         let restored_word = self.raw_strokes.clone();
+                        self.debug_logger
+                            .log_lazy(crate::logger::LogLevel::Info, "AutoRestore", || {
+                                format!(
+                                    "'{}' -> '{}' (delim={:?}, dict={}, learned={})",
+                                    self.current_word, restored_word, ch, dict_restore, learned_restore
+                                )
+                            });
                         let target = format!("{}{}", restored_word, ch);
                         let formatted_old = self.format_commit(&self.current_word);
                         let formatted_target = self.format_commit(&target);

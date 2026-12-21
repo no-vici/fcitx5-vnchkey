@@ -64,6 +64,8 @@ pub struct VnchkeyConfig {
     #[serde(default)]
     pub backspace_by_syllable: bool,
     #[serde(default)]
+    pub debug_logging: bool,
+    #[serde(default)]
     pub macro_preview: bool,
     #[serde(default)]
     pub user_vietnamese_words: Vec<String>,
@@ -121,6 +123,7 @@ impl Default for VnchkeyConfig {
             auto_space_after_punctuation: false,
             auto_capitalize: false,
             backspace_by_syllable: false,
+            debug_logging: false,
             macro_preview: false,
             user_vietnamese_words: vec![],
         }
@@ -169,6 +172,23 @@ impl ConfigManager {
 
     pub fn conf_path() -> PathBuf {
         Self::config_dir().join("vnchkey.conf")
+    }
+
+    pub fn debug_log_path() -> PathBuf {
+        #[cfg(target_os = "macos")]
+        {
+            let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string());
+            return PathBuf::from(home).join("Library/Logs/vnchKey/vnchkey-debug.log");
+        }
+        #[cfg(target_os = "windows")]
+        {
+            if let Ok(exe) = std::env::current_exe() {
+                if let Some(dir) = exe.parent() {
+                    return dir.join("vnchkey-debug.log");
+                }
+            }
+        }
+        Self::config_dir().join("vnchkey-debug.log")
     }
 
     pub fn macro_path() -> PathBuf {
@@ -291,6 +311,7 @@ impl ConfigManager {
         if let Some(v) = map.get("AutoCapitalize") { cfg.auto_capitalize = v.eq_ignore_ascii_case("true"); }
         if let Some(v) = map.get("AutoSpaceAfterPunctuation") { cfg.auto_space_after_punctuation = v.eq_ignore_ascii_case("true"); }
         if let Some(v) = map.get("BackspaceBySyllable") { cfg.backspace_by_syllable = v.eq_ignore_ascii_case("true"); }
+        if let Some(v) = map.get("DebugLogging") { cfg.debug_logging = v.eq_ignore_ascii_case("true"); }
         if let Some(v) = map.get("MacroPreview") { cfg.macro_preview = v.eq_ignore_ascii_case("true"); }
         if let Some(v) = map.get("UserVietnameseWords") {
             cfg.user_vietnamese_words = v
@@ -358,6 +379,7 @@ impl ConfigManager {
         lines.push(format!("AutoCapitalize={}", if cfg.auto_capitalize { "True" } else { "False" }));
         lines.push(format!("AutoSpaceAfterPunctuation={}", if cfg.auto_space_after_punctuation { "True" } else { "False" }));
         lines.push(format!("BackspaceBySyllable={}", if cfg.backspace_by_syllable { "True" } else { "False" }));
+        lines.push(format!("DebugLogging={}", if cfg.debug_logging { "True" } else { "False" }));
         lines.push(format!("MacroPreview={}", if cfg.macro_preview { "True" } else { "False" }));
         lines.push(format!("UserVietnameseWords={}", cfg.user_vietnamese_words.join(",")));
 

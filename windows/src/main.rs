@@ -624,6 +624,18 @@ mod win_app {
                             let val = v == "true" || v == "1";
                             st.engine.set_auto_capitalize(val);
                         }
+                        "debug_logging" => {
+                            let val = v == "true" || v == "1";
+                            if val {
+                                let log_path = config_dir().join("vnchkey-debug.log");
+                                st.engine.attach_file_logger(
+                                    &log_path.to_string_lossy(),
+                                    2 * 1024 * 1024,
+                                );
+                            } else {
+                                st.engine.detach_file_logger();
+                            }
+                        }
                         "user_vietnamese_words" => {
                             let words: Vec<String> = v
                                 .split(',')

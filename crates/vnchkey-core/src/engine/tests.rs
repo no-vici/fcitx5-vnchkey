@@ -1623,3 +1623,35 @@
             total_elapsed, mean, p50, p95, p99
         );
     }
+
+    #[test]
+    fn test_engine_debug_logger_captures_events_when_enabled() {
+        let mut cfg = EngineConfig::default();
+        cfg.auto_restore_english = true;
+        cfg.enable_macro = true;
+        let mut engine = Engine::new(cfg);
+        engine.add_macro("vn", "Việt Nam");
+
+        // Disabled by default: nothing logged
+        assert_eq!(type_word(&mut engine, "vn "), "Việt Nam ");
+        assert!(engine.recent_debug_logs().is_empty());
+
+        // Enable debug logging with in-memory callback
+        let captured = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+        let cap_clone = std::sync::Arc::clone(&captured);
+        engine.set_log_callback(Some(std::sync::Arc::new(move |line: &str| {
+            cap_clone.lock().unwrap().push(line.to_string());
+        })));
+        engine.set_debug_logging(true);
+
+        assert_eq!(type_word(&mut engine, "chef her "), "chè hẻ ");
+        assert_eq!(type_word(&mut engine, "a car "), "a car ");
+        assert_eq!(engine.undo_macro_expansion(), Some((1, String::new())));
+        assert_eq!(engine.undo_macro_expansion(), Some((3, "cả".to_string())));
+
+        let logs = captured.lock().unwrap();
+        assert!(logs.iter().any(|l| l.contains("[Bigram]")));
+        assert!(logs.iter().any(|l| l.contains("[AutoRestore]")));
+        assert!(logs.iter().any(|l| l.contains("[2xBS Undo]")));
+        assert_eq!(engine.recent_debug_logs().len(), logs.len());
+    }

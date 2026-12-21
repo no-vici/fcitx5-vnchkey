@@ -576,6 +576,15 @@ public class KeyTapManager {
         }
     }
 
+    public func setDebugLogging(_ enabled: Bool) {
+        if let engine = self.engine {
+            let logPath = "\(NSHomeDirectory())/Library/Logs/vnchKey/vnchkey-debug.log"
+            logPath.withCString { ptr in
+                fcitx5_vnchkey_set_debug_logging(engine, enabled, ptr)
+            }
+        }
+    }
+
     public func getAutoCapitalize() -> Bool {
         return self.autoCapitalizeEnabled
     }

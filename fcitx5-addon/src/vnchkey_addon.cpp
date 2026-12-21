@@ -979,6 +979,8 @@ void VnchkeyEngine::loadConfig() {
                 config_backspace_by_syllable_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
             } else if (line.rfind("MacroPreview=", 0) == 0 || line.rfind("macro_preview=", 0) == 0) {
                 config_macro_preview_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
+            } else if (line.rfind("DebugLogging=", 0) == 0 || line.rfind("debug_logging=", 0) == 0) {
+                config_debug_logging_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
             } else if (line.rfind("LearnTypingHabits=", 0) == 0) {
                 config_learn_typing_habits_ = (line.find("False") == std::string::npos && line.find("false") == std::string::npos);
             } else if (line.rfind("HabitPromoteThreshold=", 0) == 0) {
@@ -1047,6 +1049,8 @@ void VnchkeyEngine::loadConfig() {
         fcitx5_vnchkey_set_user_vietnamese_words(ctx, config_user_vietnamese_words_.c_str());
         fcitx5_vnchkey_set_backspace_by_syllable(ctx, config_backspace_by_syllable_);
         fcitx5_vnchkey_set_macro_preview(ctx, config_macro_preview_);
+        std::string debug_log_path = std::string(home) + "/.config/fcitx5/conf/vnchkey-debug.log";
+        fcitx5_vnchkey_set_debug_logging(ctx, config_debug_logging_, debug_log_path.c_str());
         fcitx5_vnchkey_set_habit_learning_enabled(ctx, config_learn_typing_habits_);
         fcitx5_vnchkey_set_habit_promote_threshold(ctx, config_habit_promote_threshold_);
     }
@@ -1152,6 +1156,7 @@ void VnchkeyEngine::saveConfig() {
         out << "UserVietnameseWords=" << config_user_vietnamese_words_ << "\n";
         out << "BackspaceBySyllable=" << (config_backspace_by_syllable_ ? "True" : "False") << "\n";
         out << "MacroPreview=" << (config_macro_preview_ ? "True" : "False") << "\n";
+        out << "DebugLogging=" << (config_debug_logging_ ? "True" : "False") << "\n";
         out << "LearnTypingHabits=" << (config_learn_typing_habits_ ? "True" : "False") << "\n";
         out << "HabitPromoteThreshold=" << config_habit_promote_threshold_ << "\n";
     }
