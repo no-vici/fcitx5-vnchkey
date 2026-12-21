@@ -603,6 +603,7 @@ void VnchkeyEngine::activate(const fcitx::InputMethodEntry &entry, fcitx::InputC
 
         updateActionState(ic);
         ic->statusArea().clearGroup(fcitx::StatusGroup::InputMethod);
+        if (actionSettings_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionSettings_.get());
         if (actionMethodAuto_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionMethodAuto_.get());
         if (actionMethodTelex_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionMethodTelex_.get());
         if (actionMethodVni_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionMethodVni_.get());
@@ -613,7 +614,6 @@ void VnchkeyEngine::activate(const fcitx::InputMethodEntry &entry, fcitx::InputC
         if (actionMacro_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionMacro_.get());
         if (actionSpellCheck_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionSpellCheck_.get());
         if (actionDictionary_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionDictionary_.get());
-        if (actionSettings_) ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, actionSettings_.get());
 
         if (actionMethodAuto_) actionMethodAuto_->update(ic);
         if (actionMethodTelex_) actionMethodTelex_->update(ic);

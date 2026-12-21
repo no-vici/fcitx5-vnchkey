@@ -2616,11 +2616,11 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
         if excluded_list.is_empty() {
             AppendMenuW(exclude_sub, MF_STRING | MF_GRAYED, 0, to_wstring("(Chưa có ứng dụng nào)").as_ptr());
         } else {
-            for app in &excluded_list {
+            for (idx, app) in excluded_list.iter().enumerate().take(100) {
                 AppendMenuW(
                     exclude_sub,
                     MF_STRING | MF_CHECKED,
-                    0,
+                    1200 + idx,
                     to_wstring(app).as_ptr(),
                 );
             }
@@ -2757,9 +2757,9 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
         });
 
         AppendMenuW(menu, MF_STRING | if spell { MF_CHECKED } else { 0 }, ID_TOGGLE_SPELLCHECK, to_wstring("Kiểm tra Chánh Tả").as_ptr());
+        AppendMenuW(menu, MF_STRING | if restore { MF_CHECKED } else { 0 }, ID_TOGGLE_AUTORESTORE, to_wstring("Tự động khôi phục Tiếng Anh").as_ptr());
 
         let advanced_sub = CreatePopupMenu();
-        AppendMenuW(advanced_sub, MF_STRING | if restore { MF_CHECKED } else { 0 }, ID_TOGGLE_AUTORESTORE, to_wstring("Tự động khôi phục Tiếng Anh").as_ptr());
         AppendMenuW(advanced_sub, MF_STRING | if esc { MF_CHECKED } else { 0 }, ID_TOGGLE_ESCRESTORE, to_wstring("Hoàn nguyên từ bằng Esc").as_ptr());
         AppendMenuW(advanced_sub, MF_SEPARATOR, 0, null_mut());
         AppendMenuW(advanced_sub, MF_STRING | if case_anchor { MF_CHECKED } else { 0 }, ID_TOGGLE_CASE_ANCHOR, to_wstring("Đồng nhất chữ hoa theo chữ cái đầu (Được, được)").as_ptr());
@@ -2924,6 +2924,13 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
                         st.caret_back = 0;
                                     update_tray_tooltip(hwnd, st.enabled, st.method);
                                 }
+                                save_app_config(&st);
+                            }
+                        }
+                        id @ 1200..=1299 => {
+                            let idx = id - 1200;
+                            if idx < st.excluded_apps.len() {
+                                st.excluded_apps.remove(idx);
                                 save_app_config(&st);
                             }
                         }

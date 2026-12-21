@@ -253,9 +253,13 @@ pub unsafe extern "system" fn Java_com_vnchflex_vietkeyboard_engine_NativeVnchKe
             }
         }
     }
-    let arr = env.new_int_array(2).expect("new_int_array");
-    let _ = env.set_int_array_region(&arr, 0, &meta);
-    arr.into_raw()
+    match env.new_int_array(2) {
+        Ok(arr) => {
+            let _ = env.set_int_array_region(&arr, 0, &meta);
+            arr.into_raw()
+        }
+        Err(_) => std::ptr::null_mut(),
+    }
 }
 
 #[no_mangle]

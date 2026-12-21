@@ -172,9 +172,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         km.setFrequencyDisambiguation(defaults.bool(forKey: "vnchkey.frequencyDisambiguation"))
         km.setAutoCapitalize(defaults.bool(forKey: "vnchkey.autoCapitalize"))
         km.setUserVietnameseWords(defaults.string(forKey: "vnchkey.userVietnameseWords") ?? "")
-        if let savedVnWords = defaults.string(forKey: "vnchkey.userVietnameseWords") {
-            km.setUserVietnameseWords(savedVnWords)
-        }
         km.setW2U(UInt32(defaults.integer(forKey: "vnchkey.w2u")))
         km.setIdleTimeout(UInt64(defaults.integer(forKey: "vnchkey.idleTimeout")))
         km.setQuickTelex(defaults.bool(forKey: "vnchkey.quick_telex"))
@@ -408,13 +405,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(NSMenuItem.separator())
 
-        // 5. Quản lý Gõ Tắt (Macros) & Từ Điển Cá Nhân (Custom Dictionary) - Kiểu xKey trực tiếp trên Menu
+        // 5. Quản lý Gõ Tắt (Macros) & Từ Điển Cá Nhân (Custom Dictionary) — gom thành 2 submenu cho gọn menu cấp 1
+        let macrosRootSubmenu = NSMenu()
         let macroToggleItem = NSMenuItem(title: "Bật Gõ Tắt (Macro)", action: #selector(toggleMacro(_:)), keyEquivalent: "")
         macroToggleItem.state = km.getMacroEnabled() ? .on : .off
-        menu.addItem(macroToggleItem)
+        macrosRootSubmenu.addItem(macroToggleItem)
 
         let addMacroItem = NSMenuItem(title: "➕ Thêm Gõ Tắt mới...", action: #selector(promptAddMacro), keyEquivalent: "m")
-        menu.addItem(addMacroItem)
+        macrosRootSubmenu.addItem(addMacroItem)
 
         let macrosList = km.readMacrosList()
         let macroSubmenu = NSMenu()
@@ -439,16 +437,19 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let macroListParent = NSMenuItem(title: "Danh sách Gõ Tắt (\(macrosList.count))", action: nil, keyEquivalent: "")
         macroListParent.submenu = macroSubmenu
-        menu.addItem(macroListParent)
+        macrosRootSubmenu.addItem(macroListParent)
 
-        menu.addItem(NSMenuItem.separator())
+        let macrosRootItem = NSMenuItem(title: "Gõ Tắt (Macros)", action: nil, keyEquivalent: "")
+        macrosRootItem.submenu = macrosRootSubmenu
+        menu.addItem(macrosRootItem)
 
+        let dictRootSubmenu = NSMenu()
         let dictToggleItem = NSMenuItem(title: "Bật Từ Điển Cá Nhân", action: #selector(toggleDictionary(_:)), keyEquivalent: "")
         dictToggleItem.state = km.getDictionaryEnabled() ? .on : .off
-        menu.addItem(dictToggleItem)
+        dictRootSubmenu.addItem(dictToggleItem)
 
         let addDictItem = NSMenuItem(title: "➕ Thêm từ mới vô Từ Điển...", action: #selector(promptAddDictionaryWord), keyEquivalent: "d")
-        menu.addItem(addDictItem)
+        dictRootSubmenu.addItem(addDictItem)
 
         let dictWords = km.readDictionaryWords()
         let dictSubmenu = NSMenu()
@@ -472,10 +473,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let dictListParent = NSMenuItem(title: "Danh sách Từ Điển Cá Nhân (\(dictWords.count))", action: nil, keyEquivalent: "")
         dictListParent.submenu = dictSubmenu
-        menu.addItem(dictListParent)
+        dictRootSubmenu.addItem(dictListParent)
 
+        dictRootSubmenu.addItem(NSMenuItem.separator())
         let reloadFilesItem = NSMenuItem(title: "Nạp lại Gõ Tắt & Từ Điển", action: #selector(reloadConfigFiles), keyEquivalent: "r")
-        menu.addItem(reloadFilesItem)
+        dictRootSubmenu.addItem(reloadFilesItem)
+
+        let dictRootItem = NSMenuItem(title: "Từ Điển Cá Nhân", action: nil, keyEquivalent: "")
+        dictRootItem.submenu = dictRootSubmenu
+        menu.addItem(dictRootItem)
 
         // Tự động học thói quen (Adaptive Habit Learning)
         let habitSubmenu = NSMenu()
