@@ -20,6 +20,7 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <fcntl.h>
 #include <filesystem>
 
@@ -97,15 +98,52 @@ static void updateSymbolCandidates(fcitx::InputContext* ic, void* ctx, const cha
 }
 
 static void launchVnchkeySettings() {
-    if (::access("/usr/bin/fcitx5-vnchkey-settings", X_OK) == 0) {
-        fcitx::startProcess({"/usr/bin/fcitx5-vnchkey-settings"});
-        return;
+    const char* candidates[] = {
+        "/usr/bin/fcitx5-vnchkey-settings",
+        "/usr/local/bin/fcitx5-vnchkey-settings",
+        nullptr,
+    };
+    std::string chosen;
+    for (int i = 0; candidates[i] != nullptr; ++i) {
+        if (::access(candidates[i], X_OK) == 0) {
+            chosen = candidates[i];
+            break;
+        }
     }
-    if (::access("/usr/local/bin/fcitx5-vnchkey-settings", X_OK) == 0) {
-        fcitx::startProcess({"/usr/local/bin/fcitx5-vnchkey-settings"});
-        return;
+    if (chosen.empty()) {
+        if (const char* home = std::getenv("HOME")) {
+            std::string local = std::string(home) + "/.local/bin/fcitx5-vnchkey-settings";
+            if (::access(local.c_str(), X_OK) == 0) {
+                chosen = local;
+            }
+        }
     }
-    fcitx::startProcess({"fcitx5-vnchkey-settings"});
+    if (chosen.empty()) {
+        chosen = "fcitx5-vnchkey-settings";
+    }
+
+    // Double-fork + setsid so the settings GUI detaches cleanly from the Fcitx5 daemon
+    // without blocking the input event loop or leaving zombies.
+    pid_t pid = ::fork();
+    if (pid == 0) {
+        ::setsid();
+        pid_t grand = ::fork();
+        if (grand == 0) {
+            // Re-open /dev/null for stdin so the child doesn't hold daemon pipes
+            int devnull = ::open("/dev/null", O_RDONLY);
+            if (devnull >= 0) {
+                ::dup2(devnull, STDIN_FILENO);
+                ::close(devnull);
+            }
+            char* const args[] = {const_cast<char*>(chosen.c_str()), nullptr};
+            ::execvp(chosen.c_str(), args);
+            ::_exit(127);
+        }
+        ::_exit(0);
+    } else if (pid > 0) {
+        int status = 0;
+        ::waitpid(pid, &status, 0);
+    }
 }
 
 VnchkeyEngine::VnchkeyEngine(fcitx::AddonManager* manager)
