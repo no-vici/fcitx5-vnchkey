@@ -1093,6 +1093,25 @@ impl SettingsApp {
                 .size(11.0)
                 .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
         );
+        ui.add_space(10.0);
+
+        ui.horizontal(|ui| {
+            ui.label("Giữ phím để gõ tạm Tiếng Anh (Hold-to-English):");
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let prev = self.config.hold_english_key.clone();
+                egui::ComboBox::from_id_salt("hold_english_key")
+                    .selected_text(&self.config.hold_english_key)
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut self.config.hold_english_key, "Off".to_string(), "Off (Tắt)");
+                        ui.selectable_value(&mut self.config.hold_english_key, "RightAlt".to_string(), "RightAlt");
+                        ui.selectable_value(&mut self.config.hold_english_key, "RightCtrl".to_string(), "RightCtrl");
+                        ui.selectable_value(&mut self.config.hold_english_key, "RightShift".to_string(), "RightShift");
+                    });
+                if self.config.hold_english_key != prev {
+                    let _ = ConfigManager::save_config(&self.config);
+                }
+            });
+        });
         ui.add_space(14.0);
 
         self.render_group_header(ui, "Experimental / Lab");

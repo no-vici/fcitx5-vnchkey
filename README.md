@@ -228,8 +228,9 @@ Kế thừa thuật toán từ điển tĩnh từ **GoNhanh**:
   - **Nhấn `Backspace` lần 2 liên tiếp**: Thu hồi toàn bộ cụm từ đã bung và phục hồi lại nguyên vẹn phím tắt gốc (`Việt Nam` $\to$ `vn`) để sửa hoặc giữ nguyên chữ `vn`.
 - **Tự động Hút Dấu Câu Sát Đuôi Macro (Smart Punctuation Snapping)**:
   - Sau khi bung macro bằng phím `Space` (`vn` + `Space` $\to$ `Việt Nam `), nếu bạn gõ ngay dấu câu (`,`, `.`, `;`, `:`, `!`, `?`, `)`, `]`, `}`, `>`), bộ gõ tự động "nuốt" khoảng trắng thừa phía trước để dấu câu bám sát vào từ (`Việt Nam,`), đúng chuẩn quy tắc trình bày văn bản.
-- **Biến Động Theo Múi Giờ Địa Phương (`$DATE`, `$TIME`, `$DATETIME`, `$CLIPBOARD`)**:
-  - Hỗ trợ chèn nhanh ngày giờ lấy từ đồng hồ hệ thống local của người dùng và nội dung Clipboard hiện tại.
+- **Biến Động Theo Múi Giờ Địa Phương (`$DATE`, `$TIME`, `$DATETIME`, `$CLIPBOARD`, `{clipboard}`, `{date:FORMAT}`, `{cursor}` / `$|`)**:
+  - Hỗ trợ chèn nhanh ngày giờ lấy từ đồng hồ hệ thống local của người dùng, định dạng tùy biến qua `{date:FORMAT}` (hỗ trợ `YYYY`/`MM`/`DD`/`HH`/`mm` hoặc `%Y`/`%m`/`%d`/`%H`/`%M`, ví dụ `{date:YYYY-MM-DD}`), và nội dung Clipboard hiện tại (`$CLIPBOARD` hoặc `{clipboard}`).
+  - **Đặt con trỏ tự động (`{cursor}` hoặc `$|`)**: chèn `{cursor}` (hoặc `$|`) vào mẫu macro để sau khi bung trên Linux/Fcitx5 con trỏ tự nhảy về đúng vị trí đó (ví dụ: `fn=fn {cursor}() {}`, `link=[{cursor}]({clipboard})`).
 - **Tương thích Đa Định Dạng (Universal Macro Sync)**:
   - Hỗ trợ đọc trực tiếp cả 3 ký tự phân cách `=`, `:`, `;` — cho phép nạp thẳng tệp gõ tắt từ **UniKey** (`ukmacro.txt`), **EVKey**, **Ngó Sen** mà không cần chỉnh sửa định dạng.
 - **Cơ chế Chống Lặp Vô Hạn (Infinite Loop Suppression)**:
