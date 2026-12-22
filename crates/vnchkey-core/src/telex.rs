@@ -87,14 +87,14 @@ impl TelexEngine {
                     if strip_tone(last) == target_char {
                         letters.pop();
                         letters.push(ch);
-                        return (letters.into_iter().collect(), true, true);
+                        return (letters.iter().collect(), true, true);
                     }
                 }
                 letters.push(target_char);
                 if current_tone > 0 && can_modify_syllable(&letters) {
                     rebalance_tone(&mut letters, current_tone, self.tone_style);
                 }
-                return (letters.into_iter().collect(), true, false);
+                return (letters.iter().collect(), true, false);
             }
         }
 
@@ -110,11 +110,11 @@ impl TelexEngine {
                     } else {
                         'đ'
                     };
-                    return (letters.into_iter().collect(), true, false);
+                    return (letters.iter().collect(), true, false);
                 } else if first == 'đ' || first == 'Đ' {
                     letters[0] = if first.is_uppercase() { 'D' } else { 'd' };
                     letters.push(ch);
-                    return (letters.into_iter().collect(), true, true);
+                    return (letters.iter().collect(), true, true);
                 }
             }
 
@@ -123,29 +123,29 @@ impl TelexEngine {
                 match w2u_mode {
                     W2UType::Disabled => {
                         letters.push(ch);
-                        return (letters.into_iter().collect(), false, false);
+                        return (letters.iter().collect(), false, false);
                     }
                     W2UType::NonStart => {
                         if !letters.is_empty() && is_valid_vietnamese_onset(&letters) {
                             letters.push(if is_upper { 'Ư' } else { 'ư' });
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         }
                         letters.push(ch);
-                        return (letters.into_iter().collect(), false, false);
+                        return (letters.iter().collect(), false, false);
                     }
                     W2UType::Always => {
                         if letters.is_empty() || is_valid_vietnamese_onset(&letters) {
                             letters.push(if is_upper { 'Ư' } else { 'ư' });
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         }
                         letters.push(ch);
-                        return (letters.into_iter().collect(), false, false);
+                        return (letters.iter().collect(), false, false);
                     }
                 }
             }
 
             letters.push(ch);
-            return (letters.into_iter().collect(), false, false);
+            return (letters.iter().collect(), false, false);
         }
 
         // 3. When at least one vowel is present, check if the syllable structure allows modification
@@ -163,11 +163,11 @@ impl TelexEngine {
                             apply_smart_uo_horn(&mut letters);
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
                         }
-                        return (letters.into_iter().collect(), true, false);
+                        return (letters.iter().collect(), true, false);
                     } else if first == 'đ' || first == 'Đ' {
                         letters[0] = if first.is_uppercase() { 'D' } else { 'd' };
                         letters.push(ch);
-                        return (letters.into_iter().collect(), true, true);
+                        return (letters.iter().collect(), true, true);
                     }
                 }
             }
@@ -189,19 +189,19 @@ impl TelexEngine {
                     if tone == 0 {
                         if current_tone > 0 {
                             rebalance_tone(&mut letters, 0, self.tone_style);
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         } else {
                             letters.push(ch);
-                            return (letters.into_iter().collect(), false, false);
+                            return (letters.iter().collect(), false, false);
                         }
                     } else if current_tone == tone {
                         // Pressing the same tone key again removes the tone and outputs literal key
                         rebalance_tone(&mut letters, 0, self.tone_style);
                         letters.push(ch);
-                        return (letters.into_iter().collect(), true, true);
+                        return (letters.iter().collect(), true, true);
                     } else {
                         // Adding or changing tone
-                        let mut test_letters = letters.clone();
+                        let mut test_letters = letters;
                         apply_smart_uo_horn(&mut test_letters);
                         let word_str: String = test_letters.iter().collect();
                         if let Some(parsed) = crate::syllable_parser::parse_syllable(&word_str) {
@@ -209,13 +209,13 @@ impl TelexEngine {
                             if !parsed.with_tone(new_tone).is_valid_in_progress() {
                                 // Phonetic violation (e.g. stop coda -c, -ch, -p, -t taking huyền, hỏi, ngã)
                                 letters.push(ch);
-                                return (letters.into_iter().collect(), false, false);
+                                return (letters.iter().collect(), false, false);
                             }
                         }
 
                         apply_smart_uo_horn(&mut letters);
                         rebalance_tone(&mut letters, tone, self.tone_style);
-                        return (letters.into_iter().collect(), true, false);
+                        return (letters.iter().collect(), true, false);
                     }
                 }
             }
@@ -239,7 +239,7 @@ impl TelexEngine {
                             letters[u_idx] = compose_vowel('u', 0, u_up);
                             letters[o_idx] = compose_vowel('ô', 0, o_up || ch.is_uppercase());
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         }
                     }
                 }
@@ -273,7 +273,7 @@ impl TelexEngine {
                         letters[idx] = compose_vowel(lower, 0, is_up);
                         letters.push(ch);
                         rebalance_tone(&mut letters, current_tone, self.tone_style);
-                        return (letters.into_iter().collect(), true, true);
+                        return (letters.iter().collect(), true, true);
                     } else {
                         // Prevent turning elongated vowels after horn vowels ư/ơ (e.g. 'uwfaaa' -> 'ừaaa', 'owfaaa' -> 'ờaaa', 'muwaaaa' -> 'mưaaaa')
                         // into circumflex â/ê when the syllable ALREADY has a horned vowel ('ư' or 'ơ').
@@ -285,7 +285,7 @@ impl TelexEngine {
                             // Promote plain or horn/breve vowel to circumflex
                             letters[idx] = compose_vowel(hat_base, 0, is_up || ch.is_uppercase());
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         }
                     }
                 }
@@ -317,11 +317,11 @@ impl TelexEngine {
                             letters[o_idx] = compose_vowel('o', 0, o_up);
                             letters.push(ch);
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, true);
+                            return (letters.iter().collect(), true, true);
                         } else {
                             letters[o_idx] = compose_vowel('ơ', 0, o_up);
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         }
                     }
 
@@ -338,21 +338,21 @@ impl TelexEngine {
                             // Policy 3B+ Semantic Saturation: on a completed syllable (e.g. 'dduowcjw' -> 'đượcw', 'thuowngfw' -> 'thườngw'),
                             // emit literal 'w' without stripping horn so Backspace restores 'được'/'thường'.
                             letters.push(ch);
-                            return (letters.into_iter().collect(), false, true);
+                            return (letters.iter().collect(), false, true);
                         }
                         // Toggle off: 'ươ' -> 'uo' + 'w'
                         letters[u_idx] = compose_vowel('u', 0, u_up);
                         letters[o_idx] = compose_vowel('o', 0, o_up);
                         letters.push(ch);
                         rebalance_tone(&mut letters, current_tone, self.tone_style);
-                        return (letters.into_iter().collect(), true, true);
+                        return (letters.iter().collect(), true, true);
                     } else {
                         // Promote to 'ươ' (keep 'Ư' if 'u' is initial char, or if 'o'/key is also uppercase)
                         let target_u_up = u_up && (u_idx == 0 || o_up || ch.is_uppercase());
                         letters[u_idx] = compose_vowel('ư', 0, target_u_up);
                         letters[o_idx] = compose_vowel('ơ', 0, o_up || ch.is_uppercase());
                         rebalance_tone(&mut letters, current_tone, self.tone_style);
-                        return (letters.into_iter().collect(), true, false);
+                        return (letters.iter().collect(), true, false);
                     }
                 }
 
@@ -367,16 +367,16 @@ impl TelexEngine {
                             .unwrap_or(false);
                         if !last_raw_is_w && current_tone > 0 && is_valid_vietnamese_syllable(word) {
                             letters.push(ch);
-                            return (letters.into_iter().collect(), false, true);
+                            return (letters.iter().collect(), false, true);
                         }
                         letters[u1_idx] = compose_vowel('u', 0, u1_up);
                         letters.push(ch);
                         rebalance_tone(&mut letters, current_tone, self.tone_style);
-                        return (letters.into_iter().collect(), true, true);
+                        return (letters.iter().collect(), true, true);
                     } else {
                         letters[u1_idx] = compose_vowel('ư', 0, u1_up);
                         rebalance_tone(&mut letters, current_tone, self.tone_style);
-                        return (letters.into_iter().collect(), true, false);
+                        return (letters.iter().collect(), true, false);
                     }
                 }
 
@@ -396,16 +396,16 @@ impl TelexEngine {
                                 && is_valid_vietnamese_syllable(word)
                             {
                                 letters.push(ch);
-                                return (letters.into_iter().collect(), false, true);
+                                return (letters.iter().collect(), false, true);
                             }
                             letters[u_idx] = compose_vowel('u', 0, u_up);
                             letters.push(ch);
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, true);
+                            return (letters.iter().collect(), true, true);
                         } else {
                             letters[u_idx] = compose_vowel('ư', 0, u_up);
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         }
                     }
                 }
@@ -437,7 +437,7 @@ impl TelexEngine {
                                     && is_valid_vietnamese_syllable(word)
                                 {
                                     letters.push(ch);
-                                    return (letters.into_iter().collect(), false, true);
+                                    return (letters.iter().collect(), false, true);
                                 }
                                 // Check if this 'ư' at the end of the word was created by standalone 'w'
                                 let raw_has_u = raw_strokes
@@ -446,17 +446,17 @@ impl TelexEngine {
                                 if fam == 'u' && idx + 1 == letters.len() && !raw_has_u {
                                     letters[idx] = if is_up { 'W' } else { 'w' };
                                     rebalance_tone(&mut letters, current_tone, self.tone_style);
-                                    return (letters.into_iter().collect(), true, true);
+                                    return (letters.iter().collect(), true, true);
                                 }
                                 // Otherwise revert to plain base and append 'w'
                                 letters[idx] = compose_vowel(fam, 0, is_up);
                                 letters.push(ch);
                                 rebalance_tone(&mut letters, current_tone, self.tone_style);
-                                return (letters.into_iter().collect(), true, true);
+                                return (letters.iter().collect(), true, true);
                             } else {
                                 letters[idx] = compose_vowel(target_base, 0, is_up);
                                 rebalance_tone(&mut letters, current_tone, self.tone_style);
-                                return (letters.into_iter().collect(), true, false);
+                                return (letters.iter().collect(), true, false);
                             }
                         }
                     }
@@ -470,7 +470,7 @@ impl TelexEngine {
                 {
                     letters.push(if ch.is_uppercase() { 'Ư' } else { 'ư' });
                     rebalance_tone(&mut letters, current_tone, self.tone_style);
-                    return (letters.into_iter().collect(), true, false);
+                    return (letters.iter().collect(), true, false);
                 }
             }
         }
@@ -493,11 +493,11 @@ impl TelexEngine {
                 letters.pop();
                 letters.push(ch);
                 rebalance_tone(&mut letters, pre_tone, self.tone_style);
-                return (letters.into_iter().collect(), true, false);
+                return (letters.iter().collect(), true, false);
             }
         }
 
-        let mut fallback = letters.clone();
+        let mut fallback = letters;
         fallback.push(ch);
 
         let is_repeated_vowel_elongation = letters.len() >= 2
@@ -523,11 +523,11 @@ impl TelexEngine {
             }
             changed |= letters != fallback;
             if changed {
-                return (letters.into_iter().collect(), true, false);
+                return (letters.iter().collect(), true, false);
             }
         }
 
-        (letters.into_iter().collect(), false, false)
+        (letters.iter().collect(), false, false)
     }
 
     /// Transforms raw strokes using Telex rules.

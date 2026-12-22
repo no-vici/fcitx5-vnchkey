@@ -10,9 +10,11 @@ use std::fs;
 use std::path::Path;
 use std::process;
 
+type PatternPair = (fn(&str, &str) -> String, fn(&str, &str) -> String);
+
 struct ReplacementRule {
     file_path: &'static str,
-    patterns: Vec<(fn(&str, &str) -> String, fn(&str, &str) -> String)>,
+    patterns: Vec<PatternPair>,
 }
 
 fn main() {
@@ -342,10 +344,9 @@ fn regex_lite_replace(haystack: &str, pattern: &str, replacement: &str, max_repl
     if pattern.starts_with("printf") {
         let mut result = String::new();
         for line in haystack.lines() {
-            if pattern.contains("%s") && line.contains("printf \"") && line.contains("%s") {
-                let indent = &line[..line.len() - line.trim_start().len()];
-                result.push_str(&format!("{}{}\n", indent, replacement));
-            } else if !pattern.contains("%s") && line.contains("printf \"") && line.contains(".r1\"") {
+            if (pattern.contains("%s") && line.contains("printf \"") && line.contains("%s"))
+                || (!pattern.contains("%s") && line.contains("printf \"") && line.contains(".r1\""))
+            {
                 let indent = &line[..line.len() - line.trim_start().len()];
                 result.push_str(&format!("{}{}\n", indent, replacement));
             } else {

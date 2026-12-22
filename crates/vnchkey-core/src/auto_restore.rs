@@ -268,6 +268,7 @@ impl EnglishAutoRestore {
     }
 
     /// Extended `should_restore` with explicit toggles for acronym bypass, collision preference, and frequency disambiguation.
+    #[allow(clippy::too_many_arguments)]
     pub fn should_restore_with_options(
         &self,
         raw_strokes: &str,

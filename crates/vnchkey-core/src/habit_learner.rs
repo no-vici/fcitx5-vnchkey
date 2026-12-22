@@ -341,7 +341,6 @@ impl HabitLearner {
                 line,
                 self.max_log_bytes,
             ));
-            return;
         }
 
         #[cfg(test)]

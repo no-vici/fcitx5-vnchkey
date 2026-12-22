@@ -1,3 +1,4 @@
+#![allow(clippy::field_reassign_with_default)]
     use super::*;
 
     fn type_word(engine: &mut Engine, word: &str) -> String {

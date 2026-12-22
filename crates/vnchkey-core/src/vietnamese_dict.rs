@@ -31,7 +31,7 @@ fn dict_contains(word: &str) -> bool {
     bloom_might_contain(word) && VIETNAMESE_WORDS_SORTED.binary_search(&word).is_ok()
 }
 
-/// Space-separated built-in Vietnamese syllables (~6,717 standard words + regional Southern words).
+// Space-separated built-in Vietnamese syllables (~6,717 standard words + regional Southern words).
 
 /// Single Vietnamese vowels and standalone characters.
 pub const ALL_VIETNAMESE_SINGLE_VOWELS: &[&str] = &[

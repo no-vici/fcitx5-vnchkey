@@ -1359,6 +1359,7 @@ impl Engine {
         let start = len - count;
         let mut extra_bs = 0;
         let mut prefix = String::new();
+        #[allow(clippy::needless_range_loop)]
         for idx in start..len {
             let entry = &mut self.reopen_history[idx];
             extra_bs += entry.current_word.chars().count() + 1; // +1 for trailing space

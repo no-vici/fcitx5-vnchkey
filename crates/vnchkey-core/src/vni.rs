@@ -61,14 +61,14 @@ impl VniEngine {
                     if strip_tone(last) == target_char {
                         letters.pop();
                         letters.push(ch);
-                        return (letters.into_iter().collect(), true, true);
+                        return (letters.iter().collect(), true, true);
                     }
                 }
                 letters.push(target_char);
                 if current_tone > 0 && can_modify_syllable(&letters) {
                     rebalance_tone(&mut letters, current_tone, self.tone_style);
                 }
-                return (letters.into_iter().collect(), true, false);
+                return (letters.iter().collect(), true, false);
             }
         }
 
@@ -80,15 +80,15 @@ impl VniEngine {
                 let first = letters[0];
                 if first == 'd' || first == 'D' {
                     letters[0] = if first.is_uppercase() { 'Đ' } else { 'đ' };
-                    return (letters.into_iter().collect(), true, false);
+                    return (letters.iter().collect(), true, false);
                 } else if first == 'đ' || first == 'Đ' {
                     letters[0] = if first.is_uppercase() { 'D' } else { 'd' };
                     letters.push('9');
-                    return (letters.into_iter().collect(), true, true);
+                    return (letters.iter().collect(), true, true);
                 }
             }
             letters.push(ch);
-            return (letters.into_iter().collect(), false, false);
+            return (letters.iter().collect(), false, false);
         }
 
         // 3. Digit modifiers when at least one vowel is present
@@ -100,19 +100,19 @@ impl VniEngine {
                         if tone == 0 {
                             if current_tone > 0 {
                                 rebalance_tone(&mut letters, 0, self.tone_style);
-                                return (letters.into_iter().collect(), true, false);
+                                return (letters.iter().collect(), true, false);
                             } else {
                                 letters.push(ch);
-                                return (letters.into_iter().collect(), false, false);
+                                return (letters.iter().collect(), false, false);
                             }
                         } else if current_tone == tone {
                             // Pressing the same tone number again removes the tone and outputs the digit
                             rebalance_tone(&mut letters, 0, self.tone_style);
                             letters.push(ch);
-                            return (letters.into_iter().collect(), true, true);
+                            return (letters.iter().collect(), true, true);
                         } else {
                             // Apply or change tone
-                            let mut test_letters = letters.clone();
+                            let mut test_letters = letters;
                             apply_smart_uo_horn(&mut test_letters);
                             let word_str: String = test_letters.iter().collect();
                             if let Some(parsed) = crate::syllable_parser::parse_syllable(&word_str) {
@@ -120,13 +120,13 @@ impl VniEngine {
                                 if !parsed.with_tone(new_tone).is_valid_in_progress() {
                                     // Phonetic violation (e.g. stop coda -c, -ch, -p, -t taking huyền, hỏi, ngã)
                                     letters.push(ch);
-                                    return (letters.into_iter().collect(), false, false);
+                                    return (letters.iter().collect(), false, false);
                                 }
                             }
 
                             apply_smart_uo_horn(&mut letters);
                             rebalance_tone(&mut letters, tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         }
                     }
                 }
@@ -139,7 +139,7 @@ impl VniEngine {
                             letters[u_idx] = compose_vowel('u', 0, u_up);
                             letters[o_idx] = compose_vowel('ô', 0, o_up);
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         }
                     }
 
@@ -158,12 +158,12 @@ impl VniEngine {
                                     letters[idx] = compose_vowel(fam, 0, is_up);
                                     letters.push('6');
                                     rebalance_tone(&mut letters, current_tone, self.tone_style);
-                                    return (letters.into_iter().collect(), true, true);
+                                    return (letters.iter().collect(), true, true);
                                 } else {
                                     // Promote to circumflex (preserving tone via rebalance_tone)
                                     letters[idx] = compose_vowel(hat_base, 0, is_up);
                                     rebalance_tone(&mut letters, current_tone, self.tone_style);
-                                    return (letters.into_iter().collect(), true, false);
+                                    return (letters.iter().collect(), true, false);
                                 }
                             }
                         }
@@ -194,11 +194,11 @@ impl VniEngine {
                                 letters[o_idx] = compose_vowel('o', 0, o_up);
                                 letters.push('7');
                                 rebalance_tone(&mut letters, current_tone, self.tone_style);
-                                return (letters.into_iter().collect(), true, true);
+                                return (letters.iter().collect(), true, true);
                             } else {
                                 letters[o_idx] = compose_vowel('ơ', 0, o_up);
                                 rebalance_tone(&mut letters, current_tone, self.tone_style);
-                                return (letters.into_iter().collect(), true, false);
+                                return (letters.iter().collect(), true, false);
                             }
                         }
 
@@ -207,14 +207,14 @@ impl VniEngine {
                             letters[o_idx] = compose_vowel('o', 0, o_up);
                             letters.push('7');
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, true);
+                            return (letters.iter().collect(), true, true);
                         } else {
                             // Promote to 'ươ' (harmonize casing: 'Ư' only if 'o' is also uppercase)
                             let target_u_up = u_up && (u_idx == 0 || o_up);
                             letters[u_idx] = compose_vowel('ư', 0, target_u_up);
                             letters[o_idx] = compose_vowel('ơ', 0, o_up);
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         }
                     }
 
@@ -225,11 +225,11 @@ impl VniEngine {
                             letters[u1_idx] = compose_vowel('u', 0, u1_up);
                             letters.push('7');
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, true);
+                            return (letters.iter().collect(), true, true);
                         } else {
                             letters[u1_idx] = compose_vowel('ư', 0, u1_up);
                             rebalance_tone(&mut letters, current_tone, self.tone_style);
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         }
                     }
 
@@ -246,11 +246,11 @@ impl VniEngine {
                                     letters[idx] = compose_vowel(fam, 0, is_up);
                                     letters.push('7');
                                     rebalance_tone(&mut letters, current_tone, self.tone_style);
-                                    return (letters.into_iter().collect(), true, true);
+                                    return (letters.iter().collect(), true, true);
                                 } else {
                                     letters[idx] = compose_vowel(horn_base, 0, is_up);
                                     rebalance_tone(&mut letters, current_tone, self.tone_style);
-                                    return (letters.into_iter().collect(), true, false);
+                                    return (letters.iter().collect(), true, false);
                                 }
                             }
                         }
@@ -265,11 +265,11 @@ impl VniEngine {
                                     letters[idx] = compose_vowel('a', 0, is_up);
                                     letters.push('8');
                                     rebalance_tone(&mut letters, current_tone, self.tone_style);
-                                    return (letters.into_iter().collect(), true, true);
+                                    return (letters.iter().collect(), true, true);
                                 } else {
                                     letters[idx] = compose_vowel('ă', 0, is_up);
                                     rebalance_tone(&mut letters, current_tone, self.tone_style);
-                                    return (letters.into_iter().collect(), true, false);
+                                    return (letters.iter().collect(), true, false);
                                 }
                             }
                         }
@@ -284,11 +284,11 @@ impl VniEngine {
                                 apply_smart_uo_horn(&mut letters);
                                 rebalance_tone(&mut letters, current_tone, self.tone_style);
                             }
-                            return (letters.into_iter().collect(), true, false);
+                            return (letters.iter().collect(), true, false);
                         } else if first == 'đ' || first == 'Đ' {
                             letters[0] = if first.is_uppercase() { 'D' } else { 'd' };
                             letters.push('9');
-                            return (letters.into_iter().collect(), true, true);
+                            return (letters.iter().collect(), true, true);
                         }
                     }
                 }
@@ -297,7 +297,7 @@ impl VniEngine {
         }
 
         // 4. Normal character append (vowel or consonant)
-        let mut fallback = letters.clone();
+        let mut fallback = letters;
         fallback.push(ch);
 
         letters.push(ch);
@@ -311,11 +311,11 @@ impl VniEngine {
             }
             changed |= letters != fallback;
             if changed {
-                return (letters.into_iter().collect(), true, false);
+                return (letters.iter().collect(), true, false);
             }
         }
 
-        (letters.into_iter().collect(), false, false)
+        (letters.iter().collect(), false, false)
     }
 
     /// Transforms raw strokes using VNI rules.
