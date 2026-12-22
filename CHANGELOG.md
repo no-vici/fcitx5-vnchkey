@@ -4,6 +4,24 @@ Tất cả những thay đổi nổi bật của dự án **vnchKey** (**fcitx5-
 
 ---
 
+## [Unreleased] - 2026-12-23
+
+### 🚀 Tính Năng Mới (Fcitx5 Linux & Macro)
+- **Tự Động Chuyển Sang `Preedit` Khi Lỗi `surroundingText` (`checkDirectHealth`)**:
+  - Theo dõi số lần `surroundingText` lệch so với từ đang soạn trong cửa sổ 60 giây. Sau 3 lần lệch liên tiếp, tự động lưu rule `Preedit` riêng cho ứng dụng đó (`app_output_modes_`) mà không ghi đè cấu hình toàn cục.
+- **Snapshot Chẩn Đoán Thời Gian Thực (`publishStatus`)**:
+  - Ghi nhẹ trạng thái ra `~/.config/fcitx5/conf/vnchkey-status.json` (chỉ khi thay đổi hoặc tối đa mỗi 5 giây) để theo dõi `program`, `mode`, `reason`, `surrounding_valid`, `recent_mismatches`, `last_learned`.
+- **Atomic `Space` Commit Cho Candidate List**:
+  - Khi danh sách gợi ý symbol/emoji đang mở và nhấn `Space`, reset buffer và commit `symbol + ' '` trong một lần `commitString` duy nhất.
+- **Typing Trace In-Memory (`TypingTrace` & Nút Lưu Trong `Inspector`)**:
+  - Ring-buffer tối đa 200 sự kiện phím trong RAM (mặc định tắt, tự che `Password`/`Sensitive` thành `key=hidden`). Nối checkbox bật/tắt và nút **Lưu Trace ngay** trong tab **Inspector** của `vnchkey-settings` qua trigger file `~/.config/fcitx5/conf/vnchkey-save-trace.trigger`.
+- **Macro Động Nâng Cao (`{clipboard}`, `{date:FORMAT}`, `{cursor}` / `$|`)**:
+  - Hỗ trợ thêm alias `{clipboard}` và `{date:FORMAT}` (`YYYY`/`MM`/`DD`/`HH`/`mm` và `%Y`/`%m`/`%d`/`%H`/`%M`) trong `vnchkey-core/src/macros.rs`, cùng tự động đặt con trỏ tại vị trí `{cursor}` hoặc `$|` trên Fcitx5 addon.
+- **Hold-to-English (`HoldEnglishKey`)**:
+  - Hỗ trợ cấu hình `Off` / `RightAlt` / `RightCtrl` / `RightShift` để giữ phím gõ tạm tiếng Anh và thả ra quay về tiếng Việt.
+
+---
+
 ## [0.5.0] - 2026-12-01
 
 ### 🚀 Tính Năng Mới & Kiến Trúc

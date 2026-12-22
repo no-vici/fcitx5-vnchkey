@@ -106,9 +106,9 @@ pub fn resolve_dynamic_tokens(text: &str) -> String {
     resolve_dynamic_tokens_with_clipboard(text, "")
 }
 
-/// Resolves dynamic variables including `$ISO_DATE`, `$WEEKDAY`, and `$CLIPBOARD`.
+/// Resolves dynamic variables including `$ISO_DATE`, `$WEEKDAY`, `$CLIPBOARD`, `{clipboard}`, and `{date:FORMAT}`.
 pub fn resolve_dynamic_tokens_with_clipboard(text: &str, clipboard: &str) -> String {
-    if !text.contains('$') {
+    if !text.contains('$') && !text.contains('{') {
         return text.to_string();
     }
     let (year, month, day, hour, min, weekday_idx) = get_local_datetime_full();
@@ -134,7 +134,8 @@ pub fn resolve_dynamic_tokens_with_clipboard(text: &str, clipboard: &str) -> Str
     } else {
         std::borrow::Cow::Borrowed(clipboard)
     };
-    text.replace("$DATETIME", &now_str)
+    let mut out = text
+        .replace("$DATETIME", &now_str)
         .replace("$NOW", &now_str)
         .replace("$ISO_DATE", &iso_date_str)
         .replace("$VN_DATE", &vn_date_str)
@@ -143,6 +144,40 @@ pub fn resolve_dynamic_tokens_with_clipboard(text: &str, clipboard: &str) -> Str
         .replace("$YEAR", &year_str)
         .replace("$WEEKDAY", weekday_str)
         .replace("$CLIPBOARD", &safe_clipboard)
+        .replace("{clipboard}", &safe_clipboard);
+
+    // Resolve {date:FORMAT} tokens (supports YYYY/MM/DD/HH/mm and %Y/%m/%d/%H/%M)
+    if out.contains("{date:") {
+        let mut resolved = String::with_capacity(out.len());
+        let mut rest = out.as_str();
+        while let Some(start) = rest.find("{date:") {
+            resolved.push_str(&rest[..start]);
+            let after_prefix = &rest[start + 6..];
+            if let Some(end) = after_prefix.find('}') {
+                let fmt = &after_prefix[..end];
+                let formatted = fmt
+                    .replace("YYYY", &format!("{:04}", year))
+                    .replace("MM", &format!("{:02}", month))
+                    .replace("DD", &format!("{:02}", day))
+                    .replace("HH", &format!("{:02}", hour))
+                    .replace("mm", &format!("{:02}", min))
+                    .replace("%Y", &format!("{:04}", year))
+                    .replace("%m", &format!("{:02}", month))
+                    .replace("%d", &format!("{:02}", day))
+                    .replace("%H", &format!("{:02}", hour))
+                    .replace("%M", &format!("{:02}", min));
+                resolved.push_str(&formatted);
+                rest = &after_prefix[end + 1..];
+            } else {
+                resolved.push_str("{date:");
+                rest = after_prefix;
+            }
+        }
+        resolved.push_str(rest);
+        out = resolved;
+    }
+
+    out
 }
 
 /// Retrieves the system's local date, time, and weekday (0 = Sunday .. 6 = Saturday).

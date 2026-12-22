@@ -174,6 +174,10 @@ private:
     std::vector<std::string> trace_ring_;
     static constexpr size_t kMaxTraceEntries = 200;
 
+    // Hold-to-English modifier (inspired by MS Key: Off / RightAlt / RightCtrl / RightShift)
+    std::string config_hold_english_key_ = "Off";
+    bool hold_english_active_ = false;
+
     bool config_auto_restore_ = true;
     bool config_macro_ = true;
     bool config_spell_check_ = true;

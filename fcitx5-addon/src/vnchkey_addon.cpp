@@ -1177,6 +1177,11 @@ void VnchkeyEngine::loadConfig() {
                 config_macro_preview_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
             } else if (line.rfind("TypingTrace=", 0) == 0 || line.rfind("typing_trace=", 0) == 0) {
                 trace_enabled_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
+            } else if (line.rfind("HoldEnglishKey=", 0) == 0 || line.rfind("hold_english_key=", 0) == 0) {
+                auto eq = line.find('=');
+                if (eq != std::string::npos) {
+                    config_hold_english_key_ = line.substr(eq + 1);
+                }
             } else if (line.rfind("DebugLogging=", 0) == 0 || line.rfind("debug_logging=", 0) == 0) {
                 config_debug_logging_ = (line.find("True") != std::string::npos || line.find("true") != std::string::npos);
             } else if (line.rfind("DebugLogPath=", 0) == 0 || line.rfind("debug_log_path=", 0) == 0) {
@@ -1386,6 +1391,7 @@ void VnchkeyEngine::saveConfig() {
         out << "MacroPreview=" << (config_macro_preview_ ? "True" : "False") << "\n";
         out << "DebugLogging=" << (config_debug_logging_ ? "True" : "False") << "\n";
         out << "TypingTrace=" << (trace_enabled_ ? "True" : "False") << "\n";
+        out << "HoldEnglishKey=" << config_hold_english_key_ << "\n";
         out << "DebugLogPath=" << config_debug_log_path_ << "\n";
         out << "LearnTypingHabits=" << (config_learn_typing_habits_ ? "True" : "False") << "\n";
         out << "HabitPromoteThreshold=" << config_habit_promote_threshold_ << "\n";
@@ -1440,6 +1446,25 @@ void VnchkeyEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEve
             void* prev_ctx = getContext(last_focus_out_entry_);
             if (prev_ctx) fcitx5_vnchkey_reset(prev_ctx);
             last_focus_out_prog_.clear();
+        }
+    }
+
+    if (config_hold_english_key_ != "Off" && !config_hold_english_key_.empty()) {
+        const auto rawSym = keyEvent.rawKey().sym();
+        const bool isHoldKey =
+            (config_hold_english_key_ == "RightAlt" && rawSym == FcitxKey_Alt_R) ||
+            (config_hold_english_key_ == "RightCtrl" && rawSym == FcitxKey_Control_R) ||
+            (config_hold_english_key_ == "RightShift" && rawSym == FcitxKey_Shift_R);
+        if (isHoldKey) {
+            hold_english_active_ = !keyEvent.isRelease();
+            if (hold_english_active_) {
+                fcitx5_vnchkey_reset(ctx);
+            }
+            return;
+        }
+        if (hold_english_active_) {
+            fcitx5_vnchkey_reset(ctx);
+            return;
         }
     }
 
@@ -2263,7 +2288,32 @@ void VnchkeyEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEve
         } else {
             if (consumed) {
                 if (out_commit && out_commit[0] != '\0') {
-                    ic->commitString(out_commit);
+                    std::string text(out_commit);
+                    size_t move_left = 0;
+                    const size_t pos_cursor = text.find("{cursor}");
+                    const size_t pos_pipe = text.find("$|");
+                    size_t marker_pos = std::string::npos;
+                    size_t marker_len = 0;
+                    if (pos_cursor != std::string::npos && (pos_pipe == std::string::npos || pos_cursor <= pos_pipe)) {
+                        marker_pos = pos_cursor;
+                        marker_len = 8; // strlen("{cursor}")
+                    } else if (pos_pipe != std::string::npos) {
+                        marker_pos = pos_pipe;
+                        marker_len = 2; // strlen("$|")
+                    }
+                    if (marker_pos != std::string::npos) {
+                        const std::string after = text.substr(marker_pos + marker_len);
+                        move_left = utf8CharCount(after);
+                        text.erase(marker_pos, marker_len);
+                    }
+                    ic->commitString(text);
+                    if (move_left > 0) {
+                        is_forwarding_ = true;
+                        for (size_t i = 0; i < move_left; ++i) {
+                            ic->forwardKey(fcitx::Key(FcitxKey_Left));
+                        }
+                        is_forwarding_ = false;
+                    }
                 }
                 keyEvent.filterAndAccept();
             }
@@ -2308,7 +2358,32 @@ void VnchkeyEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEve
                 }
 
                 if (out_commit && out_commit[0] != '\0') {
-                    ic->commitString(out_commit);
+                    std::string text(out_commit);
+                    size_t move_left = 0;
+                    const size_t pos_cursor = text.find("{cursor}");
+                    const size_t pos_pipe = text.find("$|");
+                    size_t marker_pos = std::string::npos;
+                    size_t marker_len = 0;
+                    if (pos_cursor != std::string::npos && (pos_pipe == std::string::npos || pos_cursor <= pos_pipe)) {
+                        marker_pos = pos_cursor;
+                        marker_len = 8; // strlen("{cursor}")
+                    } else if (pos_pipe != std::string::npos) {
+                        marker_pos = pos_pipe;
+                        marker_len = 2; // strlen("$|")
+                    }
+                    if (marker_pos != std::string::npos) {
+                        const std::string after = text.substr(marker_pos + marker_len);
+                        move_left = utf8CharCount(after);
+                        text.erase(marker_pos, marker_len);
+                    }
+                    ic->commitString(text);
+                    if (move_left > 0) {
+                        is_forwarding_ = true;
+                        for (size_t i = 0; i < move_left; ++i) {
+                            ic->forwardKey(fcitx::Key(FcitxKey_Left));
+                        }
+                        is_forwarding_ = false;
+                    }
                 }
             }
 
