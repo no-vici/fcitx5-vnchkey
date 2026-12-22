@@ -19,6 +19,8 @@ Tất cả những thay đổi nổi bật của dự án **vnchKey** (**fcitx5-
   - Hỗ trợ thêm alias `{clipboard}` và `{date:FORMAT}` (`YYYY`/`MM`/`DD`/`HH`/`mm` và `%Y`/`%m`/`%d`/`%H`/`%M`) trong `vnchkey-core/src/macros.rs`, cùng tự động đặt con trỏ tại vị trí `{cursor}` hoặc `$|` trên Fcitx5 addon.
 - **Hold-to-English (`HoldEnglishKey`)**:
   - Hỗ trợ cấu hình `Off` / `RightAlt` / `RightCtrl` / `RightShift` để giữ phím gõ tạm tiếng Anh và thả ra quay về tiếng Việt.
+- **Smart Code Bypass (`is_smart_code_token`)**:
+  - Mở rộng `developer_mode` để tự động giữ nguyên không bỏ dấu cho URL, email, file path, CLI flag và chuỗi alphanumeric (kèm guard `!has_digits` bảo vệ VNI).
 
 ---
 

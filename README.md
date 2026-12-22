@@ -377,6 +377,15 @@ Bổ sung nhóm tính năng tùy chọn, tất cả **mặc định TẮT** đ�
 - **Gợi Ý Macro Inline (`MacroPreview`)**:
   - Khi bật, hiển thị gợi ý expansion trong lúc gõ trigger macro để người dùng xác nhận trước khi bung.
   - Cấu hình: `MacroPreview=True/False`.
+- **Tự Động Chuyển `Preedit` & Chẩn Đoán Trực Tiếp (`checkDirectHealth`, `publishStatus`)**:
+  - Trên Linux/Fcitx5, nếu `surroundingText` lệch so với từ đang soạn **3 lần trong 60 giây**, addon tự động lưu rule `Preedit` riêng cho ứng dụng đó (không ghi đè chế độ mặc định toàn cục).
+  - Snapshot trạng thái được ghi nhẹ vào `~/.config/fcitx5/conf/vnchkey-status.json` (`program`, `mode`, `reason`, `surrounding_valid`, `recent_mismatches`, `last_learned`) khi có thay đổi hoặc tối đa mỗi 5 giây.
+- **Typing Trace In-Memory (`TypingTrace`)**:
+  - Lưu vòng 200 sự kiện phím gần nhất trong RAM (mặc định tắt, tự che ô mật khẩu/nhạy cảm thành `key=hidden`). Bật và nhấn **Lưu Trace ngay** trong tab **Inspector** của `vnchkey-settings` để xuất ra `~/.config/fcitx5/vnchkey-traces/trace-<timestamp>.log`.
+- **Hold-to-English (`HoldEnglishKey`)**:
+  - Chọn phím modifier (`Off` / `RightAlt` / `RightCtrl` / `RightShift`) trong tab **Typing** để giữ phím gõ tạm tiếng Anh và thả ra tự quay về tiếng Việt.
+- **Smart Code Bypass (`is_smart_code_token`)**:
+  - Khi bật **Developer Mode**, tự động giữ nguyên tiếng Anh cho URL (`http://`, `https://`, `ftp://`, `www.`), email (`@` + `.`), đường dẫn file / cờ CLI (`/`, `\`, `./`, `../`, `--`), và chuỗi chữ+số (có guard `!has_digits` để không ảnh hưởng cách bỏ dấu VNI).
 
 ---
 
