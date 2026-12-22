@@ -1976,7 +1976,22 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
     }
 
     unsafe fn emit_output(backspaces: usize, commit_text: &str, allow_omnibox_cleanup: bool) {
-        let utf16: Vec<u16> = commit_text.encode_utf16().collect();
+        let (cleaned_text, move_left_count) = if let Some(pos) = commit_text.find("{cursor}") {
+            let mut s = String::with_capacity(commit_text.len());
+            s.push_str(&commit_text[..pos]);
+            let after = &commit_text[pos + "{cursor}".len()..];
+            s.push_str(after);
+            (std::borrow::Cow::Owned(s), after.chars().count())
+        } else if let Some(pos) = commit_text.find("$|") {
+            let mut s = String::with_capacity(commit_text.len());
+            s.push_str(&commit_text[..pos]);
+            let after = &commit_text[pos + "$|".len()..];
+            s.push_str(after);
+            (std::borrow::Cow::Owned(s), after.chars().count())
+        } else {
+            (std::borrow::Cow::Borrowed(commit_text), 0)
+        };
+        let utf16: Vec<u16> = cleaned_text.encode_utf16().collect();
         if backspaces == 0 && utf16.is_empty() {
             return;
         }
@@ -2065,6 +2080,43 @@ Start-Process -FilePath $batch -WindowStyle Hidden;
             SendInput(
                 char_inputs.len() as u32,
                 char_inputs.as_ptr(),
+                size_of::<INPUT>() as i32,
+            );
+        }
+
+        // Stage 3: Move caret left to {cursor} / $| marker if present
+        if move_left_count > 0 {
+            std::thread::yield_now();
+            let mut left_inputs: Vec<INPUT> = Vec::with_capacity(move_left_count * 2);
+            for _ in 0..move_left_count {
+                left_inputs.push(INPUT {
+                    r#type: INPUT_KEYBOARD,
+                    Anonymous: INPUT_0 {
+                        ki: KEYBDINPUT {
+                            wVk: 0x25, // VK_LEFT
+                            wScan: 0x4B,
+                            dwFlags: KEYEVENTF_EXTENDEDKEY,
+                            time: 0,
+                            dwExtraInfo: VNCHARKEY_INJECTED_TAG,
+                        },
+                    },
+                });
+                left_inputs.push(INPUT {
+                    r#type: INPUT_KEYBOARD,
+                    Anonymous: INPUT_0 {
+                        ki: KEYBDINPUT {
+                            wVk: 0x25, // VK_LEFT
+                            wScan: 0x4B,
+                            dwFlags: KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP,
+                            time: 0,
+                            dwExtraInfo: VNCHARKEY_INJECTED_TAG,
+                        },
+                    },
+                });
+            }
+            SendInput(
+                left_inputs.len() as u32,
+                left_inputs.as_ptr(),
                 size_of::<INPUT>() as i32,
             );
         }

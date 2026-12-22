@@ -1206,9 +1206,25 @@ public class KeyTapManager {
             }
         }
 
-        // 2. Chèn chuỗi commit mới
+        // 2. Chèn chuỗi commit mới (hỗ trợ đặt con trỏ tại {cursor} hoặc $|)
         if !commitStr.isEmpty {
-            postUnicodeString(src: src, string: commitStr)
+            var textToInsert = commitStr
+            var moveLeftCount = 0
+            if let range = textToInsert.range(of: "{cursor}") {
+                moveLeftCount = textToInsert[range.upperBound...].count
+                textToInsert.removeSubrange(range)
+            } else if let range = textToInsert.range(of: "$|") {
+                moveLeftCount = textToInsert[range.upperBound...].count
+                textToInsert.removeSubrange(range)
+            }
+            if !textToInsert.isEmpty {
+                postUnicodeString(src: src, string: textToInsert)
+            }
+            if moveLeftCount > 0 {
+                for _ in 0..<moveLeftCount {
+                    postVirtualKey(src: src, keyCode: 123) // 123 = macOS Left Arrow
+                }
+            }
         }
     }
 
