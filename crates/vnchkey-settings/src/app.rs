@@ -2849,6 +2849,32 @@ impl SettingsApp {
                 }
             });
         });
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            if ui
+                .checkbox(
+                    &mut self.config.typing_trace,
+                    "Typing Trace in-memory (200 phím gần nhất, tự che ô mật khẩu)",
+                )
+                .changed()
+            {
+                let _ = ConfigManager::save_config(&self.config);
+            }
+            if ui.button("Lưu Trace ngay").clicked() {
+                if let Some(home) = std::env::var_os("HOME") {
+                    let trigger = std::path::PathBuf::from(home)
+                        .join(".config/fcitx5/conf/vnchkey-save-trace.trigger");
+                    if let Some(parent) = trigger.parent() {
+                        let _ = std::fs::create_dir_all(parent);
+                    }
+                    let _ = std::fs::write(&trigger, b"1");
+                    self.status_message = Some((
+                        "Đã gửi yêu cầu lưu Trace vào ~/.config/fcitx5/vnchkey-traces/ (sẽ lưu ở lần gõ phím hoặc reload kế tiếp)".to_string(),
+                        false,
+                    ));
+                }
+            }
+        });
         ui.add_space(6.0);
 
         let avail_w = ui.available_width();

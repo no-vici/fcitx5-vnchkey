@@ -65,6 +65,7 @@ pub struct VnchkeyConfig {
     pub backspace_by_syllable: bool,
     #[serde(default)]
     pub debug_logging: bool,
+    pub typing_trace: bool,
     #[serde(default)]
     pub debug_log_path: String,
     #[serde(default)]
@@ -126,6 +127,7 @@ impl Default for VnchkeyConfig {
             auto_capitalize: false,
             backspace_by_syllable: false,
             debug_logging: false,
+            typing_trace: false,
             debug_log_path: String::new(),
             macro_preview: false,
             user_vietnamese_words: vec![],
@@ -324,6 +326,7 @@ impl ConfigManager {
         if let Some(v) = map.get("AutoSpaceAfterPunctuation") { cfg.auto_space_after_punctuation = v.eq_ignore_ascii_case("true"); }
         if let Some(v) = map.get("BackspaceBySyllable") { cfg.backspace_by_syllable = v.eq_ignore_ascii_case("true"); }
         if let Some(v) = map.get("DebugLogging") { cfg.debug_logging = v.eq_ignore_ascii_case("true"); }
+        if let Some(v) = map.get("TypingTrace") { cfg.typing_trace = v.eq_ignore_ascii_case("true"); }
         if let Some(v) = map.get("DebugLogPath") { cfg.debug_log_path = v.trim().to_string(); }
         if let Some(v) = map.get("MacroPreview") { cfg.macro_preview = v.eq_ignore_ascii_case("true"); }
         if let Some(v) = map.get("UserVietnameseWords") {
@@ -393,6 +396,7 @@ impl ConfigManager {
         lines.push(format!("AutoSpaceAfterPunctuation={}", if cfg.auto_space_after_punctuation { "True" } else { "False" }));
         lines.push(format!("BackspaceBySyllable={}", if cfg.backspace_by_syllable { "True" } else { "False" }));
         lines.push(format!("DebugLogging={}", if cfg.debug_logging { "True" } else { "False" }));
+        lines.push(format!("TypingTrace={}", if cfg.typing_trace { "True" } else { "False" }));
         lines.push(format!("DebugLogPath={}", cfg.debug_log_path.trim()));
         lines.push(format!("MacroPreview={}", if cfg.macro_preview { "True" } else { "False" }));
         lines.push(format!("UserVietnameseWords={}", cfg.user_vietnamese_words.join(",")));

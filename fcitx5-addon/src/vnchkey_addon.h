@@ -131,6 +131,10 @@ private:
     void saveAppModes();
     std::string getOutputModeForContext(fcitx::InputContext* ic);
     void setOutputModeForContext(fcitx::InputContext* ic, const std::string& mode);
+    void checkDirectHealth(fcitx::InputContext* ic, void* ctx);
+    void publishStatus(fcitx::InputContext* ic, const std::string& mode, const std::string& reason);
+    void recordTrace(fcitx::InputContext* ic, bool sensitive, uint32_t sym, const std::string& mode, const std::string& note);
+    void saveTrace();
     void setupStatusMenu();
     void updateActionState(fcitx::InputContext* ic = nullptr);
 
@@ -155,6 +159,20 @@ private:
     std::chrono::steady_clock::time_point last_focus_out_time_;
     std::string last_focus_out_prog_;
     std::string last_focus_out_entry_;
+
+    // Direct Typing Health Monitor (inspired by NexKey):
+    // Auto-switch an application to Preedit if surroundingText mismatches
+    // the expected composing word 3 times within 60 seconds.
+    std::unordered_map<std::string, std::vector<std::chrono::steady_clock::time_point>> direct_mismatches_;
+    std::string last_learned_app_;
+    int64_t last_learned_at_ = 0;
+    std::string last_status_key_;
+    std::chrono::steady_clock::time_point last_status_write_{};
+
+    // In-memory Typing Trace (inspired by MS Key, off by default):
+    bool trace_enabled_ = false;
+    std::vector<std::string> trace_ring_;
+    static constexpr size_t kMaxTraceEntries = 200;
 
     bool config_auto_restore_ = true;
     bool config_macro_ = true;
