@@ -129,11 +129,15 @@ static void launchVnchkeySettings() {
         ::setsid();
         pid_t grand = ::fork();
         if (grand == 0) {
-            // Re-open /dev/null for stdin so the child doesn't hold daemon pipes
-            int devnull = ::open("/dev/null", O_RDONLY);
+            // Re-open /dev/null for stdio so the child doesn't hold daemon pipes
+            int devnull = ::open("/dev/null", O_RDWR);
             if (devnull >= 0) {
                 ::dup2(devnull, STDIN_FILENO);
-                ::close(devnull);
+                ::dup2(devnull, STDOUT_FILENO);
+                ::dup2(devnull, STDERR_FILENO);
+                if (devnull > STDERR_FILENO) {
+                    ::close(devnull);
+                }
             }
             char* const args[] = {const_cast<char*>(chosen.c_str()), nullptr};
             ::execvp(chosen.c_str(), args);
@@ -142,7 +146,7 @@ static void launchVnchkeySettings() {
         ::_exit(0);
     } else if (pid > 0) {
         int status = 0;
-        ::waitpid(pid, &status, 0);
+        while (::waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
     }
 }
 
