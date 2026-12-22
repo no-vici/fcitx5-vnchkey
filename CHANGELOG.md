@@ -4,7 +4,7 @@ Tất cả những thay đổi nổi bật của dự án **vnchKey** (**fcitx5-
 
 ---
 
-## [Unreleased] - 2026-12-23
+## [0.7.0] - 2026-12-23
 
 ### 🚀 Tính Năng Mới (Fcitx5 Linux & Macro)
 - **Tự Động Chuyển Sang `Preedit` Khi Lỗi `surroundingText` (`checkDirectHealth`)**:
