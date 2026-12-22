@@ -1,4 +1,5 @@
 import Cocoa
+import Carbon
 import ServiceManagement
 
 class AppDelegate: NSObject, NSApplicationDelegate {
@@ -548,6 +549,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             let permItem = NSMenuItem(title: "Cấp quyền trợ năng (Accessibility)...", action: #selector(checkPermissionAction), keyEquivalent: "")
             permItem.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
             menu.addItem(permItem)
+        }
+
+        if IsSecureEventInputEnabled() {
+            let secItem = NSMenuItem(title: "Secure Input đang bật (tạm khóa bộ gõ)...", action: #selector(showSecureInputHelp), keyEquivalent: "")
+            secItem.image = NSImage(systemSymbolName: "lock.shield", accessibilityDescription: nil)
+            menu.addItem(secItem)
         }
         menu.addItem(NSMenuItem.separator())
 
@@ -1725,6 +1732,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func reloadConfigFiles() {
         keyManager?.reloadMacrosAndDictionary()
         rebuildMenu()
+    }
+
+    @objc func showSecureInputHelp() {
+        let alert = NSAlert()
+        alert.messageText = "macOS đang bật Secure Input"
+        alert.informativeText = "Một ứng dụng (ví dụ: ô mật khẩu, 1Password, Bitwarden, Terminal hoặc Lark) đang giữ khóa Secure Input. Khi khóa này bật, macOS tạm vô hiệu hóa mọi bộ gõ bên thứ ba.\n\nNếu bạn không đang nhập mật khẩu, hãy thử khóa/mở lại 1Password hoặc thoát ứng dụng đang giữ Secure Input."
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: "Đã hiểu")
+        alert.runModal()
     }
 
     @objc func checkPermissionAction() {
