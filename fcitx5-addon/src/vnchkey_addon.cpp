@@ -20,7 +20,6 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <sys/stat.h>
-#include <sys/wait.h>
 #include <fcntl.h>
 #include <filesystem>
 
@@ -122,31 +121,16 @@ static void launchVnchkeySettings() {
         chosen = "fcitx5-vnchkey-settings";
     }
 
-    // Double-fork + setsid so the settings GUI detaches cleanly from the Fcitx5 daemon
-    // without blocking the input event loop or leaving zombies.
-    pid_t pid = ::fork();
-    if (pid == 0) {
-        ::setsid();
-        pid_t grand = ::fork();
-        if (grand == 0) {
-            // Re-open /dev/null for stdio so the child doesn't hold daemon pipes
-            int devnull = ::open("/dev/null", O_RDWR);
-            if (devnull >= 0) {
-                ::dup2(devnull, STDIN_FILENO);
-                ::dup2(devnull, STDOUT_FILENO);
-                ::dup2(devnull, STDERR_FILENO);
-                if (devnull > STDERR_FILENO) {
-                    ::close(devnull);
-                }
-            }
-            char* const args[] = {const_cast<char*>(chosen.c_str()), nullptr};
-            ::execvp(chosen.c_str(), args);
-            ::_exit(127);
-        }
-        ::_exit(0);
-    } else if (pid > 0) {
-        int status = 0;
-        while (::waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
+    // Use posix_spawnp (multi-thread safe, no fork() deadlock in Fcitx5 daemon).
+    pid_t pid = 0;
+    char* const args[] = {const_cast<char*>(chosen.c_str()), nullptr};
+    posix_spawnattr_t attr;
+    posix_spawnattr_init(&attr);
+    posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSID);
+    int rc = ::posix_spawnp(&pid, chosen.c_str(), nullptr, &attr, args, environ);
+    posix_spawnattr_destroy(&attr);
+    if (rc != 0) {
+        fcitx::startProcess({chosen});
     }
 }
 
@@ -1165,7 +1149,10 @@ void VnchkeyEngine::saveConfig() {
                     l.rfind("MacroPreview=", 0) != 0 &&
                     l.rfind("macro_preview=", 0) != 0 &&
                     l.rfind("LearnTypingHabits=", 0) != 0 &&
-                    l.rfind("HabitPromoteThreshold=", 0) != 0) {
+                    l.rfind("HabitPromoteThreshold=", 0) != 0 &&
+                    l.rfind("ModernStyle=", 0) != 0 &&
+                    l.rfind("BracketTransform=", 0) != 0 &&
+                    l.rfind("TypeW2U=", 0) != 0) {
                     lines.push_back(l);
                 }
             }
@@ -1180,6 +1167,10 @@ void VnchkeyEngine::saveConfig() {
         out << "InputMethod=" << config_method_ << "\n";
         out << "OutputCharset=" << config_charset_ << "\n";
         out << "OutputMode=" << config_output_mode_ << "\n";
+        out << "ModernStyle=" << (config_modern_style_ ? "True" : "False") << "\n";
+        out << "BracketTransform=" << (config_bracket_transform_ ? "True" : "False") << "\n";
+        const char* w2u_str = (config_w2u_ == 1) ? "Always" : ((config_w2u_ == 2) ? "Disabled" : "Non-Start");
+        out << "TypeW2U=" << w2u_str << "\n";
         out << "RememberAppMode=" << (config_remember_app_mode_ ? "True" : "False") << "\n";
         out << "PreeditTooltip=" << (config_preedit_tooltip_ ? "True" : "False") << "\n";
         out << "PersistentContextGuard=" << (config_persistent_guard_ ? "True" : "False") << "\n";
@@ -1993,9 +1984,9 @@ void VnchkeyEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEve
         }
     }
 
-    // Selection cleanup: if there is an active selection after caret (such as browser URL bar or spreadsheet autocomplete),
-    // clear it safely so that new keystrokes don't get swallowed or misaligned.
-    if (ic && ic->surroundingText().isValid()) {
+    // Selection cleanup: only clear an active selection (e.g. browser URL bar autocomplete)
+    // when the keystroke was actually consumed and replaces text.
+    if (consumed != 0 && out_backspaces > 0 && ic && ic->surroundingText().isValid()) {
         const auto& surrounding = ic->surroundingText();
         int cur = surrounding.cursor();
         int anc = surrounding.anchor();

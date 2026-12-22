@@ -151,8 +151,20 @@ impl HabitLearner {
         self.promoted_words.remove(&clean);
         self.correction_counts.remove(&clean);
         if let Some(ref path) = self.log_path {
-            if let Ok(mut file) = fs::OpenOptions::new().create(true).append(true).open(path) {
-                let _ = writeln!(file, "0\tUNLEARN\t{}\t\t0\tUNLEARNED", clean);
+            let line = format!("0\tUNLEARN\t{}\t\t0\tUNLEARNED\n", clean);
+            #[cfg(not(test))]
+            {
+                let _ = Self::log_sender().send(LogMsg::Write(
+                    path.clone(),
+                    line,
+                    self.max_log_bytes,
+                ));
+            }
+            #[cfg(test)]
+            {
+                if let Ok(mut file) = fs::OpenOptions::new().create(true).append(true).open(path) {
+                    let _ = file.write_all(line.as_bytes());
+                }
             }
         }
     }
