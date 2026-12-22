@@ -830,3 +830,57 @@ pub fn to_composite_unicode(s: &str) -> String {
     out
 }
 
+/// Smart Code Bypass helper (inspired by MS Key):
+/// Detects URLs, emails, file paths, CLI flags, and alphanumeric identifiers
+/// (e.g. `sha256`, `utf8`, `es2022`) that should stay unaccented when typing.
+pub fn is_smart_code_token(word: &str) -> bool {
+    if word.is_empty() {
+        return false;
+    }
+    let lower = word.to_ascii_lowercase();
+    if lower.starts_with("http://")
+        || lower.starts_with("https://")
+        || lower.starts_with("ftp://")
+        || lower.starts_with("www.")
+        || lower.starts_with("./")
+        || lower.starts_with("../")
+        || lower.starts_with('/')
+        || lower.starts_with("--")
+    {
+        return true;
+    }
+    if word.contains('@') && word.contains('.') {
+        return true;
+    }
+    if word.contains('/') || word.contains('\\') {
+        return true;
+    }
+    // Alphanumeric identifier with both ASCII letters and digits (e.g. sha256, utf8, v2)
+    let has_alpha = word.bytes().any(|b| b.is_ascii_alphabetic());
+    let has_digit = word.bytes().any(|b| b.is_ascii_digit());
+    if has_alpha && has_digit {
+        return true;
+    }
+    false
+}
+
+#[cfg(test)]
+mod smart_code_tests {
+    use super::is_smart_code_token;
+
+    #[test]
+    fn detects_smart_code_tokens() {
+        assert!(is_smart_code_token("https://example.com"));
+        assert!(is_smart_code_token("dev@example.com"));
+        assert!(is_smart_code_token("/etc/hosts"));
+        assert!(is_smart_code_token("./src/main.rs"));
+        assert!(is_smart_code_token("--verbose"));
+        assert!(is_smart_code_token("sha256"));
+        assert!(is_smart_code_token("utf8"));
+        assert!(!is_smart_code_token("tieng"));
+        assert!(!is_smart_code_token("viet"));
+        assert!(!is_smart_code_token(""));
+    }
+}
+
+

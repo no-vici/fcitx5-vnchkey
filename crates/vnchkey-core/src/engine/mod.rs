@@ -578,7 +578,7 @@ pub fn is_leading_slash_command_or_path_token(raw_lower: &str) -> bool {
 mod dev_code;
 pub use dev_code::{
     is_context_english_collision_word, is_dev_tech_collision_word, is_english_context_anchor,
-    is_math_function_anchor,
+    is_math_function_anchor, is_smart_code_token,
     is_vietnamese_context_reset, is_vietnamese_loanword, to_composite_unicode, DevCodeState,
 };
 
@@ -2440,6 +2440,7 @@ impl Engine {
                     || is_dot_module_prefix
                     || context_english_collision
                     || dev_tech_english_collision
+                    || (self.config.developer_mode && !has_digits && is_smart_code_token(&raw_lower))
                     || (is_english_keyword && !vn_preferred_collision);
 
                 let alphanumeric_trap = self.has_letter_after_digit
