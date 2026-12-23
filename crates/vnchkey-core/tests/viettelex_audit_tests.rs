@@ -228,8 +228,9 @@ fn audit_freq_disambig_off_keeps_default_english_restore() {
         frequency_disambiguation: false,
         ..EngineConfig::default()
     });
-    // "rust" -> "rút" is a valid VN word, but default len>=4 English keyword restore keeps English.
-    assert_eq!(type_stream(&mut e, "rust "), "rust ");
+    // "mono" -> "môn" is a valid VN word, but default len>=4 English keyword restore keeps English
+    // when frequency_disambiguation is off (note: "rust" was moved to Tier-1 collision default VN).
+    assert_eq!(type_stream(&mut e, "mono "), "mono ");
 }
 
 #[test]
@@ -240,7 +241,8 @@ fn audit_freq_disambig_on_prefers_vn_when_vn_score_strong() {
         frequency_disambiguation: true,
         ..EngineConfig::default()
     });
-    // "rust" (en 89, vn 152): VN-dominant collision; prefer Vietnamese when enabled.
+    // "mono" (en 84, vn 154) and "rust" (en 89, vn 152): VN-dominant collisions; prefer Vietnamese.
+    assert_eq!(type_stream(&mut e, "mono "), "môn ");
     assert_eq!(type_stream(&mut e, "rust "), "rút ");
 }
 
