@@ -1,0 +1,1160 @@
+\mainlanguage[vn]
+% Enable hyperlinks
+\setupinteraction
+  [state=start,
+  title={CẨM NANG TOÀN TẬP vnchKey (v0.7.0)},
+  style=,
+  color=,
+  contrastcolor=]
+\setupurl[style=]
+
+% make chapter, section bookmarks visible when opening document
+\placebookmarks[chapter, section, subsection, subsubsection, subsubsubsection, subsubsubsubsection][chapter, section]
+\setupinteractionscreen[option={bookmark,title}]
+
+\setuppagenumbering[location={footer,middle}]
+\setupstructure[state=start,method=auto]
+
+% use microtypography
+\definefontfeature[default][default][script=latn, protrusion=quality, expansion=quality, itlc=yes, textitalics=yes, onum=yes, pnum=yes]
+\definefontfeature[default:tnum][default][tnum=yes, pnum=no]
+\definefontfeature[smallcaps][script=latn, protrusion=quality, expansion=quality, smcp=yes, onum=yes, pnum=yes]
+\setupalign[hz,hanging]
+\setupitaliccorrection[global, always]
+
+\setupbodyfontenvironment[default][em=italic] % use italic as em, not slanted
+
+\definefallbackfamily[mainface][rm][CMU Serif][preset=range:greek, force=yes]
+\definefontfamily[mainface][rm][Latin Modern Roman]
+\definefontfamily[mainface][mm][Latin Modern Math]
+\definefontfamily[mainface][ss][Latin Modern Sans]
+\definefontfamily[mainface][tt][Latin Modern Typewriter][features=none]
+\setupbodyfont[mainface]
+
+\setupwhitespace[medium]
+
+\setuphead[chapter]            [style=\tfd\setupinterlinespace,header=empty]
+\setuphead[section]            [style=\tfc\setupinterlinespace]
+\setuphead[subsection]         [style=\tfb\setupinterlinespace]
+\setuphead[subsubsection]      [style=\bf]
+\setuphead[subsubsubsection]   [style=\sc]
+\setuphead[subsubsubsubsection][style=\it]
+
+\definesectionlevels
+   [default]
+   [section, subsection, subsubsection, subsubsubsection, subsubsubsubsection]
+
+\setuphead[chapter, section, subsection, subsubsection, subsubsubsection, subsubsubsubsection][number=no]
+
+\definedescription
+  [description]
+  [headstyle=bold, style=normal, location=hanging, width=broad, margin=1cm, alternative=hanging]
+
+\setupitemize[autointro]    % prevent orphan list intro
+\setupitemize[indentnext=no]
+
+\defineitemgroup[enumerate]
+\setupenumerate[each][fit][itemalign=left,distance=.5em,style={\feature[+][default:tnum]}]
+
+\setupfloat[figure][default={here,nonumber}]
+\setupfloat[table][default={here,nonumber}]
+
+\setupxtable[frame=off]
+\setupxtable[head][topframe=on]
+\setupxtable[body][]
+\setupxtable[foot][]
+\setupxtable[lastrow][bottomframe=on]
+
+\defineframedtext [shaded]
+  [backgroundcolor=shadecolor,
+   background=color,
+   frame=off,
+   offset=0pt,
+   width=local]
+\definetyping [highlighting]
+  [escape=yes,
+   before={\startshaded},
+   after={\stopshaded}]
+\definetype [highlight]
+  [escape=yes]
+\define[1]\AlertTok{\colored[r=1.00,g=0.00,b=0.00]{\bf #1}}
+\define[1]\AnnotationTok{\colored[r=0.38,g=0.63,b=0.69]{\bf \em #1}}
+\define[1]\AttributeTok{\colored[r=0.49,g=0.56,b=0.16]{#1}}
+\define[1]\BaseNTok{\colored[r=0.25,g=0.63,b=0.44]{#1}}
+\define[1]\BuiltInTok{\colored[r=0.00,g=0.50,b=0.00]{#1}}
+\define[1]\CharTok{\colored[r=0.25,g=0.44,b=0.63]{#1}}
+\define[1]\CommentTok{\colored[r=0.38,g=0.63,b=0.69]{\em #1}}
+\define[1]\CommentVarTok{\colored[r=0.38,g=0.63,b=0.69]{\bf \em #1}}
+\define[1]\ConstantTok{\colored[r=0.53,g=0.00,b=0.00]{#1}}
+\define[1]\ControlFlowTok{\colored[r=0.00,g=0.44,b=0.13]{\bf #1}}
+\define[1]\DataTypeTok{\colored[r=0.56,g=0.13,b=0.00]{#1}}
+\define[1]\DecValTok{\colored[r=0.25,g=0.63,b=0.44]{#1}}
+\define[1]\DocumentationTok{\colored[r=0.73,g=0.13,b=0.13]{\em #1}}
+\define[1]\ErrorTok{\colored[r=1.00,g=0.00,b=0.00]{\bf #1}}
+\define[1]\ExtensionTok{#1}
+\define[1]\FloatTok{\colored[r=0.25,g=0.63,b=0.44]{#1}}
+\define[1]\FunctionTok{\colored[r=0.02,g=0.16,b=0.49]{#1}}
+\define[1]\ImportTok{\colored[r=0.00,g=0.50,b=0.00]{\bf #1}}
+\define[1]\InformationTok{\colored[r=0.38,g=0.63,b=0.69]{\bf \em #1}}
+\define[1]\KeywordTok{\colored[r=0.00,g=0.44,b=0.13]{\bf #1}}
+\define[1]\NormalTok{#1}
+\define[1]\OperatorTok{\colored[r=0.40,g=0.40,b=0.40]{#1}}
+\define[1]\OtherTok{\colored[r=0.00,g=0.44,b=0.13]{#1}}
+\define[1]\PreprocessorTok{\colored[r=0.74,g=0.48,b=0.00]{#1}}
+\define[1]\RegionMarkerTok{#1}
+\define[1]\SpecialCharTok{\colored[r=0.25,g=0.44,b=0.63]{#1}}
+\define[1]\SpecialStringTok{\colored[r=0.73,g=0.40,b=0.53]{#1}}
+\define[1]\StringTok{\colored[r=0.25,g=0.44,b=0.63]{#1}}
+\define[1]\VariableTok{\colored[r=0.10,g=0.09,b=0.49]{#1}}
+\define[1]\VerbatimStringTok{\colored[r=0.25,g=0.44,b=0.63]{#1}}
+\define[1]\WarningTok{\colored[r=0.38,g=0.63,b=0.69]{\bf \em #1}}
+
+\setuppapersize[A4]
+\setuplayout[
+  location=middle,
+  width=middle,
+  height=middle,
+  topspace=0.95cm,
+  bottomspace=1.5cm,
+  header=0.6cm,
+  headerdistance=1.0cm
+]
+\setupbodyfont[pagella, 11pt]
+\setuphead[section][style=\bfa]
+\setupitemize[each][indentnext=no]
+
+% Keycaps following Dirkey/Foliokey/Sioyek TikZ macro
+\usemodule[tikz]
+\usetikzlibrary[backgrounds,calc]
+
+\def\keystroke#1{%
+  \starttikzpicture[baseline=(key.base), very thin, line cap=round, black, rounded corners=0pt]%
+    \node [draw, fill=white, fill opacity=1, rectangle, rounded corners=2pt, inner sep=1pt, minimum width=1.2em, font=\ss\tfx] (key) {#1\strut};
+    \startscope[on background layer]
+      \draw [rounded corners=1pt, fill=white] ($ (key.north west) + (-2pt, 2pt) $) rectangle ($ (key.south east) + (2pt, -2pt) $);
+      \fill [gray!60] ($ (key.south west) + (2pt, 0.1pt) $) -- ($ (key.south west) + (-1pt, -2pt) $)
+                  -- ($ (key.south east) + (1pt, -2pt) $)  -- ($ (key.south east) + (-2pt, 0.1pt) $) -- cycle;
+      \fill [gray!60] ($ (key.south east) + (-0.1pt, 2pt) $) -- ($ (key.south east) + (2pt, -1pt) $)
+                  -- ($ (key.north east) + (2pt, 1pt) $)    -- ($ (key.north east) + (-0.1pt, -2pt) $) -- cycle;
+    \stopscope
+    \draw ($ (key.north west) + (0.1pt, -2pt) $) -- ($ (key.north west) + (-2pt, 1pt) $);
+    \draw ($ (key.north west) + (2pt, -0.1pt) $) -- ($ (key.north west) + (-1pt, 2pt) $);
+    \draw ($ (key.north east) + (-0.1pt, -2pt) $) -- ($ (key.north east) + (2pt, 1pt) $);
+    \draw ($ (key.north east) + (-2pt, -0.1pt) $) -- ($ (key.north east) + (1pt, 2pt) $);
+    \draw ($ (key.south west) + (0.1pt, 2pt) $) -- ($ (key.south west) + (-2pt, -1pt) $);
+    \draw ($ (key.south west) + (2pt, 0.1pt) $) -- ($ (key.south west) + (-1pt, -2pt) $);
+    \draw ($ (key.south east) + (-0.1pt, 2pt) $) -- ($ (key.south east) + (2pt, -1pt) $);
+    \draw ($ (key.south east) + (-2pt, 0.1pt) $) -- ($ (key.south east) + (-1pt, -2pt) $);
+  \stoptikzpicture%
+}
+
+\setupinteraction[
+  state=start,
+  color=darkblue,
+  contrastcolor=darkblue,
+  title={Cẩm Nang Toàn Tập vnchKey (v0.7.0)},
+  subtitle={Từ con số 0 đến làm chủ bộ gõ Tiếng Việt & Neovim},
+  author={vnchKey Contributors}
+]
+\placebookmarks[section,subsection,subsubsection]
+\setupinteractionscreen[option=bookmark]
+\setuplist[section][interaction=all, style=bold]
+\setuplist[subsection][interaction=all, margin=1.5em]
+\setuplist[subsubsection][interaction=all, margin=3.0em]
+\setupxtable[option=stretch, align={normal,hyphenated,verytolerant}, split=yes, offset=4pt]
+
+\def\pagenum#1{\keystroke{#1}}
+\setuppagenumbering[state=stop, location=none, command=\pagenum]
+
+\starttext
+\startalignment[middle]
+  \blank[4cm]
+  {\tfd\setupinterlinespace CẨM NANG TOÀN TẬP vnchKey}
+  \blank[medium]
+  {\tfb\em Từ con số 0 đến làm chủ bộ gõ Tiếng Việt \& Neovim}
+  \blank[big]
+  {\tfa Phiên bản v0.7.0 --- Dành cho người mới bắt đầu}
+\stopalignment
+\page[yes,empty]
+\completecontent
+\page[yes]
+\setuppagenumbering[state=start, location={footer,middle}, command=\pagenum]
+\setcounter[userpage][1]
+
+\startsectionlevel[title={CẨM NANG TOÀN TẬP vnchKey: TỪ CON SỐ 0 ĐẾN LÀM
+CHỦ BỘ GÕ TIẾNG VIỆT &
+NEOVIM},reference={cẩm-nang-toàn-tập-vnchkey-từ-con-số-0-đến-làm-chủ-bộ-gõ-tiếng-việt-neovim}]
+
+{\bf Tài liệu học tập & giải phẫu kiến trúc dành cho người mới bắt đầu
+--- Viết bằng giọng thân thiện của Người Miền Nam}
+
+\thinrule
+
+\startsectionlevel[title={LỜI NÓI ĐẦU},reference={lời-nói-đầu}]
+
+Chào bạn! Nếu bạn đang mở cuốn sách nhỏ này lên đọc, chắc hẳn bạn cũng
+từng có lúc thắc mắc: {\em \quotation{Ủa, mỗi lần mình bấm phím
+\type{t-i-e-e-n-g-s} trên máy Linux, macOS hay Windows, ở phía sau màn
+hình chuyện gì xảy ra để nó biến gọn ơ thành chữ \type{tiếng}, rồi khi
+mình gõ \type{https://example.com} hay \type{git} thì nó lại chịu để yên
+Tiếng Anh?}}
+
+Thiệt ra phía sau không có phép thuật cao siêu nào đâu. Mọi bộ gõ hiện
+đại đều được ghép lại từ những viên gạch rất rõ ràng: hiểu cấu trúc
+Tiếng Việt, nhận sự kiện phím từ hệ điều hành, tính toán xem nên xóa bao
+nhiêu chữ và chèn chữ nào mới, rồi gởi trả lại cho ứng dụng thật nhanh,
+thật mượt.
+
+Cuốn sách này được tụi mình viết cho {\bf người mới bắt đầu} và {\bf dev
+chưa từng làm bộ gõ}, đi thẳng từ con số 0 tới lúc hiểu trọn vẹn kiến
+trúc thật của {\bf \type{vnchKey} (v0.7.0)}. Tụi mình thống nhứt giữ
+đúng hai nguyên tắc trong suốt 10 chương:
+
+\startenumerate[n,packed][stopper=.]
+\item
+  {\bf Giải thích đời thường trước, code sau:} khái niệm nào cũng có ví
+  dụ dễ hình dung và bảng chạy tay từng bước, sau đó mới trích đoạn code
+  ngắn có chú thích.
+\item
+  {\bf Giọng điệu thân tình của Người Miền Nam:} tụi mình xưng {\em tụi
+  mình --- bạn}, dùng từ {\em chánh tả}, {\em gởi}, {\em Tiếng Việt},
+  {\em Tiếng Anh}, {\em nhứt} --- đọc cho thoải mái như anh em kỹ thuật
+  ngồi cà phê trao đổi với nhau.
+\stopenumerate
+
+Chúc bạn đọc vui và làm chủ được bộ gõ của riêng mình!
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Chương 1: Hành Trình Của Một Phím
+Gõ},reference={chương-1-hành-trình-của-một-phím-gõ}]
+
+Mỗi lần ngón tay bạn gõ một phím trên bàn phím, tín hiệu đi qua một hành
+trình ngắn đến mức mắt thường không thể cảm nhận nổi (chỉ vài phần nghìn
+giây). Hiểu rõ hành trình này là bạn đã nắm được {\bf 50\letterpercent{}
+bí mật} của mọi bộ gõ!
+
+\startsectionlevel[title={1.1. Bốn trạm dừng chân từ bàn phím tới màn
+hình},reference={bốn-trạm-dừng-chân-từ-bàn-phím-tới-màn-hình}]
+
+Hãy tưởng tượng bạn đang gõ chữ {\bf \type{t}}, {\bf \type{i}}, {\bf
+\type{e}}, {\bf \type{e}}, {\bf \type{s}}, {\bf \type{n}}, {\bf
+\type{g}} trong một cửa sổ trình duyệt hay terminal:
+
+\starttyping
+[ Bàn phím ] ──► [ Hệ điều hành / Fcitx5 ] ──► [ vnchKey Core (Rust) ] ──► [ Ứng dụng ]
+\stoptyping
+
+\startenumerate[n,packed][stopper=.]
+\item
+  {\bf Bàn phím vật lý} chỉ biết một chuyện duy nhất: {\em
+  \quotation{Phím số X vừa được nhấn xuống!}}. Nó không hề biết chữ
+  \type{ê} hay dấu sắc là gì.
+\item
+  {\bf Hệ điều hành / Framework bộ gõ} (trên Linux là {\bf Fcitx5}, trên
+  macOS là {\bf CGEventTap}, trên Windows là {\bf Low-Level Keyboard
+  Hook}) chặn phím đó lại và hỏi bộ gõ: {\em \quotation{Ê, phím này bạn
+  muốn tự xử lý hay thả thẳng cho ứng dụng?}}.
+\item
+  {\bf Lõi \type{vnchKey} (\type{crates/vnchkey-core})} nhận phím, ghép
+  vào từ đang soạn trong bộ nhớ đệm, kiểm tra luật Tiếng Việt/Tiếng Anh,
+  rồi trả lời gọn lỏn:
+  \startitemize[packed]
+  \item
+    {\em “Không cần làm gì, thả phím đi!”}
+  \item
+    Hoặc {\em “Xóa \type{N} ký tự cũ trước con trỏ, rồi chèn chuỗi mới
+    \type{M} vô!”}.
+  \stopitemize
+\item
+  {\bf Ứng dụng} (VS Code, Neovim, Chrome, LibreOffice\ldots{}) nhận
+  lệnh xóa/chèn đó và vẽ chữ mới lên màn hình.
+\stopenumerate
+
+\stopsectionlevel
+
+\startsectionlevel[title={1.2. Chạy tay một ví dụ thật: Gõ chữ
+\type{việt}},reference={chạy-tay-một-ví-dụ-thật-gõ-chữ-việt}]
+
+\startplacetable[location={here,force,none,split}]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle,width={0.17\textwidth}] Phím bấm \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] Bộ đệm trong
+\type{vnchKey} \stopxcell
+\startxcell[align=middle,width={0.17\textwidth}] Xóa cũ \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] Chèn mới \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] Trên màn hình \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=middle,width={0.17\textwidth}] \type{v} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{v} \stopxcell
+\startxcell[align=middle,width={0.17\textwidth}] 0 \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] {\em (thả
+phím)} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{v} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.17\textwidth}] \type{i} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{vi} \stopxcell
+\startxcell[align=middle,width={0.17\textwidth}] 0 \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] {\em (thả
+phím)} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{vi} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.17\textwidth}] \type{e} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{vie} \stopxcell
+\startxcell[align=middle,width={0.17\textwidth}] 0 \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] {\em (thả
+phím)} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{vie} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.17\textwidth}] \type{e} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{viê} \stopxcell
+\startxcell[align=middle,width={0.17\textwidth}] 1 \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{ê} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{viê} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.17\textwidth}] \type{j} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{việ} \stopxcell
+\startxcell[align=middle,width={0.17\textwidth}] 1 \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{ệ} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{việ} \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle,width={0.17\textwidth}] \type{t} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{việt} \stopxcell
+\startxcell[align=middle,width={0.17\textwidth}] 0 \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] {\em (thả
+phím)} \stopxcell
+\startxcell[align=right,width={0.22\textwidth}] \type{việt} \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+Để ý nhé: khi gõ phím \type{e} lần thứ hai, thay vì xóa cả 3 chữ
+\type{vie} rồi gõ lại \type{viê}, \type{vnchKey} chỉ xóa đúng {\bf 1 ký
+tự} (\type{e}) rồi chèn {\bf \type{ê}}. Đó chính là mẹo {\bf Micro-Diff}
+giúp chữ không bị nhấp nháy!
+
+\stopsectionlevel
+
+\startsectionlevel[title={1.3. Mẹo né bug cho người
+mới},reference={mẹo-né-bug-cho-người-mới}]
+
+\startitemize[packed]
+\item
+  {\bf Đừng nhầm giữa \quotation{phím} và \quotation{ký tự}:} phím
+  \type{Shift} + \type{a} là 2 phím nhấn cùng lúc nhưng tạo ra 1 ký tự
+  \type{A}.
+\item
+  {\bf Luôn nhớ ô mật khẩu:} khi người dùng đang gõ vào ô password/PIN,
+  bộ gõ {\bf tuyệt đối không được} đụng vào phím --- trong
+  \type{vnchKey}, hàm \type{isSensitiveContext(ic)} sẽ thả thẳng phím
+  nguyên bản ngay lập tức.
+\stopitemize
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Chương 2: Mã Unicode & Khuôn \quotation{Bánh
+Mì Kẹp 5 Lớp} Của Tiếng
+Việt},reference={chương-2-mã-unicode-khuôn-bánh-mì-kẹp-5-lớp-của-tiếng-việt}]
+
+Trước khi viết bất kỳ dòng code bỏ dấu nào, mình phải hiểu hai thứ nền
+tảng: {\bf máy tính lưu chữ Tiếng Việt bằng con số nào} (Unicode), và
+{\bf một tiếng Tiếng Việt được phép xếp như thế nào}.
+
+\startsectionlevel[title={2.1. Unicode NFC vs NFD --- Cùng một chữ
+\type{ế} nhưng khác số
+byte!},reference={unicode-nfc-vs-nfd-cùng-một-chữ-ế-nhưng-khác-số-byte}]
+
+Với máy tính, chữ \type{a} là con số \type{U+0061}. Nhưng chữ {\bf
+\type{ế}} thì có {\bf 2 cách lưu khác nhau}:
+
+\startitemize[packed]
+\item
+  {\bf Unicode NFC (Dựng sẵn --- chuẩn mặc định của \type{vnchKey}):}
+  lưu {\bf \type{ế}} thành {\bf 1 con số duy nhất}: \type{U+1EBF}. Nhấn
+  \type{Backspace} 1 lần là mất cả chữ \type{ế}.
+\item
+  {\bf Unicode NFD (Tổ hợp):} tách {\bf \type{ế}} thành {\bf 3 mảnh
+  rời}: \type{e} (\type{U+0065}) + mũ \type{ˆ} (\type{U+0302}) + sắc
+  \type{´} (\type{U+0301}). Rất nhiều app Linux/Windows/Web bị lỗi hiển
+  thị hoặc lệch số lần xóa khi gặp NFD.
+\stopitemize
+
+Vì vậy {\bf \type{vnchKey} luôn xuất chuẩn Unicode NFC} để tương thích
+100\letterpercent{} với mọi ứng dụng hiện đại.
+
+\stopsectionlevel
+
+\startsectionlevel[title={2.2. Khuôn \quotation{bánh mì kẹp 5
+lớp}},reference={khuôn-bánh-mì-kẹp-5-lớp}]
+
+Hãy tưởng tượng mỗi âm tiết (một tiếng) Tiếng Việt giống một ổ bánh mì
+kẹp tối đa {\bf 5 lớp} từ trái sang phải:
+
+\starttyping
+[ 1. Âm đầu ] + [ 2. Âm đệm ] + [ 3. Âm chính ] + [ 4. Âm cuối ] + [ 5. Thanh điệu ]
+   (tùy chọn)     (tùy chọn)      (BẮT BUỘC!)       (tùy chọn)        (BẮT BUỘC*)
+\stoptyping
+
+{\em (}Thanh ngang là không vẽ dấu, vẫn tính là 1 trong 6 thanh điệu.)*
+
+\startplacetable[location={here,force,none,split}]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right] Chữ \stopxcell
+\startxcell[align=middle] Âm đầu \stopxcell
+\startxcell[align=middle] Âm đệm \stopxcell
+\startxcell[align=middle] Âm chính \stopxcell
+\startxcell[align=middle] Âm cuối \stopxcell
+\startxcell[align=right] Thanh điệu \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right] {\bf \type{ba}} \stopxcell
+\startxcell[align=middle] \type{b} \stopxcell
+\startxcell[align=middle] --- \stopxcell
+\startxcell[align=middle] \type{a} \stopxcell
+\startxcell[align=middle] --- \stopxcell
+\startxcell[align=right] Ngang \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right] {\bf \type{toán}} \stopxcell
+\startxcell[align=middle] \type{t} \stopxcell
+\startxcell[align=middle] \type{o} \stopxcell
+\startxcell[align=middle] {\bf \type{a}} \stopxcell
+\startxcell[align=middle] \type{n} \stopxcell
+\startxcell[align=right] Sắc trên \type{a} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right] {\bf \type{được}} \stopxcell
+\startxcell[align=middle] \type{đ} \stopxcell
+\startxcell[align=middle] --- \stopxcell
+\startxcell[align=middle] {\bf \type{ươ}} \stopxcell
+\startxcell[align=middle] \type{c} \stopxcell
+\startxcell[align=right] Nặng dưới \type{ơ} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right] {\bf \type{người}} \stopxcell
+\startxcell[align=middle] \type{ng} \stopxcell
+\startxcell[align=middle] --- \stopxcell
+\startxcell[align=middle] {\bf \type{ươ}} \stopxcell
+\startxcell[align=middle] \type{i} \stopxcell
+\startxcell[align=right] Huyền trên \type{ơ} \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right] {\bf \type{khuỷu}} \stopxcell
+\startxcell[align=middle] \type{kh} \stopxcell
+\startxcell[align=middle] \type{u} \stopxcell
+\startxcell[align=middle] {\bf \type{y}} \stopxcell
+\startxcell[align=middle] \type{u} \stopxcell
+\startxcell[align=right] Hỏi trên \type{y} \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+\stopsectionlevel
+
+\startsectionlevel[title={2.3. Ba luật chánh tả giúp bắt gọn từ Tiếng
+Anh},reference={ba-luật-chánh-tả-giúp-bắt-gọn-từ-tiếng-anh}]
+
+\startenumerate[n,packed][stopper=.]
+\item
+  {\bf Cặp \type{c} / \type{k}:} \type{c} không bao giờ đứng trước
+  \type{e}, \type{ê}, \type{i}, \type{y} → thấy \type{center},
+  \type{city} là biết ngay Tiếng Anh.
+\item
+  {\bf Cặp \type{g} / \type{gh} và \type{ng} / \type{ngh}:} \type{g} và
+  \type{ng} không bao giờ đứng trước \type{e}, \type{ê}, \type{i} → thấy
+  \type{get}, \type{engine} là loại ngay.
+\item
+  {\bf Đuôi tắc \type{-c}, \type{-ch}, \type{-p}, \type{-t}:} chỉ mang
+  {\bf thanh Sắc} hoặc {\bf thanh Nặng} (\type{bác}, \type{bạc}). Không
+  bao giờ có \type{bàc} hay \type{thỉch}.
+\stopenumerate
+
+{\em (Muốn tra cứu toàn bộ bảng phụ âm đầu/cuối, ma trận nguyên âm
+đôi/ba và mã Unicode NFC? Mở phụ lục {\bf
+\type{docs/VIETNAMESE_TABLES.md}}.)}
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Chương 3: Kiến Trúc Tổng Thể \type{vnchKey} &
+Cầu Nối FFI Siêu
+Mỏng},reference={chương-3-kiến-trúc-tổng-thể-vnchkey-cầu-nối-ffi-siêu-mỏng}]
+
+Tại sao \type{vnchKey} chạy được trên cả {\bf Linux}, {\bf macOS} lẫn
+{\bf Windows} mà không phải viết lại logic Tiếng Việt 3 lần? Câu trả lời
+nằm ở {\bf kiến trúc tách lõi} bằng Rust.
+
+\startsectionlevel[title={3.1. Bức tranh toàn cảnh
+workspace},reference={bức-tranh-toàn-cảnh-workspace}]
+
+\starttyping
+crates/
+  ├── vnchkey-core/        # Trái tim thuần Rust (Telex, VNI, Auto, Macro, Dict, Auto-Restore)
+  ├── vnchkey-host/        # Tầng host độc lập OS phục vụ integration test headless
+  ├── fcitx5-vnchkey-ffi/  # Cầu nối C-ABI (dùng chung cho Linux & macOS)
+  ├── vnchkey-settings/    # Cửa sổ cấu hình native Rust (egui)
+  └── vnchkey-dev/         # Công cụ nội bộ (ví dụ: set-version)
+
+fcitx5-addon/              # Vỏ C++ mỏng cho Fcitx5 trên Linux (Wayland/X11)
+macos/                     # Vỏ Swift cho macOS (CGEventTap + AXTextInjector)
+windows/                   # Vỏ Rust cho Windows (SendInput)
+\stoptyping
+
+Nhờ tách riêng \type{vnchkey-core}, mọi cải tiến ở lõi (như {\bf
+\type{Smart Code Bypass}} hay {\bf \type"{clipboard}" /
+\type"{date:FORMAT}"}) tự động có mặt trên cả 3 hệ điều hành!
+
+\stopsectionlevel
+
+\startsectionlevel[title={3.2. Cầu nối FFI (\type{C-ABI}) hoạt động ra
+sao?},reference={cầu-nối-ffi-c-abi-hoạt-động-ra-sao}]
+
+Fcitx5 được viết bằng {\bf C++}, macOS frontend viết bằng {\bf Swift},
+còn lõi của mình viết bằng {\bf Rust}. Ba ngôn ngữ này nói chuyện với
+nhau thông qua một \quotation{ngôn ngữ chung} là {\bf hàm C
+(\type{extern "C"})}:
+
+\starthighlighting
+/BTEX\CommentTok{\letterslash{}\letterslash{} Trong fcitx5-addon\letterslash{}src\letterslash{}vnchkey\letterunderscore{}addon.h}/ETEX
+/BTEX\DataTypeTok{int}\NormalTok{ fcitx5\letterunderscore{}vnchkey\letterunderscore{}process\letterunderscore{}key}\OperatorTok{(}/ETEX
+    /BTEX\DataTypeTok{void}\OperatorTok{*}\NormalTok{ ctx}\OperatorTok{,}/ETEX
+    /BTEX\DataTypeTok{uint32\letterunderscore{}t}\NormalTok{ key\letterunderscore{}char}\OperatorTok{,}/ETEX
+    /BTEX\DataTypeTok{double}\NormalTok{ timestamp\letterunderscore{}ms}\OperatorTok{,}/ETEX
+    /BTEX\DataTypeTok{size\letterunderscore{}t}\OperatorTok{*}\NormalTok{ out\letterunderscore{}backspaces}\OperatorTok{,}/ETEX
+    /BTEX\DataTypeTok{char}\OperatorTok{**}\NormalTok{ out\letterunderscore{}commit}/ETEX
+/BTEX\OperatorTok{);}/ETEX
+/BTEX\DataTypeTok{void}\NormalTok{ fcitx5\letterunderscore{}vnchkey\letterunderscore{}free\letterunderscore{}string}\OperatorTok{(}\DataTypeTok{char}\OperatorTok{*}\NormalTok{ s}\OperatorTok{);}/ETEX
+\stophighlighting
+
+Quy tắc vàng của FFI: {\bf bên nào cấp phát bộ nhớ thì bên đó giải
+phóng}. Chuỗi \type{out_commit} do Rust tạo ra thì C++/Swift dùng xong
+{\bf bắt buộc} gọi \type{fcitx5_vnchkey_free_string(out_commit)} để
+không bao giờ bị rò rỉ bộ nhớ (memory leak).
+
+\stopsectionlevel
+
+\startsectionlevel[title={3.3. Mẹo né bug},reference={mẹo-né-bug}]
+
+\startitemize[packed]
+\item
+  Kiểm thử tầng FFI bằng {\bf AddressSanitizer (ASan)} trong
+  \type{./scripts/verify-release.sh} giúp bắt ngay lỗi double-free hoặc
+  use-after-free trước khi phát hành.
+\item
+  Khi thêm tính năng mới liên quan tới ngôn ngữ học, hãy ưu tiên viết ở
+  \type{vnchkey-core} thay vì nhét vào \type{vnchkey_addon.cpp}.
+\stopitemize
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Chương 4: Bộ Máy Telex, VNI & Gõ Dấu Trung
+Gian Tự
+Do},reference={chương-4-bộ-máy-telex-vni-gõ-dấu-trung-gian-tự-do}]
+
+Một bộ gõ sướng tay là bộ gõ {\bf không bắt bạn gõ theo đúng thứ tự máy
+móc}. Dù bạn gõ \type{tiengs}, \type{tiesng}, hay \type{tieesng} --- kết
+quả đều phải ra {\bf \type{tiếng}}.
+
+\startsectionlevel[title={4.1. So sánh nhanh Telex và
+VNI},reference={so-sánh-nhanh-telex-và-vni}]
+
+\startplacetable[location={here,force,none,split}]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Tác dụng \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] Telex \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] VNI \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] Ví dụ \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Mũ (\type{â}, \type{ê},
+\type{ô}) \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{aa}, \type{ee},
+\type{oo} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{6} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{tên}: \type{teen}
+/ \type{te6n} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Trăng
+(\type{ă}) \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{aw} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{8} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{ăn}: \type{awn} /
+\type{a8n} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Râu/Móc (\type{ơ},
+\type{ư}) \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{ow}, \type{uw} /
+\type{w} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{7} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{được}:
+\type{dduowcj} / \type{d9uo75c} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Chữ \type{đ} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{dd} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{9} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{đi}: \type{ddi} /
+\type{d9i} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Sắc / Huyền / Hỏi / Ngã
+/ Nặng \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}]
+\type{s}/\type{f}/\type{r}/\type{x}/\type{j} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}]
+\type{1}/\type{2}/\type{3}/\type{4}/\type{5} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{á}, \type{à},
+\type{ả}, \type{ã}, \type{ạ} \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Bỏ dấu thanh \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{z} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{0} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{á} →
+\type{a} \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+Ở chế độ {\bf \type{Auto}} của \type{vnchKey}, bạn thậm chí có thể gõ
+xen kẽ cả Telex lẫn VNI mà không cần chuyển đổi thủ công!
+
+\stopsectionlevel
+
+\startsectionlevel[title={4.2. Gõ dấu trung gian tự do & Bảo vệ chuỗi dở
+dang},reference={gõ-dấu-trung-gian-tự-do-bảo-vệ-chuỗi-dở-dang}]
+
+Trong ngữ âm học, các nguyên âm đôi khép có âm cuối như \type{uo},
+\type{ie}, \type{ye} phải có mũ/móc (\type{ươ}, \type{uô}, \type{iê},
+\type{yê}) thì mới mang dấu thanh hợp lệ. Nhưng ngoài đời, rất nhiều
+người quen tay {\bf gõ dấu thanh trước rồi mới gõ râu/mũ sau}:
+
+\startitemize[packed]
+\item
+  \type{duong} → \type{duong2} (tạm giữ để chờ bạn gõ \type{7}) →
+  \type{duong27} → {\bf \type{dường}}.
+\item
+  \type{Huyen} → \type{Huyèn} → \type{Huyen} + \type{e} → {\bf
+  \type{Huyền}}.
+\stopitemize
+
+{\bf Mẹo né bug cực hay của \type{vnchKey}:} Nếu bạn nhấn {\bf
+\type{Space}} ngay khi từ vẫn đang ở trạng thái dở dang (\type{duong2},
+\type{tuongf}, \type{nuoc1}), engine hiểu là bạn đang gõ {\bf mã số /
+tên biến} chứ không phải Tiếng Việt, nên nó {\bf tự hoàn nguyên về chữ
+gốc} (\type{duong2}, \type{tuongf}).
+
+\stopsectionlevel
+
+\startsectionlevel[title={4.3. Đặt dấu kiểu Mới (Modern) vs Cổ Điển
+(Classic)},reference={đặt-dấu-kiểu-mới-modern-vs-cổ-điển-classic}]
+
+\startitemize[packed]
+\item
+  {\bf Kiểu Mới (\type{modern = true}):} đặt dấu trên {\bf nguyên âm
+  chính}: \type{hoà}, \type{thuỷ}, \type{khoẻ}.
+\item
+  {\bf Kiểu Cổ Điển (\type{modern = false}):} đặt dấu trên âm đệm ở tổ
+  hợp mở \type{oa}, \type{oe}, \type{uy}: \type{hòa}, \type{thủy},
+  \type{khỏe}.
+\item
+  {\bf Ngoại lệ chung cho cả hai kiểu:} khi âm chính là nguyên âm có dấu
+  phụ (\type{ê}, \type{ơ}, \type{â}, \type{ă}, \type{ô}) như
+  \type{thuế}, \type{huế}, \type{quyết}, dấu {\bf luôn nằm trên hạt nhân
+  mang dấu phụ} (tuyệt đối không rớt sang âm đệm thành \type{thúê}).
+\stopitemize
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Chương 5: Cổng Gác Chánh Tả, Phương Ngữ Nam Bộ
+& Các Ngoại Lệ Kinh
+Điển},reference={chương-5-cổng-gác-chánh-tả-phương-ngữ-nam-bộ-các-ngoại-lệ-kinh-điển}]
+
+Nếu một bộ gõ chỉ biết ghép dấu mà không biết {\bf chánh tả}, gõ Tiếng
+Anh sẽ biến thành thảm họa (\type{text} → \type{têt}, \type{windows} →
+\type{ưindoưs}).
+
+\startsectionlevel[title={5.1. Cổng gác chánh tả
+$O(1)$},reference={cổng-gác-chánh-tả-o1}]
+
+\type{vnchKey} nạp sẵn \lettertilde{}6.750 âm tiết Tiếng Việt chuẩn vào
+một {\bf \type{OnceLock<}\allowbreak\type{HashSet<}\allowbreak\type{String>>}} trong bộ nhớ. Mỗi lần bạn
+nhấn \type{Space}, việc kiểm tra \quotation{từ này có phải Tiếng Việt
+thiệt không?} chỉ tốn đúng {\bf $O(1)$} (chưa tới một phần triệu giây!).
+
+\stopsectionlevel
+
+\startsectionlevel[title={5.2. Giữ gìn hồn chữ Phương Ngữ Nam
+Bộ},reference={giữ-gìn-hồn-chữ-phương-ngữ-nam-bộ}]
+
+Khác với nhiều bộ gõ quá cứng nhắc, \type{vnchKey} nhận diện và bảo vệ
+trọn vẹn các từ ngữ, khẩu ngữ Miền Nam thân thương:
+
+\startitemize[packed]
+\item
+  Từ cổ & cách viết quen thuộc: \type{chánh} ({\em chánh tả}, {\em chánh
+  trực}), \type{nhứt}, \type{thiệt}, \type{ảnh}, \type{bả}, \type{ổng},
+  \type{cổ}, \type{hổng}, \type{nghen}, \type{quởn}/\type{quỡn},
+  \type{trớt quớt}, \type{bá cháy bù chét}.
+\item
+  Biến thể khẩu ngữ \type{dz-}: \type{dzìa}, \type{dzô}, \type{dzí},
+  \type{dzậy}, \type{dzách} --- không bị báo lỗi chánh tả và không bị
+  Auto-Restore biến mất.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={5.3. Ba góc khuất ngữ âm kinh
+điển},reference={ba-góc-khuất-ngữ-âm-kinh-điển}]
+
+\startenumerate[n,packed][stopper=.]
+\item
+  {\bf Bộ ba ngoại lệ của vần \type{uơ}:} bình thường \type{uo} +
+  \type{w}/\type{7} biến thành \type{ươ} (\type{được}, \type{nước}). Chỉ
+  có {\bf 3 ngoại lệ} mà chữ \type{u} giữ nguyên và chỉ \type{o} nhận
+  râu: {\bf \type{thuở}}, {\bf \type{quởn}/\type{quơ}} (vì \type{q}
+  không bao giờ đi với \type{ư}), và {\bf \type{huơ}}.
+\item
+  {\bf Nguyên âm ba dị biệt:} {\bf \type{khuỷu}} (dấu hỏi đặt trên
+  \type{y}, không rớt sang \type{u}) và {\bf \type{ngoèo}/\type{khoèo}}
+  (dấu huyền đặt trên \type{e} ở giữa).
+\item
+  {\bf Vần đôi \type{oo} gốc Pháp:} {\bf \type{xoong}}, {\bf
+  \type{boong}}, {\bf \type{goòng}} --- engine không tự gộp \type{oo}
+  thành \type{ô}. Khi thêm dấu huyền vào \type{goong}, dấu rơi vào chữ
+  \type{o} thứ hai thành {\bf \type{goòng}}.
+\stopenumerate
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Chương 6: Auto-Restore Tiếng Anh, Va Chạm & Tự
+Học Thói
+Quen},reference={chương-6-auto-restore-tiếng-anh-va-chạm-tự-học-thói-quen}]
+
+Làm sao để vừa gõ Tiếng Việt mượt mà, vừa gõ Tiếng Anh xen kẽ mà {\bf
+không phải liếc icon V/E}? Đó là nhiệm vụ của bộ ba
+\type{auto_restore.rs}, \type{collision.rs}, và \type{habit_learner.rs}.
+
+\startsectionlevel[title={6.1. Chạy tay ví dụ va chạm
+(Collision)},reference={chạy-tay-ví-dụ-va-chạm-collision}]
+
+Có những từ vừa giống Tiếng Anh, vừa vô tình khớp phím Telex: * Bạn gõ
+\type{t-e-s-t} + \type{Space} → Telex biến tạm thành \type{tết}, nhưng
+\type{auto_restore} nhận ra {\bf \type{test}} là từ Tiếng Anh phổ biến
+(trong bảng tần suất \type{english_frequency.rs}) nên trả lại {\bf
+\type{test}}. * Bạn gõ \type{d-o-c-s} + \type{Space} → ở {\bf
+\type{Developer Mode}}, \type{docs} nằm trong danh sách ưu tiên kỹ thuật
+(\type{is_dev_tech_collision_word}) nên được giữ nguyên {\bf
+\type{docs}}.
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.2. Hoàn tác 2 bước bằng \type{Backspace} &
+Flip Word
+(\type{Ctrl+Shift+Z})},reference={hoàn-tác-2-bước-bằng-backspace-flip-word-ctrlshiftz}]
+
+Nhỡ bạn {\bf thiệt sự} muốn gõ chữ {\em “tết”} hoặc {\em “hẻ”} mà bộ gõ
+lỡ trả về \type{test} / \type{her}? Rất đơn giản: * {\bf Cách 1:} nhấn
+{\bf \type{Backspace} 1--2 lần} để thu hồi và tạm khóa auto-restore cho
+từ đó. * {\bf Cách 2:} nhấn phím tắt {\bf Flip Word
+(\type{Ctrl+Shift+Z})} để đảo qua lại giữa bản Tiếng Việt và chuỗi phím
+gốc tức thì.
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.3. Tự học thói quen
+(\type{habit_learner.rs})},reference={tự-học-thói-quen-habit_learner.rs}]
+
+Khi bạn bật {\bf Habit Learning} trong \type{vnchkey-settings}, mỗi lần
+bạn chủ động dùng {\bf Flip Word} hoặc {\bf Backspace sửa lại} cùng một
+từ lặp đi lặp lại, \type{vnchKey} sẽ tự ghi nhớ sở thích cá nhân của
+bạn. Tới ngưỡng đã cấu hình (\type{habit_promote_threshold}), từ đó sẽ
+được ưu tiên đúng theo ý bạn mà không cần mở file từ điển sửa tay!
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Chương 7: Linux / Fcitx5 --- Direct vs
+Preedit, Micro-Diff LCP &
+\type{checkDirectHealth}},reference={chương-7-linux-fcitx5-direct-vs-preedit-micro-diff-lcp-checkdirecthealth}]
+
+Trên Linux (X11 & Wayland), thách thức lớn nhứt không phải thuật toán
+Tiếng Việt mà là {\bf sự không đồng đều giữa các ứng dụng}: Terminal,
+Electron, Chrome, GTK, Qt, WPS Office\ldots{} mỗi thằng xử lý xóa/chèn
+chữ một kiểu!
+
+\startsectionlevel[title={7.1. Direct (Non-preedit) vs
+Preedit},reference={direct-non-preedit-vs-preedit}]
+
+\startitemize[packed]
+\item
+  {\bf Direct Mode (không gạch chân):} chữ xuất hiện thẳng trong văn
+  bản. Khi đổi dấu, addon gọi \type{deleteSurroundingText(-n, n)} rồi
+  \type{commitString(suffix)}. Cảm giác gõ tự nhiên y như UniKey trên
+  Windows.
+\item
+  {\bf Preedit Mode (có gạch chân):} từ đang gõ được giữ trong vùng nháp
+  riêng của Fcitx5 rồi mới chốt khi nhấn \type{Space}/\type{Enter}. Ổn
+  định tuyệt đối ở các app không hỗ trợ \type{deleteSurroundingText}.
+\item
+  {\bf WPS Office:} \type{vnchKey} tự động bật {\bf tooltip nổi
+  (\type{AuxUp})} vì WPS ẩn preedit và không hỗ trợ sửa surrounding
+  text.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={7.2. Tự học ứng dụng lỗi:
+\type{checkDirectHealth}},reference={tự-học-ứng-dụng-lỗi-checkdirecthealth}]
+
+Lấy cảm hứng từ \type{NexKey}, \type{vnchKey} v0.7.0 tích hợp {\bf
+\type{checkDirectHealth}} ngay trong
+\type{fcitx5-addon/src/vnchkey_addon.cpp}: 1. Trước mỗi phím gõ ở Direct
+Mode, addon so sánh phần text thực tế ngay trước con trỏ
+(\type{surroundingText}) với từ đang soạn
+(\type{fcitx5_vnchkey_get_current_word}). 2. Nếu lệch (nghĩa là ứng dụng
+phớt lờ lệnh xóa), addon ghi nhận 1 {\bf mismatch} và reset bộ đệm. 3.
+Nếu xảy ra {\bf 3 lần lệch trong 60 giây}, addon {\bf tự động lưu rule
+\type{Preedit} riêng cho ứng dụng đó} vào \type{app_output_modes_} mà
+{\bf không ghi đè} cấu hình mặc định toàn cục!
+
+\stopsectionlevel
+
+\startsectionlevel[title={7.3. Snapshot chẩn đoán
+\type{publishStatus}},reference={snapshot-chẩn-đoán-publishstatus}]
+
+Mỗi khi trạng thái thay đổi (hoặc tối đa mỗi 5 giây), addon ghi nhẹ một
+snapshot JSON ra:
+
+\starttyping
+~/.config/fcitx5/conf/vnchkey-status.json
+\stoptyping
+
+Bạn chỉ cần chạy \type{cat ~/.config/fcitx5/conf/vnchkey-status.json} là
+thấy ngay \type{program}, \type{mode}, \type{reason},
+\type{surrounding_capability}, \type{surrounding_valid},
+\type{recent_mismatches}, và \type{last_learned}.
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Chương 8: Macro Động, Hoàn Tác 2 Bước & Emoji
+Tức Thì},reference={chương-8-macro-động-hoàn-tác-2-bước-emoji-tức-thì}]
+
+Macro giúp biến bộ gõ thành một {\bf công cụ snippet toàn hệ thống} ---
+dùng được trong mọi ứng dụng từ Slack, trình duyệt, Word tới Terminal và
+Neovim.
+
+\startsectionlevel[title={8.1. Các biến động tích hợp
+sẵn},reference={các-biến-động-tích-hợp-sẵn}]
+
+\startplacetable[location={here,force,none,split}]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] Biến \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Tác dụng \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Ví dụ \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] \type{$DATE} /
+\type{$ISO_DATE} / \type{$VN_DATE} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Ngày hiện tại theo giờ
+local \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type{23/12/2026},
+\type{2026-12-23} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] \type{$TIME} /
+\type{$NOW} / \type{$DATETIME} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Giờ hiện tại / ngày +
+giờ \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type{11:59} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] \type{$YEAR} /
+\type{$WEEKDAY} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Năm / thứ trong
+tuần \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type{2026},
+\type{Thứ Tư} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}]
+\type"{date:FORMAT}" \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Định dạng tùy ý
+(\type{YYYY}/\type{MM}/\type{DD}/\type{HH}/\type{mm} hoặc
+\type{%Y}/\type{%m}/\type{%d}/\type{%H}/\type{%M}) \stopxcell
+\startxcell[align=right,width={0.33\textwidth}]
+\type"{date:YYYY-MM-DD}" \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] \type{$CLIPBOARD} /
+\type"{clipboard}" \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Nội dung clipboard hiện
+tại \stopxcell
+\startxcell[align=right,width={0.33\textwidth}]
+\type"ref=Xem: {clipboard}" \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] {\bf \type"{cursor}" /
+\type{$|}} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] {\bf Đặt con trỏ tự
+động} sau khi bung (Linux, macOS, Windows!) \stopxcell
+\startxcell[align=right,width={0.33\textwidth}]
+\type"fn=fn {cursor}() {}" \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+{\bf Ví dụ \quotation{bá cháy} kết hợp cả \type"{cursor}" lẫn
+\type"{clipboard}":}
+
+\starttyping
+link=[{cursor}]({clipboard})
+\stoptyping
+
+Chỉ cần copy một URL, gõ \type{link} + \type{Space} → nó bung thành
+\type{[](https://...)} và con trỏ {\bf tự nhảy vô giữa \type{[]}} để bạn
+gõ mô tả liền tay!
+
+\stopsectionlevel
+
+\startsectionlevel[title={8.2. Hoàn tác 2 bước & Hút dấu câu thông
+minh},reference={hoàn-tác-2-bước-hút-dấu-câu-thông-minh}]
+
+\startitemize[packed]
+\item
+  {\bf 2-Step Macro Undo:} gõ \type{vn} + \type{Space} →
+  \type{Việt Nam}. Bấm \type{Backspace} lần 1 xóa dấu cách, lần 2 thu
+  hồi nguyên cụm \type{Việt Nam} về lại \type{vn}.
+\item
+  {\bf Smart Punctuation Snapping:} sau khi bung \type{vn} +
+  \type{Space} → \type{Việt Nam}, gõ ngay \type{,} / \type{.} / \type{!}
+  / \type{?} → tự nuốt dấu cách thừa để thành {\bf \type{Việt Nam,}}.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={8.3. Chèn Symbol / Emoji tức thì (\type{:}
+shortcode)},reference={chèn-symbol-emoji-tức-thì-shortcode}]
+
+Gõ \type{:sm} hoặc \type{:heart} để mở danh sách gợi ý ngay tại con trỏ.
+Chọn bằng phím {\bf \type{1..5}} (hoặc \type{Ctrl+1..5}), hoặc nhấn {\bf
+\type{Space}} để {\bf atomic commit} (\type{symbol + ' '} trong đúng 1
+lần \type{commitString} duy nhất, không bao giờ bị đảo chữ).
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Chương 9: Tối Ưu Cho Developer &
+Neovim},reference={chương-9-tối-ưu-cho-developer-neovim}]
+
+\type{vnchKey} được thiết kế với một mục tiêu rõ ràng: trở thành {\bf bộ
+gõ Tiếng Việt sướng tay nhứt cho Neovim trên Linux và macOS}.
+
+\startsectionlevel[title={9.1. Tích hợp Neovim (\type{vnchkey.lua}) &
+\type{Esc}
+pass-through},reference={tích-hợp-neovim-vnchkey.lua-esc-pass-through}]
+
+\startitemize[packed]
+\item
+  {\bf Module \type{data/neovim/lua/vnchkey.lua}} tự động giao tiếp qua
+  socket IPC (\type{vim.uv.new_pipe()}):
+  \startitemize[packed]
+  \item
+    Tự chuyển chế độ khi vào/thoát Insert Mode (\type{InsertEnter} /
+    \type{InsertLeave}).
+  \item
+    Tự kiểm tra lại trạng thái khi bạn alt-tab quay lại cửa sổ Neovim.
+  \stopitemize
+\item
+  {\bf \type{Esc} pass-through mặc định:} phím \type{Esc} luôn được thả
+  thẳng cho Neovim thoát Insert Mode tức thì. Khi muốn undo từ đang gõ
+  về raw strokes, dùng {\bf \type{Shift+Esc}}.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={9.2. Hold-to-English
+(\type{HoldEnglishKey})},reference={hold-to-english-holdenglishkey}]
+
+Trong tab {\bf Typing} của \type{vnchkey-settings}, chọn phím modifier
+giữ tạm: {\bf \type{Off} / \type{RightAlt} / \type{RightCtrl} /
+\type{RightShift}}. * Đang gõ Tiếng Việt bình thường, muốn gõ nhanh một
+tên biến hay cờ CLI (\type{--verbose}, \type{useEffect}) → {\bf giữ phím
+đó}, gõ xong {\bf thả tay ra} là tự về lại Tiếng Việt mà không cần liếc
+icon V/E!
+
+\stopsectionlevel
+
+\startsectionlevel[title={9.3. Smart Code Bypass
+(\type{is_smart_code_token})},reference={smart-code-bypass-is_smart_code_token}]
+
+Khi bật {\bf Developer Mode}, \type{vnchKey} tự động giữ nguyên Tiếng
+Anh cho: * Backticks (\type{`code`}), \type{snake_case},
+\type{__init__}, \type{camelCase}. * URL (\type{http://},
+\type{https://}, \type{ftp://}, \type{www.}), Email
+(\type{dev@example.com}). * Đường dẫn file & cờ CLI (\type{/etc/hosts},
+\type{./src/main.rs}, \type{--verbose}). * Chuỗi chữ + số
+(\type{sha256}, \type{utf8}, \type{v2} --- có kèm guard
+\type{!has_digits} để không phá cách bỏ dấu VNI).
+
+\stopsectionlevel
+
+\startsectionlevel[title={9.4. Đổi kiểu chữ nhanh
+(\type{Case Converter})},reference={đổi-kiểu-chữ-nhanh-case-converter}]
+
+Bấm {\bf \type{Ctrl+Shift+U}} để xoay vòng nhanh \type{chữ thường} →
+\type{CHỮ HOA} → \type{Viết Hoa Đầu Từ} cho từ đang gõ hoặc đoạn văn bản
+đang bôi đen.
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Chương 10: Đa Nền Tảng (macOS, Windows) & Chẩn
+Đoán Lỗi
+(\type{Typing Trace})},reference={chương-10-đa-nền-tảng-macos-windows-chẩn-đoán-lỗi-typing-trace}]
+
+Nhờ kiến trúc {\bf 1 Rust core}, trải nghiệm \type{vnchKey} đồng nhất
+trên cả 3 hệ điều hành lớn --- chỉ khác tầng \quotation{vỏ} giao tiếp
+với OS.
+
+\startsectionlevel[title={10.1. macOS (\type{CGEventTap} &
+\type{AXTextInjector})},reference={macos-cgeventtap-axtextinjector}]
+
+\startitemize[packed]
+\item
+  Bắt phím hệ thống qua \type{CGEventTap} trong
+  \type{macos/Sources/KeyTapManager.swift}.
+\item
+  Với {\bf Spotlight} và \type{com.apple.campo}, dùng riêng {\bf
+  \type{AXTextInjector}} (Accessibility API kèm cache
+  \type{lastWrittenText}) để tránh race condition.
+\item
+  Hỗ trợ đầy đủ {\bf \type"{cursor}" / \type{$|}}: sau khi chèn chuỗi
+  sạch bằng \type{postUnicodeString}, \type{KeyTapManager.swift} tự gởi
+  phím mũi tên trái (\type{keyCode: 123}) đúng số ký tự phía sau marker.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={10.2. Windows (\type{SendInput} 2 giai
+đoạn)},reference={windows-sendinput-2-giai-đoạn}]
+
+\startitemize[packed]
+\item
+  Trong \type{windows/src/main.rs}, \type{emit_output} tách thành 3 giai
+  đoạn rõ ràng:
+  \startenumerate[n,packed][stopper=.]
+  \item
+    {\bf Stage 1:} gởi \type{VK_BACK} (kèm xử lý Omnibox autocomplete
+    của Chrome/Edge/Brave).
+  \item
+    {\bf Stage 2:} gởi UTF-16 (\type{KEYEVENTF_UNICODE}).
+  \item
+    {\bf Stage 3:} nếu có marker \type"{cursor}" / \type{$|}, gởi
+    \type{VK_LEFT} (\type{0x25}) đưa con trỏ về đúng vị trí.
+  \stopenumerate
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={10.3. Chẩn đoán lỗi không tốn tài nguyên:
+\type{Typing Trace}},reference={chẩn-đoán-lỗi-không-tốn-tài-nguyên-typing-trace}]
+
+Khi gặp lỗi mất chữ hoặc lặp chữ trên một ứng dụng mới trên Linux: 1. Mở
+{\bf \type{vnchkey-settings}} → tab {\bf Inspector}. 2. Bật {\bf “Typing
+Trace in-memory (200 phím gần nhất, tự che ô mật khẩu)”}. * Mọi phím
+trong trường \type{Password} / \type{Sensitive} được tự động che thành
+\type{key=hidden}. 3. Tái hiện lỗi rồi nhấn {\bf “Lưu Trace ngay”} →
+file log được xuất ra
+\type{~/.config/fcitx5/vnchkey-traces/trace-<timestamp>.log} (qua
+one-shot trigger \type{vnchkey-save-trace.trigger}, không cần mở thêm
+socket IPC!).
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={LỜI KẾT},reference={lời-kết}]
+
+Chúc mừng bạn đã đi hết {\bf 10 chương} của {\em Cẩm Nang Toàn Tập
+vnchKey}! Dù bạn chỉ là người dùng hằng ngày muốn gõ Tiếng Việt sướng
+tay trên Neovim, hay một dev tò mò muốn tự tay mở rộng Rust core /
+Fcitx5 addon, tụi mình hy vọng cuốn sách này là một người bạn đồng hành
+rõ ràng, dễ hiểu và thực dụng.
+
+{\bf Hẹn gặp lại bạn ở những phiên bản tiếp theo của \type{vnchKey} &
+\type{VnCharKey}!}
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\stoptext

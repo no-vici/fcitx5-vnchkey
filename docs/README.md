@@ -7,8 +7,9 @@ Chào mừng đến với trung tâm tài liệu của **vnchKey** (**v0.7.0**) 
 ## 1. Điều hướng nhanh
 
 ### Người dùng mới
-1. **[Hướng Dẫn Sử Dụng (USER_GUIDE.md)](./USER_GUIDE.md)** — cài đặt Linux/macOS/Windows, Telex/VNI/Auto, Macro động (`{cursor}`, `$|`, `{clipboard}`, `{date:FORMAT}`), `Hold-to-English`, `Smart Code Bypass`, tích hợp **Neovim (`vnchkey.lua`)**.
-2. **[Xử Lý Lỗi Thường Gặp (COMMON_ISSUES.md)](./COMMON_ISSUES.md)** — khắc phục lỗi trên Wayland/X11, Electron/Chrome/VS Code, WPS Office, đọc `vnchkey-status.json` và xuất `Typing Trace`.
+1. **[Cẩm Nang Toàn Tập vnchKey (Sách 10 chương PDF)](./vnchKey-Book-v0.7.0.pdf)** — sách nhập môn từ con số 0 (giọng Người Miền Nam, nguồn Markdown tại [`docs/book/`](./book/)).
+2. **[Hướng Dẫn Sử Dụng (USER_GUIDE.md)](./USER_GUIDE.md)** — cài đặt Linux/macOS/Windows, Telex/VNI/Auto, Macro động (`{cursor}`, `$|`, `{clipboard}`, `{date:FORMAT}`), `Hold-to-English`, `Smart Code Bypass`, tích hợp **Neovim (`vnchkey.lua`)**.
+3. **[Xử Lý Lỗi Thường Gặp (COMMON_ISSUES.md)](./COMMON_ISSUES.md)** — khắc phục lỗi trên Wayland/X11, Electron/Chrome/VS Code, WPS Office, đọc `vnchkey-status.json` và xuất `Typing Trace`.
 
 ### Lập trình viên & Contributor
 3. **[Hướng Dẫn Phát Triển & Release (DEVELOPMENT.md)](./DEVELOPMENT.md)** — cài đặt môi trường, build Rust/C++, kiểm thử 3 tầng (`verify-release.sh`), quy trình bump version (`set-version`), sync sang `VnCharKey`.
