@@ -75,3 +75,32 @@ link=[{cursor}]({clipboard})
      * Email (`dev@example.com`)
      * Đường dẫn file & cờ CLI (`/etc/hosts`, `./src/main.rs`, `--verbose`)
      * Chuỗi chữ + số (`sha256`, `utf8`, `v2` — có guard `!has_digits` để không ảnh hưởng cách gõ VNI).
+
+---
+
+## 6. Mẹo Dùng Hằng Ngày & Khai Thác Tối Đa Từng Tính Năng
+
+### 6.1. Sửa từ đã gõ khi lùi con trỏ (`edit_at_caret`)
+* **Khi nào dùng:** bạn lỡ gõ xong `duoc ` rồi mới nhận ra thiếu dấu hoặc muốn đổi thanh.
+* **Cách dùng hiệu quả:** bấm `←` lùi vào cuối từ hoặc giữa từ, rồi gõ thêm phím dấu (`7`, `5`, `j`, `s`...). vnchKey tự tính toán số ký tự cần xóa/thay tại con trỏ mà không làm xáo trộn phần chữ phía sau.
+
+### 6.2. Hoàn tác thông minh 2 bước (`Auto-Restore` & `Macro Undo`)
+* **Auto-Restore Tiếng Anh:** nếu gõ nhầm `test` thành `tết` hoặc từ kỹ thuật bị bỏ dấu, engine tự trả lại chữ gốc Tiếng Anh khi nhấn `Space`.
+  * *Mẹo:* nếu **thật sự** muốn giữ chữ Tiếng Việt bị engine trả nhầm, bấm **`Backspace` 1–2 lần** để thu hồi và tạm khóa auto-restore cho từ đó, hoặc dùng phím tắt **Flip Word (`Ctrl+Shift+Z`)**.
+* **2-Step Macro Undo:** gõ `vn` + `Space` → `Việt Nam `. Bấm **`Backspace` lần 1** để xóa dấu cách, bấm **`Backspace` lần 2** để thu hồi nguyên cụm `Việt Nam` về lại `vn`.
+* **Smart Punctuation Snapping:** sau khi bung `vn` + `Space` → `Việt Nam `, gõ thẳng `,` / `.` / `!` / `?` — vnchKey tự "nuốt" dấu cách thừa để thành `Việt Nam,`.
+
+### 6.3. Đổi kiểu chữ nhanh (`Case Converter`)
+* Phím tắt mặc định: **`Ctrl+Shift+U`** (đổi được trong tab **Typing**).
+* Dùng cho **từ đang gõ** hoặc **văn bản đang bôi đen**: xoay vòng mượt giữa `chữ thường` → `CHỮ HOA` → `Viết Hoa Đầu Từ`.
+
+### 6.4. Chèn Symbol / Emoji tức thì (`:` shortcode)
+* Gõ `:sm` hoặc `:heart` để mở danh sách gợi ý ngay tại con trỏ.
+* Chọn nhanh bằng phím **`1..5`** (hoặc `Ctrl+1..5`), hoặc nhấn **`Space`** để **atomic commit** (`symbol + ' '` trong 1 lần duy nhất, không bị đảo chữ).
+
+### 6.5. Tự học thói quen (`Habit Learning`)
+* Khi bật trong `vnchkey-settings`, mỗi lần bạn **Flip Word** hoặc **Backspace sửa lại** cùng một từ nhiều lần, vnchKey tự ghi nhận ưu tiên cá nhân (Ví dụ: luôn giữ Tiếng Anh hoặc luôn bỏ dấu Tiếng Việt) mà không cần sửa từ điển thủ công.
+
+### 6.6. Chẩn đoán nhanh khi gặp ứng dụng "khó tính"
+* Kiểm tra ngay trạng thái app đang gõ: `cat ~/.config/fcitx5/conf/vnchkey-status.json`.
+* Nếu gặp mất chữ/lặp chữ trong app mới: mở tab **Inspector** → bật **Typing Trace in-memory** → tái hiện lỗi → bấm **Lưu Trace ngay** để xuất file log đã che ô mật khẩu (`key=hidden`).

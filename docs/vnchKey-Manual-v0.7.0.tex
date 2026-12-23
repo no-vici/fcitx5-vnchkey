@@ -525,6 +525,118 @@ Neovim},reference={tối-ưu-cho-lập-trình-viên-neovim}]
   \stopitemize
 \stopenumerate
 
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={6. Mẹo Dùng Hằng Ngày & Khai Thác Tối Đa Từng
+Tính
+Năng},reference={mẹo-dùng-hằng-ngày-khai-thác-tối-đa-từng-tính-năng}]
+
+\startsectionlevel[title={6.1. Sửa từ đã gõ khi lùi con trỏ
+(\type{edit_at_caret})},reference={sửa-từ-đã-gõ-khi-lùi-con-trỏ-edit_at_caret}]
+
+\startitemize[packed]
+\item
+  {\bf Khi nào dùng:} bạn lỡ gõ xong \type{duoc} rồi mới nhận ra thiếu
+  dấu hoặc muốn đổi thanh.
+\item
+  {\bf Cách dùng hiệu quả:} bấm \type{←} lùi vào cuối từ hoặc giữa từ,
+  rồi gõ thêm phím dấu (\type{7}, \type{5}, \type{j}, \type{s}\ldots{}).
+  vnchKey tự tính toán số ký tự cần xóa/thay tại con trỏ mà không làm
+  xáo trộn phần chữ phía sau.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.2. Hoàn tác thông minh 2 bước
+(\type{Auto-Restore} &
+\type{Macro Undo})},reference={hoàn-tác-thông-minh-2-bước-auto-restore-macro-undo}]
+
+\startitemize[packed]
+\item
+  {\bf Auto-Restore Tiếng Anh:} nếu gõ nhầm \type{test} thành \type{tết}
+  hoặc từ kỹ thuật bị bỏ dấu, engine tự trả lại chữ gốc Tiếng Anh khi
+  nhấn \type{Space}.
+  \startitemize[packed]
+  \item
+    {\em Mẹo:} nếu {\bf thật sự} muốn giữ chữ Tiếng Việt bị engine trả
+    nhầm, bấm {\bf \type{Backspace} 1--2 lần} để thu hồi và tạm khóa
+    auto-restore cho từ đó, hoặc dùng phím tắt {\bf Flip Word
+    (\type{Ctrl+Shift+Z})}.
+  \stopitemize
+\item
+  {\bf 2-Step Macro Undo:} gõ \type{vn} + \type{Space} →
+  \type{Việt Nam}. Bấm {\bf \type{Backspace} lần 1} để xóa dấu cách, bấm
+  {\bf \type{Backspace} lần 2} để thu hồi nguyên cụm \type{Việt Nam} về
+  lại \type{vn}.
+\item
+  {\bf Smart Punctuation Snapping:} sau khi bung \type{vn} +
+  \type{Space} → \type{Việt Nam}, gõ thẳng \type{,} / \type{.} /
+  \type{!} / \type{?} --- vnchKey tự \quotation{nuốt} dấu cách thừa để
+  thành \type{Việt Nam,}.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.3. Đổi kiểu chữ nhanh
+(\type{Case Converter})},reference={đổi-kiểu-chữ-nhanh-case-converter}]
+
+\startitemize[packed]
+\item
+  Phím tắt mặc định: {\bf \type{Ctrl+Shift+U}} (đổi được trong tab {\bf
+  Typing}).
+\item
+  Dùng cho {\bf từ đang gõ} hoặc {\bf văn bản đang bôi đen}: xoay vòng
+  mượt giữa \type{chữ thường} → \type{CHỮ HOA} → \type{Viết Hoa Đầu Từ}.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.4. Chèn Symbol / Emoji tức thì (\type{:}
+shortcode)},reference={chèn-symbol-emoji-tức-thì-shortcode}]
+
+\startitemize[packed]
+\item
+  Gõ \type{:sm} hoặc \type{:heart} để mở danh sách gợi ý ngay tại con
+  trỏ.
+\item
+  Chọn nhanh bằng phím {\bf \type{1..5}} (hoặc \type{Ctrl+1..5}), hoặc
+  nhấn {\bf \type{Space}} để {\bf atomic commit} (\type{symbol + ' '}
+  trong 1 lần duy nhất, không bị đảo chữ).
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.5. Tự học thói quen
+(\type{Habit Learning})},reference={tự-học-thói-quen-habit-learning}]
+
+\startitemize[packed]
+\item
+  Khi bật trong \type{vnchkey-settings}, mỗi lần bạn {\bf Flip Word}
+  hoặc {\bf Backspace sửa lại} cùng một từ nhiều lần, vnchKey tự ghi
+  nhận ưu tiên cá nhân (Ví dụ: luôn giữ Tiếng Anh hoặc luôn bỏ dấu Tiếng
+  Việt) mà không cần sửa từ điển thủ công.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.6. Chẩn đoán nhanh khi gặp ứng dụng
+\quotation{khó
+tính}},reference={chẩn-đoán-nhanh-khi-gặp-ứng-dụng-khó-tính}]
+
+\startitemize[packed]
+\item
+  Kiểm tra ngay trạng thái app đang gõ:
+  \type{cat ~/.config/fcitx5/conf/vnchkey-status.json}.
+\item
+  Nếu gặp mất chữ/lặp chữ trong app mới: mở tab {\bf Inspector} → bật
+  {\bf Typing Trace in-memory} → tái hiện lỗi → bấm {\bf Lưu Trace ngay}
+  để xuất file log đã che ô mật khẩu (\type{key=hidden}).
+\stopitemize
+
+\stopsectionlevel
+
 \stopsectionlevel
 
 \stopsectionlevel
