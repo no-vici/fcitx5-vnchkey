@@ -1,0 +1,899 @@
+\mainlanguage[vn]
+% Enable hyperlinks
+\setupinteraction
+  [state=start,
+  title={vnchKey v0.7.0 --- Tài Liệu Kỹ Thuật & Hướng Dẫn Sử Dụng},
+  style=,
+  color=,
+  contrastcolor=]
+\setupurl[style=]
+
+% make chapter, section bookmarks visible when opening document
+\placebookmarks[chapter, section, subsection, subsubsection, subsubsubsection, subsubsubsubsection][chapter, section]
+\setupinteractionscreen[option={bookmark,title}]
+
+\setuppagenumbering[location={footer,middle}]
+\setupstructure[state=start,method=auto]
+
+% use microtypography
+\definefontfeature[default][default][script=latn, protrusion=quality, expansion=quality, itlc=yes, textitalics=yes, onum=yes, pnum=yes]
+\definefontfeature[default:tnum][default][tnum=yes, pnum=no]
+\definefontfeature[smallcaps][script=latn, protrusion=quality, expansion=quality, smcp=yes, onum=yes, pnum=yes]
+\setupalign[hz,hanging]
+\setupitaliccorrection[global, always]
+
+\setupbodyfontenvironment[default][em=italic] % use italic as em, not slanted
+
+\definefallbackfamily[mainface][rm][CMU Serif][preset=range:greek, force=yes]
+\definefontfamily[mainface][rm][Latin Modern Roman]
+\definefontfamily[mainface][mm][Latin Modern Math]
+\definefontfamily[mainface][ss][Latin Modern Sans]
+\definefontfamily[mainface][tt][Latin Modern Typewriter][features=none]
+\setupbodyfont[mainface]
+
+\setupwhitespace[medium]
+
+\setuphead[chapter]            [style=\tfd\setupinterlinespace,header=empty]
+\setuphead[section]            [style=\tfc\setupinterlinespace]
+\setuphead[subsection]         [style=\tfb\setupinterlinespace]
+\setuphead[subsubsection]      [style=\bf]
+\setuphead[subsubsubsection]   [style=\sc]
+\setuphead[subsubsubsubsection][style=\it]
+
+\definesectionlevels
+   [default]
+   [section, subsection, subsubsection, subsubsubsection, subsubsubsubsection]
+
+\setuphead[chapter, section, subsection, subsubsection, subsubsubsection, subsubsubsubsection][number=no]
+
+\definedescription
+  [description]
+  [headstyle=bold, style=normal, location=hanging, width=broad, margin=1cm, alternative=hanging]
+
+\setupitemize[autointro]    % prevent orphan list intro
+\setupitemize[indentnext=no]
+
+\defineitemgroup[enumerate]
+\setupenumerate[each][fit][itemalign=left,distance=.5em,style={\feature[+][default:tnum]}]
+
+\setupfloat[figure][default={here,nonumber}]
+\setupfloat[table][default={here,nonumber}]
+
+\setupxtable[frame=off]
+\setupxtable[head][topframe=on]
+\setupxtable[body][]
+\setupxtable[foot][]
+\setupxtable[lastrow][bottomframe=on]
+
+\defineframedtext [shaded]
+  [backgroundcolor=shadecolor,
+   background=color,
+   frame=off,
+   offset=0pt,
+   width=local]
+\definetyping [highlighting]
+  [escape=yes,
+   before={\startshaded},
+   after={\stopshaded}]
+\definetype [highlight]
+  [escape=yes]
+\define[1]\AlertTok{\colored[r=1.00,g=0.00,b=0.00]{\bf #1}}
+\define[1]\AnnotationTok{\colored[r=0.38,g=0.63,b=0.69]{\bf \em #1}}
+\define[1]\AttributeTok{\colored[r=0.49,g=0.56,b=0.16]{#1}}
+\define[1]\BaseNTok{\colored[r=0.25,g=0.63,b=0.44]{#1}}
+\define[1]\BuiltInTok{\colored[r=0.00,g=0.50,b=0.00]{#1}}
+\define[1]\CharTok{\colored[r=0.25,g=0.44,b=0.63]{#1}}
+\define[1]\CommentTok{\colored[r=0.38,g=0.63,b=0.69]{\em #1}}
+\define[1]\CommentVarTok{\colored[r=0.38,g=0.63,b=0.69]{\bf \em #1}}
+\define[1]\ConstantTok{\colored[r=0.53,g=0.00,b=0.00]{#1}}
+\define[1]\ControlFlowTok{\colored[r=0.00,g=0.44,b=0.13]{\bf #1}}
+\define[1]\DataTypeTok{\colored[r=0.56,g=0.13,b=0.00]{#1}}
+\define[1]\DecValTok{\colored[r=0.25,g=0.63,b=0.44]{#1}}
+\define[1]\DocumentationTok{\colored[r=0.73,g=0.13,b=0.13]{\em #1}}
+\define[1]\ErrorTok{\colored[r=1.00,g=0.00,b=0.00]{\bf #1}}
+\define[1]\ExtensionTok{#1}
+\define[1]\FloatTok{\colored[r=0.25,g=0.63,b=0.44]{#1}}
+\define[1]\FunctionTok{\colored[r=0.02,g=0.16,b=0.49]{#1}}
+\define[1]\ImportTok{\colored[r=0.00,g=0.50,b=0.00]{\bf #1}}
+\define[1]\InformationTok{\colored[r=0.38,g=0.63,b=0.69]{\bf \em #1}}
+\define[1]\KeywordTok{\colored[r=0.00,g=0.44,b=0.13]{\bf #1}}
+\define[1]\NormalTok{#1}
+\define[1]\OperatorTok{\colored[r=0.40,g=0.40,b=0.40]{#1}}
+\define[1]\OtherTok{\colored[r=0.00,g=0.44,b=0.13]{#1}}
+\define[1]\PreprocessorTok{\colored[r=0.74,g=0.48,b=0.00]{#1}}
+\define[1]\RegionMarkerTok{#1}
+\define[1]\SpecialCharTok{\colored[r=0.25,g=0.44,b=0.63]{#1}}
+\define[1]\SpecialStringTok{\colored[r=0.73,g=0.40,b=0.53]{#1}}
+\define[1]\StringTok{\colored[r=0.25,g=0.44,b=0.63]{#1}}
+\define[1]\VariableTok{\colored[r=0.10,g=0.09,b=0.49]{#1}}
+\define[1]\VerbatimStringTok{\colored[r=0.25,g=0.44,b=0.63]{#1}}
+\define[1]\WarningTok{\colored[r=0.38,g=0.63,b=0.69]{\bf \em #1}}
+
+\starttext
+\startalignment[middle]
+  {\tfd\setupinterlinespace vnchKey v0.7.0 --- Tài Liệu Kỹ Thuật & Hướng
+Dẫn Sử Dụng}
+  \bigskip
+\stopalignment
+\completecontent
+
+\startsectionlevel[title={Tài Liệu Kỹ Thuật & Hướng Dẫn Sử Dụng ---
+vnchKey},reference={tài-liệu-kỹ-thuật-hướng-dẫn-sử-dụng-vnchkey}]
+
+Chào mừng đến với trung tâm tài liệu của {\bf vnchKey} ({\bf v0.7.0})
+--- bộ gõ tiếng Việt đa nền tảng (Linux/Fcitx5, macOS, Windows) với {\bf
+Rust core} chung, tối ưu cho lập trình viên, {\bf Neovim} và gõ song ngữ
+Anh--Việt.
+
+\thinrule
+
+\startsectionlevel[title={1. Điều hướng
+nhanh},reference={điều-hướng-nhanh}]
+
+\startsectionlevel[title={Người dùng mới},reference={người-dùng-mới}]
+
+\startenumerate[n,packed][stopper=.]
+\item
+  {\bf \goto{Hướng Dẫn Sử Dụng (USER_GUIDE.md)}[url(./USER_GUIDE.md)]}
+  --- cài đặt Linux/macOS/Windows, Telex/VNI/Auto, Macro động
+  (\type"{cursor}", \type{$|}, \type"{clipboard}",
+  \type"{date:FORMAT}"), \type{Hold-to-English},
+  \type{Smart Code Bypass}, tích hợp {\bf Neovim (\type{vnchkey.lua})}.
+\item
+  {\bf \goto{Xử Lý Lỗi Thường Gặp
+  (COMMON_ISSUES.md)}[url(./COMMON_ISSUES.md)]} --- khắc phục lỗi trên
+  Wayland/X11, Electron/Chrome/VS Code, WPS Office, đọc
+  \type{vnchkey-status.json} và xuất \type{Typing Trace}.
+\stopenumerate
+
+\stopsectionlevel
+
+\startsectionlevel[title={Lập trình viên &
+Contributor},reference={lập-trình-viên-contributor}]
+
+\startenumerate[n,packed][start=3,stopper=.]
+\item
+  {\bf \goto{Hướng Dẫn Phát Triển & Release
+  (DEVELOPMENT.md)}[url(./DEVELOPMENT.md)]} --- cài đặt môi trường,
+  build Rust/C++, kiểm thử 3 tầng (\type{verify-release.sh}), quy trình
+  bump version (\type{set-version}), sync sang \type{VnCharKey}.
+\item
+  {\bf \goto{Kiến Trúc Tổng Quan
+  (ARCHITECTURE_REVIEW.md)}[url(./ARCHITECTURE_REVIEW.md)]} --- ranh
+  giới giữa Rust core, \type{vnchkey-host}, FFI và frontend các hệ điều
+  hành.
+\item
+  {\bf \goto{Kiểm Thử Đa Tầng
+  (MULTI_TIER_TESTING_AND_VERIFICATION.md)}[url(./MULTI_TIER_TESTING_AND_VERIFICATION.md)]}
+  --- Rust unit test + ASan FFI + Wayland addon verification.
+\stopenumerate
+
+\stopsectionlevel
+
+\startsectionlevel[title={Hiểu sâu về thuật toán & kỹ
+thuật},reference={hiểu-sâu-về-thuật-toán-kỹ-thuật}]
+
+\startitemize[packed]
+\item
+  {\bf
+  \goto{INPUT_ENGINEERING_AND_INNOVATIONS.md}[url(./INPUT_ENGINEERING_AND_INNOVATIONS.md)]}
+  --- micro-diff LCP, select-and-replace cho web, hồi sinh từ sau dấu
+  cách, \type{edit_at_caret}.
+\item
+  {\bf
+  \goto{VIETNAMESE_LANGUAGE_SYSTEM.md}[url(./VIETNAMESE_LANGUAGE_SYSTEM.md)]}
+  --- hệ thống âm tiết, chính tả, dấu thanh tiếng Việt.
+\item
+  {\bf
+  \goto{NON_PREEDIT_WAYLAND_ANALYSIS.md}[url(./NON_PREEDIT_WAYLAND_ANALYSIS.md)]}
+  --- phân tích gõ không gạch chân trên Wayland/X11.
+\item
+  {\bf \goto{MACOS_PORTING_GUIDE.md}[url(./MACOS_PORTING_GUIDE.md)]} ---
+  kiến trúc \type{CGEventTap} & \type{AXTextInjector} trên macOS.
+\item
+  {\bf
+  \goto{BUILDING_LINUX_IME_GUIDE.md}[url(./BUILDING_LINUX_IME_GUIDE.md)]}
+  --- kinh nghiệm xây dựng Fcitx5 addon trên Linux.
+\item
+  {\bf \goto{DEVELOPMENT_JOURNEY.md}[url(./DEVELOPMENT_JOURNEY.md)]} ---
+  hành trình tiến hóa & các quyết định kiến trúc qua từng giai đoạn.
+\item
+  {\bf \goto{ROADMAP.md}[url(./ROADMAP.md)]} --- lộ trình phát triển dài
+  hạn.
+\stopitemize
+
+\thinrule
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={2. Bảng tra cứu nhanh ({\em \quotation{Tôi
+muốn\ldots{} →
+Đọc\ldots{}}})},reference={bảng-tra-cứu-nhanh-tôi-muốn-đọc}]
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] Nhu cầu \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Tài liệu \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] Cài đặt và dùng ngay
+trên Linux / macOS / Windows \stopxcell
+\startxcell[align=right,width={0.50\textwidth}]
+\goto{USER_GUIDE.md}[url(./USER_GUIDE.md)] \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] Dùng macro
+\type"{cursor}", \type{$|}, \type"{clipboard}",
+\type"{date:FORMAT}" \stopxcell
+\startxcell[align=right,width={0.50\textwidth}]
+\goto{USER_GUIDE.md}[url(./USER_GUIDE.md\#4-macro-động-snippet-mọi-ứng-dụng)] \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] Bật
+\type{Hold-to-English} & \type{Smart Code Bypass} cho
+code/Neovim \stopxcell
+\startxcell[align=right,width={0.50\textwidth}]
+\goto{USER_GUIDE.md}[url(./USER_GUIDE.md\#5-tối-ưu-cho-lập-trình-viên--neovim)] \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] App bị mất chữ / lặp chữ
+/ tự chuyển sang \type{Preedit} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}]
+\goto{COMMON_ISSUES.md}[url(./COMMON_ISSUES.md)] \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] Xuất log
+\type{Typing Trace} gửi báo lỗi \stopxcell
+\startxcell[align=right,width={0.50\textwidth}]
+\goto{COMMON_ISSUES.md}[url(./COMMON_ISSUES.md\#3-ghi-và-xuất-typing-trace)] \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] Build, chạy test 3 tầng,
+tạo release mới không lệch version \stopxcell
+\startxcell[align=right,width={0.50\textwidth}]
+\goto{DEVELOPMENT.md}[url(./DEVELOPMENT.md)] \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={3. Quy tắc bảo trì tài
+liệu},reference={quy-tắc-bảo-trì-tài-liệu}]
+
+Khi thay đổi mã nguồn, hãy cập nhật tài liệu tương ứng trong cùng
+commit/PR: * Thêm/sửa tính năng người dùng → \type{USER_GUIDE.md} và
+\type{README.md} * Thêm/sửa cơ chế tự động fallback hoặc debug →
+\type{COMMON_ISSUES.md} * Thay đổi lệnh build, test hoặc release →
+\type{DEVELOPMENT.md} * Ghi nhận thay đổi phiên bản →
+\type{CHANGELOG.md}
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Hướng Dẫn Sử Dụng vnchKey
+(v0.7.0)},reference={hướng-dẫn-sử-dụng-vnchkey-v0.7.0}]
+
+{\bf vnchKey} là bộ gõ tiếng Việt đa nền tảng sử dụng chung một {\bf
+Rust core} cho {\bf Linux (Fcitx5)}, {\bf macOS}, và {\bf Windows}, tập
+trung vào tốc độ phản hồi thấp, gõ song ngữ Anh--Việt thông minh và trải
+nghiệm mượt mà trong {\bf Neovim} / terminal.
+
+\thinrule
+
+\startsectionlevel[title={1. Cài đặt nhanh},reference={cài-đặt-nhanh}]
+
+\startsectionlevel[title={Linux (Fcitx5)},reference={linux-fcitx5}]
+
+\startitemize[packed]
+\item
+  {\bf Arch Linux / AUR:} cài bằng \type{PKGBUILD} có sẵn trong repo
+  (\type{makepkg -si}).
+\item
+  {\bf Ubuntu / Debian:} cài gói \type{.deb} từ trang GitHub Releases,
+  sau đó khởi động lại Fcitx5 (\type{fcitx5 -r}) và thêm {\bf vnchKey}
+  trong \type{fcitx5-configtool}.
+\item
+  {\bf Build từ mã nguồn:} xem
+  \goto{DEVELOPMENT.md}[url(./DEVELOPMENT.md)].
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={macOS & Windows},reference={macos-windows}]
+
+\startitemize[packed]
+\item
+  Tải bản phát hành mới nhất tại \goto{GitHub
+  Releases}[url(https://github.com/no-vici/fcitx5-vnchkey/releases)].
+\item
+  Trên macOS: cấp quyền {\bf Accessibility} trong {\em System Settings →
+  Privacy & Security → Accessibility}.
+\stopitemize
+
+\thinrule
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={2. Chế độ gõ & Chuyển đổi
+nhanh},reference={chế-độ-gõ-chuyển-đổi-nhanh}]
+
+\startitemize[packed]
+\item
+  {\bf Kiểu gõ:} \type{Auto} (tự nhận diện Telex/VNI), \type{Telex},
+  \type{VNI}.
+\item
+  {\bf Chế độ xuất chữ (Linux/Fcitx5):}
+  \startitemize[packed]
+  \item
+    {\bf Direct (Non-preedit):} gõ trực tiếp không gạch chân.
+  \item
+    {\bf Preedit:} hiển thị gạch chân khi đang bỏ dấu (ổn định nhất với
+    các app không hỗ trợ tốt \type{deleteSurroundingText}).
+  \item
+    {\bf Tự động chuyển \type{Preedit} (\type{checkDirectHealth}):} nếu
+    một ứng dụng lệch \type{surroundingText} {\bf 3 lần trong 60 giây} ở
+    chế độ \type{Direct}, vnchKey sẽ tự động lưu rule \type{Preedit}
+    riêng cho ứng dụng đó mà không ảnh hưởng chế độ mặc định toàn cục.
+  \stopitemize
+\item
+  {\bf Bảo vệ ô mật khẩu (\type{isSensitiveContext}):} tự động bỏ qua và
+  thả phím nguyên bản trong các trường \type{Password} /
+  \type{Sensitive}.
+\stopitemize
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={3. Cửa sổ cấu hình
+(\type{vnchkey-settings})},reference={cửa-sổ-cấu-hình-vnchkey-settings}]
+
+Các cấu hình được lưu tại \type{~/.config/fcitx5/conf/vnchkey.conf}
+(Linux). Một số mục quan trọng: * {\bf Tab \type{Typing}:} chọn kiểu gõ,
+phím tắt Flip Word, chuyển đổi chữ hoa/thường, và {\bf
+\type{Hold-to-English}}. * {\bf Tab \type{Macros}:} quản lý bảng gõ tắt
+(hỗ trợ cả định dạng \type{k=v}, \type{k:v}, \type{k;v} từ
+UniKey/EVKey). * {\bf Tab \type{Inspector}:} bật/tắt Debug Log chi tiết,
+bật/tắt {\bf Typing Trace in-memory}, và nhấn {\bf Lưu Trace ngay}.
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={4. Macro động (Snippet mọi ứng
+dụng)},reference={macro-động-snippet-mọi-ứng-dụng}]
+
+vnchKey hỗ trợ các biến động theo giờ hệ thống local và nội dung
+clipboard:
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] Biến \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Ý nghĩa \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Ví dụ \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] \type{$DATE} /
+\type{$ISO_DATE} / \type{$VN_DATE} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Ngày hiện tại
+(\type{DD/MM/YYYY}, \type{YYYY-MM-DD}, \type{DD-MM-YYYY}) \stopxcell
+\startxcell[align=right,width={0.33\textwidth}]
+\type{23/12/2026} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] \type{$TIME} /
+\type{$NOW} / \type{$DATETIME} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Giờ hiện tại / ngày +
+giờ \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type{06:57} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] \type{$YEAR} /
+\type{$WEEKDAY} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Năm / thứ trong
+tuần \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type{2026},
+\type{Thứ Tư} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}]
+\type"{date:FORMAT}" \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Định dạng ngày/giờ tùy
+biến (\type{YYYY}/\type{MM}/\type{DD}/\type{HH}/\type{mm} hoặc
+\type{%Y}/\type{%m}/\type{%d}/\type{%H}/\type{%M}) \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type"{date:YYYY-MM-DD}"
+→ \type{2026-12-23} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] \type{$CLIPBOARD} /
+\type"{clipboard}" \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Chèn nội dung clipboard
+hiện tại \stopxcell
+\startxcell[align=right,width={0.33\textwidth}]
+\type"ref=Xem thêm: {clipboard}" \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] \type"{cursor}" hoặc
+\type{$|} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] {\bf Đặt con trỏ tự
+động} sau khi bung (hỗ trợ {\bf Linux, macOS, Windows}) \stopxcell
+\startxcell[align=right,width={0.33\textwidth}]
+\type"fn=fn {cursor}() {}" \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+{\bf Mẹo:} Kết hợp \type"{cursor}" với \type"{clipboard}":
+
+\starttyping
+link=[{cursor}]({clipboard})
+\stoptyping
+
+{\bf Hoàn tác Macro:} nhấn \type{Backspace} ngay sau khi bung macro để
+thu hồi về từ viết tắt gốc.
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={5. Tối ưu cho Lập trình viên &
+Neovim},reference={tối-ưu-cho-lập-trình-viên-neovim}]
+
+\startenumerate[n,packed][stopper=.]
+\item
+  {\bf Neovim Integration (\type{vnchkey.lua}):}
+  \startitemize[packed]
+  \item
+    Tự động bật/tắt tiếng Việt theo \type{InsertEnter} /
+    \type{InsertLeave} và kiểm tra focus khi quay lại Neovim.
+  \stopitemize
+\item
+  {\bf \type{Esc} pass-through mặc định:}
+  \startitemize[packed]
+  \item
+    Phím \type{Esc} được thả thẳng cho Neovim thoát Insert Mode; dùng
+    \type{Shift+Esc} để undo từ đang gõ.
+  \stopitemize
+\item
+  {\bf Hold-to-English (\type{HoldEnglishKey}):}
+  \startitemize[packed]
+  \item
+    Trong tab {\bf Typing}, chọn \type{RightAlt}, \type{RightCtrl}, hoặc
+    \type{RightShift} (hoặc \type{Off}).
+  \item
+    Giữ phím đã chọn để gõ tạm tiếng Anh (tên biến, lệnh CLI), thả tay
+    ra là tự động quay về tiếng Việt.
+  \stopitemize
+\item
+  {\bf Smart Code Bypass (\type{is_smart_code_token}):}
+  \startitemize[packed]
+  \item
+    Khi bật {\bf Developer Mode}, vnchKey tự động giữ nguyên tiếng Anh
+    cho:
+    \startitemize[packed]
+    \item
+      Backticks (\type{`code`}), \type{snake_case}, \type{__init__},
+      \type{camelCase}
+    \item
+      URL (\type{http://}, \type{https://}, \type{ftp://}, \type{www.})
+    \item
+      Email (\type{dev@example.com})
+    \item
+      Đường dẫn file & cờ CLI (\type{/etc/hosts}, \type{./src/main.rs},
+      \type{--verbose})
+    \item
+      Chuỗi chữ + số (\type{sha256}, \type{utf8}, \type{v2} --- có guard
+      \type{!has_digits} để không ảnh hưởng cách gõ VNI).
+    \stopitemize
+  \stopitemize
+\stopenumerate
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Xử Lý Lỗi Thường Gặp
+(Troubleshooting)},reference={xử-lý-lỗi-thường-gặp-troubleshooting}]
+
+Tài liệu này giúp chẩn đoán nhanh các lỗi thực tế khi sử dụng {\bf
+vnchKey} trên Linux (Fcitx5/Wayland/X11), macOS và Windows.
+
+\thinrule
+
+\startsectionlevel[title={1. Ứng dụng tự động chuyển sang \type{Preedit}
+(hoặc gõ bị lệch/lặp
+chữ)},reference={ứng-dụng-tự-động-chuyển-sang-preedit-hoặc-gõ-bị-lệchlặp-chữ}]
+
+Trên Linux/Fcitx5, vnchKey tích hợp sẵn {\bf \type{checkDirectHealth}}:
+nếu một ứng dụng không phản hồi đúng với \type{deleteSurroundingText}
+(lệch \type{surroundingText} {\bf 3 lần trong 60 giây}), addon sẽ tự
+động chuyển riêng ứng dụng đó sang chế độ \type{Preedit}.
+
+Để kiểm tra xem ứng dụng nào đang dùng chế độ gì và lý do:
+
+\starthighlighting
+/BTEX\FunctionTok{cat}\NormalTok{ \lettertilde{}\letterslash{}.config\letterslash{}fcitx5\letterslash{}conf\letterslash{}vnchkey-status.json}/ETEX
+\stophighlighting
+
+Ví dụ nội dung:
+
+\starthighlighting
+/BTEX\FunctionTok{\letteropenbrace{}}/ETEX
+  /BTEX\DataTypeTok{"program"}\FunctionTok{:} \StringTok{"code"}\FunctionTok{,}/ETEX
+  /BTEX\DataTypeTok{"mode"}\FunctionTok{:} \StringTok{"Preedit"}\FunctionTok{,}/ETEX
+  /BTEX\DataTypeTok{"reason"}\FunctionTok{:} \StringTok{"auto-learned: 3 surroundingText mismatches in 60s"}\FunctionTok{,}/ETEX
+  /BTEX\DataTypeTok{"surrounding\letterunderscore{}capability"}\FunctionTok{:} \KeywordTok{true}\FunctionTok{,}/ETEX
+  /BTEX\DataTypeTok{"surrounding\letterunderscore{}valid"}\FunctionTok{:} \KeywordTok{true}\FunctionTok{,}/ETEX
+  /BTEX\DataTypeTok{"recent\letterunderscore{}mismatches"}\FunctionTok{:} \DecValTok{0}\FunctionTok{,}/ETEX
+  /BTEX\DataTypeTok{"last\letterunderscore{}learned"}\FunctionTok{:} \StringTok{"code"}\FunctionTok{,}/ETEX
+  /BTEX\DataTypeTok{"last\letterunderscore{}learned\letterunderscore{}at"}\FunctionTok{:} \DecValTok{1766420000}\FunctionTok{,}/ETEX
+  /BTEX\DataTypeTok{"updated"}\FunctionTok{:} \DecValTok{1766420010}/ETEX
+/BTEX\FunctionTok{\letterclosebrace{}}/ETEX
+\stophighlighting
+
+\startitemize[packed]
+\item
+  File này được cập nhật nhẹ {\bf khi có thay đổi hoặc tối đa mỗi 5
+  giây}.
+\item
+  Để đổi lại thủ công cho 1 ứng dụng, chỉnh trong menu Fcitx5 tray hoặc
+  xóa rule tương ứng trong \type{~/.config/fcitx5/conf/}.
+\stopitemize
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={2. Chế độ \type{Direct} trên trình duyệt /
+Electron / WPS
+Office},reference={chế-độ-direct-trên-trình-duyệt-electron-wps-office}]
+
+\startitemize[packed]
+\item
+  Một số ứng dụng (Chrome, Electron, Discord, Slack, Notion) có thể xử
+  lý bất đồng bộ với \type{deleteSurroundingText} tùy phiên bản
+  Wayland/X11. Nếu thấy mất chữ khi gõ nhanh, hãy chuyển riêng app đó
+  sang {\bf \type{Preedit}}.
+\item
+  Với {\bf WPS Office}, vnchKey đã tự động bật tooltip (\type{AuxUp})
+  khi app ẩn preedit.
+\stopitemize
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={3. Ghi và xuất
+\type{Typing Trace}},reference={ghi-và-xuất-typing-trace}]
+
+Khi cần gửi báo lỗi mất chữ / lặp chữ mà không muốn bật debug log nặng
+ra đĩa liên tục: 1. Mở {\bf \type{vnchkey-settings}} → tab {\bf
+Inspector}. 2. Tích chọn {\bf “Typing Trace in-memory (200 phím gần
+nhất, tự che ô mật khẩu)”}. * Mọi phím gõ trong trường mật khẩu / nhạy
+cảm (\type{Password} / \type{Sensitive}) được tự động che thành
+\type{key=hidden}. 3. Ngay sau khi tái hiện được lỗi, bấm nút {\bf “Lưu
+Trace ngay”}. * App tạo trigger
+\type{~/.config/fcitx5/conf/vnchkey-save-trace.trigger}. * Ở lần gõ phím
+hoặc reload cấu hình kế tiếp, addon sẽ xuất trace ra:
+\type{text      ~/.config/fcitx5/vnchkey-traces/trace-<timestamp>.log}
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={4. Lỗi môi trường Wayland / X11 cơ
+bản},reference={lỗi-môi-trường-wayland-x11-cơ-bản}]
+
+\startitemize
+\item
+  Kiểm tra Fcitx5 đang chạy và nạp đúng addon:
+
+\starthighlighting
+/BTEX\ExtensionTok{fcitx5} \AttributeTok{-r}/ETEX
+/BTEX\ExtensionTok{fcitx5} \AttributeTok{--verbose}\OperatorTok{=}\PreprocessorTok{*}\NormalTok{:4}/ETEX
+\stophighlighting
+\item
+  Kiểm tra liên kết thư viện:
+
+\starthighlighting
+/BTEX\FunctionTok{ldd}\NormalTok{ \letterslash{}usr\letterslash{}lib\letterslash{}fcitx5\letterslash{}fcitx5-vnchkey-addon.so}/ETEX
+\stophighlighting
+\item
+  Đảm bảo các biến môi trường IM được đặt đúng cho phiên làm việc
+  (\type{XMODIFIERS=@im=fcitx}, \type{GTK_IM_MODULE=fcitx},
+  \type{QT_IM_MODULE=fcitx} tùy desktop environment / Wayland
+  compositor).
+\stopitemize
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Hướng Dẫn Phát Triển, Kiểm Thử &
+Release},reference={hướng-dẫn-phát-triển-kiểm-thử-release}]
+
+Tài liệu này dành cho contributor làm việc trên {\bf vnchKey} (và repo
+song sinh {\bf VnCharKey}).
+
+\thinrule
+
+\startsectionlevel[title={1. Cấu trúc
+Workspace},reference={cấu-trúc-workspace}]
+
+\startitemize[packed]
+\item
+  \type{crates/vnchkey-core/} --- Engine xử lý tiếng Việt thuần Rust
+  (Telex, VNI, Auto, \type{macros.rs}, \type{dev_code.rs},
+  \type{auto_restore.rs}, \type{habit_learner.rs}, \type{collision.rs},
+  \type{vietnamese_dict.rs}).
+\item
+  \type{crates/fcitx5-vnchkey-ffi/} --- C-ABI bridge cho Linux/macOS.
+\item
+  \type{crates/vnchkey-host/} --- Tầng host độc lập OS phục vụ
+  integration test.
+\item
+  \type{crates/vnchkey-settings/} --- Ứng dụng cấu hình native Rust
+  (\type{egui}).
+\item
+  \type{crates/vnchkey-dev/} --- Công cụ dev nội bộ, bao gồm
+  \type{set-version}.
+\item
+  \type{fcitx5-addon/} --- Frontend C++ cho Fcitx5 trên Linux.
+\item
+  \type{macos/} --- Frontend Swift (\type{CGEventTap},
+  \type{AXTextInjector}) cho macOS.
+\item
+  \type{windows/} --- Frontend Rust (\type{SendInput}) cho Windows.
+\stopitemize
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={2. Build & Kiểm thử cục
+bộ},reference={build-kiểm-thử-cục-bộ}]
+
+\startsectionlevel[title={Rust core &
+tests},reference={rust-core-tests}]
+
+\starthighlighting
+/BTEX\ExtensionTok{cargo}\NormalTok{ test }\AttributeTok{-p}\NormalTok{ vnchkey-core }\AttributeTok{--lib}/ETEX
+/BTEX\ExtensionTok{cargo}\NormalTok{ check }\AttributeTok{-p}\NormalTok{ fcitx5-vnchkey-settings}/ETEX
+\stophighlighting
+
+\stopsectionlevel
+
+\startsectionlevel[title={Linux Fcitx5 addon
+(C++)},reference={linux-fcitx5-addon-c}]
+
+\starthighlighting
+/BTEX\FunctionTok{cmake} \AttributeTok{--build}\NormalTok{ build }\AttributeTok{--parallel}/ETEX
+\stophighlighting
+
+\stopsectionlevel
+
+\startsectionlevel[title={Kiểm tra toàn diện 3 tầng (giống GitHub
+Actions
+CI)},reference={kiểm-tra-toàn-diện-3-tầng-giống-github-actions-ci}]
+
+\starthighlighting
+/BTEX\ExtensionTok{.\letterslash{}scripts\letterslash{}verify-release.sh}/ETEX
+\stophighlighting
+
+Script này kiểm tra: * {\bf Tầng 0/3:} đồng bộ phiên bản trên {\bf toàn
+bộ 10 file cấu hình/packaging}. * {\bf Tầng 1/3:} Rust unit tests. *
+{\bf Tầng 2/3:} FFI tests với AddressSanitizer (ASan). * {\bf Tầng 3/3:}
+Fcitx5 Wayland addon build.
+
+\thinrule
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={3. Quy trình Release (Tránh lỗi CI lệch
+version)},reference={quy-trình-release-tránh-lỗi-ci-lệch-version}]
+
+\startblockquote
+{\bf Quan trọng:} Không sửa version thủ công ở riêng \type{Cargo.toml}!
+Luôn chạy \type{set-version} từ thư mục gốc repo:
+\stopblockquote
+
+\starthighlighting
+/BTEX\CommentTok{\letterhash{} 1. Đồng bộ version mới trên toàn bộ 10 file (Cargo.toml, PKGBUILD, CMakeLists.txt, scripts, macOS, Windows, Cask)}/ETEX
+/BTEX\ExtensionTok{cargo}\NormalTok{ run }\AttributeTok{--bin}\NormalTok{ set-version 0.7.0}/ETEX
+
+/BTEX\CommentTok{\letterhash{} 2. Cập nhật CHANGELOG.md & README.md \letterslash{} docs nếu cần}/ETEX
+/BTEX\CommentTok{\letterhash{} 3. Chạy kiểm chứng cục bộ}/ETEX
+/BTEX\ExtensionTok{.\letterslash{}scripts\letterslash{}verify-release.sh}/ETEX
+
+/BTEX\CommentTok{\letterhash{} 4. Sync sang VnCharKey (nếu cần đồng bộ cả hai repo)}/ETEX
+/BTEX\ExtensionTok{python3}\NormalTok{ scripts\letterslash{}sync\letterunderscore{}to\letterunderscore{}vncharkey.py}/ETEX
+
+/BTEX\CommentTok{\letterhash{} 5. Commit, gắn tag và push}/ETEX
+/BTEX\FunctionTok{git}\NormalTok{ commit }\AttributeTok{-am} \StringTok{"chore(release): bump version to 0.7.0"}/ETEX
+/BTEX\FunctionTok{git}\NormalTok{ tag }\AttributeTok{-a}\NormalTok{ v0.7.0 }\AttributeTok{-m} \StringTok{"vnchKey v0.7.0"}/ETEX
+/BTEX\FunctionTok{git}\NormalTok{ push origin main v0.7.0}/ETEX
+
+/BTEX\CommentTok{\letterhash{} 6. Tạo GitHub Release note}/ETEX
+/BTEX\ExtensionTok{gh}\NormalTok{ release create v0.7.0 }\AttributeTok{--title} \StringTok{"vnchKey v0.7.0"} \AttributeTok{--notes-file}\NormalTok{ ...}/ETEX
+\stophighlighting
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={4. Quy ước Commit},reference={quy-ước-commit}]
+
+Dùng định dạng Conventional Commits: * \type{feat(core): ...},
+\type{feat(fcitx5): ...}, \type{feat(macos,windows): ...} *
+\type{fix(...): ...} * \type{docs: ...} * \type{chore(release): ...}
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Hành Trình Phát Triển & Tối Ưu Kiến Trúc
+vnchKey},reference={hành-trình-phát-triển-tối-ưu-kiến-trúc-vnchkey}]
+
+Tài liệu này tóm tắt quá trình xây dựng {\bf vnchKey} (và repo song sinh
+{\bf VnCharKey}) từ một addon Fcitx5 đơn giản trên Linux thành một bộ gõ
+tiếng Việt đa nền tảng tối ưu cho lập trình viên và {\bf Neovim}.
+
+\thinrule
+
+\startsectionlevel[title={Giai đoạn 1: Khởi tạo Core Rust & Addon Fcitx5
+(Linux
+MVP)},reference={giai-đoạn-1-khởi-tạo-core-rust-addon-fcitx5-linux-mvp}]
+
+\startitemize[packed]
+\item
+  {\bf Mục tiêu:} Xây dựng engine tiếng Việt thuần Rust
+  (\type{vnchkey-core}) độc lập hệ điều hành và kết nối vào Fcitx5 qua
+  C-ABI (\type{fcitx5-vnchkey-ffi}).
+\item
+  {\bf Kết quả:} Gõ mượt Telex/VNI/Auto, tách sạch tầng xử lý ngôn ngữ
+  khỏi frontend C++.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={Giai đoạn 2: Ngôn ngữ học, Va chạm Anh--Việt &
+Tự học},reference={giai-đoạn-2-ngôn-ngữ-học-va-chạm-anhviệt-tự-học}]
+
+\startitemize[packed]
+\item
+  {\bf Vấn đề:} Khi gõ song ngữ Anh--Việt hoặc code, bộ gõ thường xuyên
+  bỏ dấu nhầm các từ tiếng Anh và định danh kỹ thuật.
+\item
+  {\bf Giải pháp:}
+  \startitemize[packed]
+  \item
+    Thêm từ điển tiếng Việt tích hợp (\type{vietnamese_dict.rs}), bảng
+    tần suất tiếng Anh (\type{english_frequency.rs}), và bộ phân giải va
+    chạm (\type{collision.rs}).
+  \item
+    Bổ sung \type{auto_restore.rs} (kèm hoàn tác 2 bước bằng
+    \type{Backspace}), \type{habit_learner.rs} (tự học thói quen người
+    dùng), và \type{developer_mode} (\type{dev_code.rs}: backticks,
+    \type{snake_case}, \type{camelCase}, từ kỹ thuật).
+  \stopitemize
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={Giai đoạn 3: Đa nền tảng (macOS, Windows) &
+Host độc
+lập},reference={giai-đoạn-3-đa-nền-tảng-macos-windows-host-độc-lập}]
+
+\startitemize[packed]
+\item
+  Tách \type{crates/vnchkey-host} độc lập OS để chạy integration test
+  headless.
+\item
+  {\bf macOS:} \type{CGEventTap} (\type{KeyTapManager.swift}) kèm
+  \type{AXTextInjector} đặc trị cho Spotlight / \type{com.apple.campo}.
+\item
+  {\bf Windows:} \type{SendInput} 2 giai đoạn với micro-diff LCP và
+  \type{vk_to_char} đồng bộ trạng thái phím live.
+\item
+  {\bf Tiện ích người dùng:} \type{vnchkey-settings} (GUI native Rust
+  bằng \type{egui}), macro động (\type{$DATE}, \type{$TIME},
+  \type{$CLIPBOARD}), sửa từ đã gõ khi lùi con trỏ
+  (\type{edit_at_caret_diff}).
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={Giai đoạn 4: Kiểm thử 3 tầng & Đồng bộ phiên
+bản},reference={giai-đoạn-4-kiểm-thử-3-tầng-đồng-bộ-phiên-bản}]
+
+\startitemize[packed]
+\item
+  Xây dựng \type{./scripts/verify-release.sh} kiểm tra 3 tầng: đồng bộ
+  version (\type{set-version}), Rust unit tests, FFI tests với
+  AddressSanitizer (ASan), và build addon Wayland.
+\item
+  Tự động đồng bộ mã nguồn & tài liệu sang repo song sinh
+  \type{VnCharKey} bằng \type{scripts/sync_to_vncharkey.py}.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={Giai đoạn 5: v0.7.0 --- Tự phục hồi, Chẩn đoán
+& Tối ưu
+Developer/Neovim},reference={giai-đoạn-5-v0.7.0-tự-phục-hồi-chẩn-đoán-tối-ưu-developerneovim}]
+
+\startitemize[packed]
+\item
+  {\bf Học hỏi từ \type{NexKey}:}
+  \startitemize[packed]
+  \item
+    \type{checkDirectHealth}: tự phát hiện ứng dụng lệch
+    \type{surroundingText} 3 lần/60s và tự chuyển riêng app đó sang
+    \type{Preedit}.
+  \item
+    \type{publishStatus}: ghi snapshot chẩn đoán nhẹ ra
+    \type{~/.config/fcitx5/conf/vnchkey-status.json}.
+  \item
+    Atomic \type{Space} commit cho candidate list.
+  \stopitemize
+\item
+  {\bf Học hỏi từ \type{ms-key}:}
+  \startitemize[packed]
+  \item
+    \type{Typing Trace} in-memory (200 phím, tự che ô mật khẩu), nối
+    thẳng vào tab {\bf Inspector} của \type{vnchkey-settings}.
+  \item
+    \type{Hold-to-English} (\type{Off} / \type{RightAlt} /
+    \type{RightCtrl} / \type{RightShift}) ở tab {\bf Typing}.
+  \item
+    Macro động nâng cao: \type"{clipboard}", \type"{date:FORMAT}", và
+    {\bf \type"{cursor}" / \type{$|}} hoạt động trên cả {\bf Linux,
+    macOS, và Windows}.
+  \item
+    \type{Smart Code Bypass} (\type{is_smart_code_token}) mở rộng
+    \type{developer_mode} cho URL, email, file path, CLI flag và chuỗi
+    chữ+số (kèm guard \type{!has_digits} bảo vệ VNI).
+  \stopitemize
+\item
+  {\bf Tích hợp Neovim:} kết hợp cùng \type{vnchkey.lua} (tự động theo
+  \type{InsertEnter}/\type{InsertLeave} & focus) và \type{Esc}
+  pass-through mặc định.
+\stopitemize
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\stoptext

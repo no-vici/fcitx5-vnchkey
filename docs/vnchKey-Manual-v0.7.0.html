@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>vnchKey v0.7.0 — Tài Liệu Kỹ Thuật &amp; Hướng Dẫn Sử Dụng</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">vnchKey v0.7.0 — Tài Liệu Kỹ Thuật &amp; Hướng Dẫn Sử
+Dụng</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#tài-liệu-kỹ-thuật-hướng-dẫn-sử-dụng-vnchkey"
+id="toc-tài-liệu-kỹ-thuật-hướng-dẫn-sử-dụng-vnchkey">Tài Liệu Kỹ Thuật
+&amp; Hướng Dẫn Sử Dụng — vnchKey</a>
+<ul>
+<li><a href="#điều-hướng-nhanh" id="toc-điều-hướng-nhanh">1. Điều hướng
+nhanh</a>
+<ul>
+<li><a href="#người-dùng-mới" id="toc-người-dùng-mới">Người dùng
+mới</a></li>
+<li><a href="#lập-trình-viên-contributor"
+id="toc-lập-trình-viên-contributor">Lập trình viên &amp;
+Contributor</a></li>
+<li><a href="#hiểu-sâu-về-thuật-toán-kỹ-thuật"
+id="toc-hiểu-sâu-về-thuật-toán-kỹ-thuật">Hiểu sâu về thuật toán &amp; kỹ
+thuật</a></li>
+</ul></li>
+<li><a href="#bảng-tra-cứu-nhanh-tôi-muốn-đọc"
+id="toc-bảng-tra-cứu-nhanh-tôi-muốn-đọc">2. Bảng tra cứu nhanh (<em>“Tôi
+muốn… → Đọc…”</em>)</a></li>
+<li><a href="#quy-tắc-bảo-trì-tài-liệu"
+id="toc-quy-tắc-bảo-trì-tài-liệu">3. Quy tắc bảo trì tài liệu</a></li>
+</ul></li>
+<li><a href="#hướng-dẫn-sử-dụng-vnchkey-v0.7.0"
+id="toc-hướng-dẫn-sử-dụng-vnchkey-v0.7.0">Hướng Dẫn Sử Dụng vnchKey
+(v0.7.0)</a>
+<ul>
+<li><a href="#cài-đặt-nhanh" id="toc-cài-đặt-nhanh">1. Cài đặt nhanh</a>
+<ul>
+<li><a href="#linux-fcitx5" id="toc-linux-fcitx5">Linux
+(Fcitx5)</a></li>
+<li><a href="#macos-windows" id="toc-macos-windows">macOS &amp;
+Windows</a></li>
+</ul></li>
+<li><a href="#chế-độ-gõ-chuyển-đổi-nhanh"
+id="toc-chế-độ-gõ-chuyển-đổi-nhanh">2. Chế độ gõ &amp; Chuyển đổi
+nhanh</a></li>
+<li><a href="#cửa-sổ-cấu-hình-vnchkey-settings"
+id="toc-cửa-sổ-cấu-hình-vnchkey-settings">3. Cửa sổ cấu hình
+(<code>vnchkey-settings</code>)</a></li>
+<li><a href="#macro-động-snippet-mọi-ứng-dụng"
+id="toc-macro-động-snippet-mọi-ứng-dụng">4. Macro động (Snippet mọi ứng
+dụng)</a></li>
+<li><a href="#tối-ưu-cho-lập-trình-viên-neovim"
+id="toc-tối-ưu-cho-lập-trình-viên-neovim">5. Tối ưu cho Lập trình viên
+&amp; Neovim</a></li>
+</ul></li>
+<li><a href="#xử-lý-lỗi-thường-gặp-troubleshooting"
+id="toc-xử-lý-lỗi-thường-gặp-troubleshooting">Xử Lý Lỗi Thường Gặp
+(Troubleshooting)</a>
+<ul>
+<li><a
+href="#ứng-dụng-tự-động-chuyển-sang-preedit-hoặc-gõ-bị-lệchlặp-chữ"
+id="toc-ứng-dụng-tự-động-chuyển-sang-preedit-hoặc-gõ-bị-lệchlặp-chữ">1.
+Ứng dụng tự động chuyển sang <code>Preedit</code> (hoặc gõ bị lệch/lặp
+chữ)</a></li>
+<li><a href="#chế-độ-direct-trên-trình-duyệt-electron-wps-office"
+id="toc-chế-độ-direct-trên-trình-duyệt-electron-wps-office">2. Chế độ
+<code>Direct</code> trên trình duyệt / Electron / WPS Office</a></li>
+<li><a href="#ghi-và-xuất-typing-trace"
+id="toc-ghi-và-xuất-typing-trace">3. Ghi và xuất
+<code>Typing Trace</code></a></li>
+<li><a href="#lỗi-môi-trường-wayland-x11-cơ-bản"
+id="toc-lỗi-môi-trường-wayland-x11-cơ-bản">4. Lỗi môi trường Wayland /
+X11 cơ bản</a></li>
+</ul></li>
+<li><a href="#hướng-dẫn-phát-triển-kiểm-thử-release"
+id="toc-hướng-dẫn-phát-triển-kiểm-thử-release">Hướng Dẫn Phát Triển,
+Kiểm Thử &amp; Release</a>
+<ul>
+<li><a href="#cấu-trúc-workspace" id="toc-cấu-trúc-workspace">1. Cấu
+trúc Workspace</a></li>
+<li><a href="#build-kiểm-thử-cục-bộ" id="toc-build-kiểm-thử-cục-bộ">2.
+Build &amp; Kiểm thử cục bộ</a>
+<ul>
+<li><a href="#rust-core-tests" id="toc-rust-core-tests">Rust core &amp;
+tests</a></li>
+<li><a href="#linux-fcitx5-addon-c" id="toc-linux-fcitx5-addon-c">Linux
+Fcitx5 addon (C++)</a></li>
+<li><a href="#kiểm-tra-toàn-diện-3-tầng-giống-github-actions-ci"
+id="toc-kiểm-tra-toàn-diện-3-tầng-giống-github-actions-ci">Kiểm tra toàn
+diện 3 tầng (giống GitHub Actions CI)</a></li>
+</ul></li>
+<li><a href="#quy-trình-release-tránh-lỗi-ci-lệch-version"
+id="toc-quy-trình-release-tránh-lỗi-ci-lệch-version">3. Quy trình
+Release (Tránh lỗi CI lệch version)</a></li>
+<li><a href="#quy-ước-commit" id="toc-quy-ước-commit">4. Quy ước
+Commit</a></li>
+</ul></li>
+<li><a href="#hành-trình-phát-triển-tối-ưu-kiến-trúc-vnchkey"
+id="toc-hành-trình-phát-triển-tối-ưu-kiến-trúc-vnchkey">Hành Trình Phát
+Triển &amp; Tối Ưu Kiến Trúc vnchKey</a>
+<ul>
+<li><a href="#giai-đoạn-1-khởi-tạo-core-rust-addon-fcitx5-linux-mvp"
+id="toc-giai-đoạn-1-khởi-tạo-core-rust-addon-fcitx5-linux-mvp">Giai đoạn
+1: Khởi tạo Core Rust &amp; Addon Fcitx5 (Linux MVP)</a></li>
+<li><a href="#giai-đoạn-2-ngôn-ngữ-học-va-chạm-anhviệt-tự-học"
+id="toc-giai-đoạn-2-ngôn-ngữ-học-va-chạm-anhviệt-tự-học">Giai đoạn 2:
+Ngôn ngữ học, Va chạm Anh–Việt &amp; Tự học</a></li>
+<li><a href="#giai-đoạn-3-đa-nền-tảng-macos-windows-host-độc-lập"
+id="toc-giai-đoạn-3-đa-nền-tảng-macos-windows-host-độc-lập">Giai đoạn 3:
+Đa nền tảng (macOS, Windows) &amp; Host độc lập</a></li>
+<li><a href="#giai-đoạn-4-kiểm-thử-3-tầng-đồng-bộ-phiên-bản"
+id="toc-giai-đoạn-4-kiểm-thử-3-tầng-đồng-bộ-phiên-bản">Giai đoạn 4: Kiểm
+thử 3 tầng &amp; Đồng bộ phiên bản</a></li>
+<li><a
+href="#giai-đoạn-5-v0.7.0-tự-phục-hồi-chẩn-đoán-tối-ưu-developerneovim"
+id="toc-giai-đoạn-5-v0.7.0-tự-phục-hồi-chẩn-đoán-tối-ưu-developerneovim">Giai
+đoạn 5: v0.7.0 — Tự phục hồi, Chẩn đoán &amp; Tối ưu
+Developer/Neovim</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="tài-liệu-kỹ-thuật-hướng-dẫn-sử-dụng-vnchkey">Tài Liệu Kỹ Thuật
+&amp; Hướng Dẫn Sử Dụng — vnchKey</h1>
+<p>Chào mừng đến với trung tâm tài liệu của <strong>vnchKey</strong>
+(<strong>v0.7.0</strong>) — bộ gõ tiếng Việt đa nền tảng (Linux/Fcitx5,
+macOS, Windows) với <strong>Rust core</strong> chung, tối ưu cho lập
+trình viên, <strong>Neovim</strong> và gõ song ngữ Anh–Việt.</p>
+<hr />
+<h2 id="điều-hướng-nhanh">1. Điều hướng nhanh</h2>
+<h3 id="người-dùng-mới">Người dùng mới</h3>
+<ol type="1">
+<li><strong><a href="./USER_GUIDE.md">Hướng Dẫn Sử Dụng
+(USER_GUIDE.md)</a></strong> — cài đặt Linux/macOS/Windows,
+Telex/VNI/Auto, Macro động (<code>{cursor}</code>, <code>$|</code>,
+<code>{clipboard}</code>, <code>{date:FORMAT}</code>),
+<code>Hold-to-English</code>, <code>Smart Code Bypass</code>, tích hợp
+<strong>Neovim (<code>vnchkey.lua</code>)</strong>.</li>
+<li><strong><a href="./COMMON_ISSUES.md">Xử Lý Lỗi Thường Gặp
+(COMMON_ISSUES.md)</a></strong> — khắc phục lỗi trên Wayland/X11,
+Electron/Chrome/VS Code, WPS Office, đọc
+<code>vnchkey-status.json</code> và xuất <code>Typing Trace</code>.</li>
+</ol>
+<h3 id="lập-trình-viên-contributor">Lập trình viên &amp;
+Contributor</h3>
+<ol start="3" type="1">
+<li><strong><a href="./DEVELOPMENT.md">Hướng Dẫn Phát Triển &amp;
+Release (DEVELOPMENT.md)</a></strong> — cài đặt môi trường, build
+Rust/C++, kiểm thử 3 tầng (<code>verify-release.sh</code>), quy trình
+bump version (<code>set-version</code>), sync sang
+<code>VnCharKey</code>.</li>
+<li><strong><a href="./ARCHITECTURE_REVIEW.md">Kiến Trúc Tổng Quan
+(ARCHITECTURE_REVIEW.md)</a></strong> — ranh giới giữa Rust core,
+<code>vnchkey-host</code>, FFI và frontend các hệ điều hành.</li>
+<li><strong><a href="./MULTI_TIER_TESTING_AND_VERIFICATION.md">Kiểm Thử
+Đa Tầng (MULTI_TIER_TESTING_AND_VERIFICATION.md)</a></strong> — Rust
+unit test + ASan FFI + Wayland addon verification.</li>
+</ol>
+<h3 id="hiểu-sâu-về-thuật-toán-kỹ-thuật">Hiểu sâu về thuật toán &amp; kỹ
+thuật</h3>
+<ul>
+<li><strong><a
+href="./INPUT_ENGINEERING_AND_INNOVATIONS.md">INPUT_ENGINEERING_AND_INNOVATIONS.md</a></strong>
+— micro-diff LCP, select-and-replace cho web, hồi sinh từ sau dấu cách,
+<code>edit_at_caret</code>.</li>
+<li><strong><a
+href="./VIETNAMESE_LANGUAGE_SYSTEM.md">VIETNAMESE_LANGUAGE_SYSTEM.md</a></strong>
+— hệ thống âm tiết, chính tả, dấu thanh tiếng Việt.</li>
+<li><strong><a
+href="./NON_PREEDIT_WAYLAND_ANALYSIS.md">NON_PREEDIT_WAYLAND_ANALYSIS.md</a></strong>
+— phân tích gõ không gạch chân trên Wayland/X11.</li>
+<li><strong><a
+href="./MACOS_PORTING_GUIDE.md">MACOS_PORTING_GUIDE.md</a></strong> —
+kiến trúc <code>CGEventTap</code> &amp; <code>AXTextInjector</code> trên
+macOS.</li>
+<li><strong><a
+href="./BUILDING_LINUX_IME_GUIDE.md">BUILDING_LINUX_IME_GUIDE.md</a></strong>
+— kinh nghiệm xây dựng Fcitx5 addon trên Linux.</li>
+<li><strong><a
+href="./DEVELOPMENT_JOURNEY.md">DEVELOPMENT_JOURNEY.md</a></strong> —
+hành trình tiến hóa &amp; các quyết định kiến trúc qua từng giai
+đoạn.</li>
+<li><strong><a href="./ROADMAP.md">ROADMAP.md</a></strong> — lộ trình
+phát triển dài hạn.</li>
+</ul>
+<hr />
+<h2 id="bảng-tra-cứu-nhanh-tôi-muốn-đọc">2. Bảng tra cứu nhanh (<em>“Tôi
+muốn… → Đọc…”</em>)</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Nhu cầu</th>
+<th style="text-align: left;">Tài liệu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Cài đặt và dùng ngay trên Linux / macOS /
+Windows</td>
+<td style="text-align: left;"><a
+href="./USER_GUIDE.md">USER_GUIDE.md</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Dùng macro <code>{cursor}</code>,
+<code>$|</code>, <code>{clipboard}</code>,
+<code>{date:FORMAT}</code></td>
+<td style="text-align: left;"><a
+href="./USER_GUIDE.md#4-macro-động-snippet-mọi-ứng-dụng">USER_GUIDE.md</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Bật <code>Hold-to-English</code> &amp;
+<code>Smart Code Bypass</code> cho code/Neovim</td>
+<td style="text-align: left;"><a
+href="./USER_GUIDE.md#5-tối-ưu-cho-lập-trình-viên--neovim">USER_GUIDE.md</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">App bị mất chữ / lặp chữ / tự chuyển sang
+<code>Preedit</code></td>
+<td style="text-align: left;"><a
+href="./COMMON_ISSUES.md">COMMON_ISSUES.md</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Xuất log <code>Typing Trace</code> gửi báo
+lỗi</td>
+<td style="text-align: left;"><a
+href="./COMMON_ISSUES.md#3-ghi-và-xuất-typing-trace">COMMON_ISSUES.md</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Build, chạy test 3 tầng, tạo release mới
+không lệch version</td>
+<td style="text-align: left;"><a
+href="./DEVELOPMENT.md">DEVELOPMENT.md</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="quy-tắc-bảo-trì-tài-liệu">3. Quy tắc bảo trì tài liệu</h2>
+<p>Khi thay đổi mã nguồn, hãy cập nhật tài liệu tương ứng trong cùng
+commit/PR: * Thêm/sửa tính năng người dùng → <code>USER_GUIDE.md</code>
+và <code>README.md</code> * Thêm/sửa cơ chế tự động fallback hoặc debug
+→ <code>COMMON_ISSUES.md</code> * Thay đổi lệnh build, test hoặc release
+→ <code>DEVELOPMENT.md</code> * Ghi nhận thay đổi phiên bản →
+<code>CHANGELOG.md</code></p>
+<h1 id="hướng-dẫn-sử-dụng-vnchkey-v0.7.0">Hướng Dẫn Sử Dụng vnchKey
+(v0.7.0)</h1>
+<p><strong>vnchKey</strong> là bộ gõ tiếng Việt đa nền tảng sử dụng
+chung một <strong>Rust core</strong> cho <strong>Linux
+(Fcitx5)</strong>, <strong>macOS</strong>, và <strong>Windows</strong>,
+tập trung vào tốc độ phản hồi thấp, gõ song ngữ Anh–Việt thông minh và
+trải nghiệm mượt mà trong <strong>Neovim</strong> / terminal.</p>
+<hr />
+<h2 id="cài-đặt-nhanh">1. Cài đặt nhanh</h2>
+<h3 id="linux-fcitx5">Linux (Fcitx5)</h3>
+<ul>
+<li><strong>Arch Linux / AUR:</strong> cài bằng <code>PKGBUILD</code> có
+sẵn trong repo (<code>makepkg -si</code>).</li>
+<li><strong>Ubuntu / Debian:</strong> cài gói <code>.deb</code> từ trang
+GitHub Releases, sau đó khởi động lại Fcitx5 (<code>fcitx5 -r</code>) và
+thêm <strong>vnchKey</strong> trong <code>fcitx5-configtool</code>.</li>
+<li><strong>Build từ mã nguồn:</strong> xem <a
+href="./DEVELOPMENT.md">DEVELOPMENT.md</a>.</li>
+</ul>
+<h3 id="macos-windows">macOS &amp; Windows</h3>
+<ul>
+<li>Tải bản phát hành mới nhất tại <a
+href="https://github.com/no-vici/fcitx5-vnchkey/releases">GitHub
+Releases</a>.</li>
+<li>Trên macOS: cấp quyền <strong>Accessibility</strong> trong
+<em>System Settings → Privacy &amp; Security → Accessibility</em>.</li>
+</ul>
+<hr />
+<h2 id="chế-độ-gõ-chuyển-đổi-nhanh">2. Chế độ gõ &amp; Chuyển đổi
+nhanh</h2>
+<ul>
+<li><strong>Kiểu gõ:</strong> <code>Auto</code> (tự nhận diện
+Telex/VNI), <code>Telex</code>, <code>VNI</code>.</li>
+<li><strong>Chế độ xuất chữ (Linux/Fcitx5):</strong>
+<ul>
+<li><strong>Direct (Non-preedit):</strong> gõ trực tiếp không gạch
+chân.</li>
+<li><strong>Preedit:</strong> hiển thị gạch chân khi đang bỏ dấu (ổn
+định nhất với các app không hỗ trợ tốt
+<code>deleteSurroundingText</code>).</li>
+<li><strong>Tự động chuyển <code>Preedit</code>
+(<code>checkDirectHealth</code>):</strong> nếu một ứng dụng lệch
+<code>surroundingText</code> <strong>3 lần trong 60 giây</strong> ở chế
+độ <code>Direct</code>, vnchKey sẽ tự động lưu rule <code>Preedit</code>
+riêng cho ứng dụng đó mà không ảnh hưởng chế độ mặc định toàn cục.</li>
+</ul></li>
+<li><strong>Bảo vệ ô mật khẩu
+(<code>isSensitiveContext</code>):</strong> tự động bỏ qua và thả phím
+nguyên bản trong các trường <code>Password</code> /
+<code>Sensitive</code>.</li>
+</ul>
+<hr />
+<h2 id="cửa-sổ-cấu-hình-vnchkey-settings">3. Cửa sổ cấu hình
+(<code>vnchkey-settings</code>)</h2>
+<p>Các cấu hình được lưu tại
+<code>~/.config/fcitx5/conf/vnchkey.conf</code> (Linux). Một số mục quan
+trọng: * <strong>Tab <code>Typing</code>:</strong> chọn kiểu gõ, phím
+tắt Flip Word, chuyển đổi chữ hoa/thường, và
+<strong><code>Hold-to-English</code></strong>. * <strong>Tab
+<code>Macros</code>:</strong> quản lý bảng gõ tắt (hỗ trợ cả định dạng
+<code>k=v</code>, <code>k:v</code>, <code>k;v</code> từ UniKey/EVKey). *
+<strong>Tab <code>Inspector</code>:</strong> bật/tắt Debug Log chi tiết,
+bật/tắt <strong>Typing Trace in-memory</strong>, và nhấn <strong>Lưu
+Trace ngay</strong>.</p>
+<hr />
+<h2 id="macro-động-snippet-mọi-ứng-dụng">4. Macro động (Snippet mọi ứng
+dụng)</h2>
+<p>vnchKey hỗ trợ các biến động theo giờ hệ thống local và nội dung
+clipboard:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Biến</th>
+<th style="text-align: left;">Ý nghĩa</th>
+<th style="text-align: left;">Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>$DATE</code> /
+<code>$ISO_DATE</code> / <code>$VN_DATE</code></td>
+<td style="text-align: left;">Ngày hiện tại (<code>DD/MM/YYYY</code>,
+<code>YYYY-MM-DD</code>, <code>DD-MM-YYYY</code>)</td>
+<td style="text-align: left;"><code>23/12/2026</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$TIME</code> / <code>$NOW</code> /
+<code>$DATETIME</code></td>
+<td style="text-align: left;">Giờ hiện tại / ngày + giờ</td>
+<td style="text-align: left;"><code>06:57</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$YEAR</code> /
+<code>$WEEKDAY</code></td>
+<td style="text-align: left;">Năm / thứ trong tuần</td>
+<td style="text-align: left;"><code>2026</code>,
+<code>Thứ Tư</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{date:FORMAT}</code></td>
+<td style="text-align: left;">Định dạng ngày/giờ tùy biến
+(<code>YYYY</code>/<code>MM</code>/<code>DD</code>/<code>HH</code>/<code>mm</code>
+hoặc
+<code>%Y</code>/<code>%m</code>/<code>%d</code>/<code>%H</code>/<code>%M</code>)</td>
+<td style="text-align: left;"><code>{date:YYYY-MM-DD}</code> →
+<code>2026-12-23</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$CLIPBOARD</code> /
+<code>{clipboard}</code></td>
+<td style="text-align: left;">Chèn nội dung clipboard hiện tại</td>
+<td
+style="text-align: left;"><code>ref=Xem thêm: {clipboard}</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{cursor}</code> hoặc
+<code>$|</code></td>
+<td style="text-align: left;"><strong>Đặt con trỏ tự động</strong> sau
+khi bung (hỗ trợ <strong>Linux, macOS, Windows</strong>)</td>
+<td style="text-align: left;"><code>fn=fn {cursor}() {}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mẹo:</strong> Kết hợp <code>{cursor}</code> với
+<code>{clipboard}</code>:</p>
+<pre class="text"><code>link=[{cursor}]({clipboard})</code></pre>
+<p><strong>Hoàn tác Macro:</strong> nhấn <code>Backspace</code> ngay sau
+khi bung macro để thu hồi về từ viết tắt gốc.</p>
+<hr />
+<h2 id="tối-ưu-cho-lập-trình-viên-neovim">5. Tối ưu cho Lập trình viên
+&amp; Neovim</h2>
+<ol type="1">
+<li><strong>Neovim Integration (<code>vnchkey.lua</code>):</strong>
+<ul>
+<li>Tự động bật/tắt tiếng Việt theo <code>InsertEnter</code> /
+<code>InsertLeave</code> và kiểm tra focus khi quay lại Neovim.</li>
+</ul></li>
+<li><strong><code>Esc</code> pass-through mặc định:</strong>
+<ul>
+<li>Phím <code>Esc</code> được thả thẳng cho Neovim thoát Insert Mode;
+dùng <code>Shift+Esc</code> để undo từ đang gõ.</li>
+</ul></li>
+<li><strong>Hold-to-English (<code>HoldEnglishKey</code>):</strong>
+<ul>
+<li>Trong tab <strong>Typing</strong>, chọn <code>RightAlt</code>,
+<code>RightCtrl</code>, hoặc <code>RightShift</code> (hoặc
+<code>Off</code>).</li>
+<li>Giữ phím đã chọn để gõ tạm tiếng Anh (tên biến, lệnh CLI), thả tay
+ra là tự động quay về tiếng Việt.</li>
+</ul></li>
+<li><strong>Smart Code Bypass
+(<code>is_smart_code_token</code>):</strong>
+<ul>
+<li>Khi bật <strong>Developer Mode</strong>, vnchKey tự động giữ nguyên
+tiếng Anh cho:
+<ul>
+<li>Backticks (<code>`code`</code>), <code>snake_case</code>,
+<code>__init__</code>, <code>camelCase</code></li>
+<li>URL (<code>http://</code>, <code>https://</code>,
+<code>ftp://</code>, <code>www.</code>)</li>
+<li>Email (<code>dev@example.com</code>)</li>
+<li>Đường dẫn file &amp; cờ CLI (<code>/etc/hosts</code>,
+<code>./src/main.rs</code>, <code>--verbose</code>)</li>
+<li>Chuỗi chữ + số (<code>sha256</code>, <code>utf8</code>,
+<code>v2</code> — có guard <code>!has_digits</code> để không ảnh hưởng
+cách gõ VNI).</li>
+</ul></li>
+</ul></li>
+</ol>
+<h1 id="xử-lý-lỗi-thường-gặp-troubleshooting">Xử Lý Lỗi Thường Gặp
+(Troubleshooting)</h1>
+<p>Tài liệu này giúp chẩn đoán nhanh các lỗi thực tế khi sử dụng
+<strong>vnchKey</strong> trên Linux (Fcitx5/Wayland/X11), macOS và
+Windows.</p>
+<hr />
+<h2 id="ứng-dụng-tự-động-chuyển-sang-preedit-hoặc-gõ-bị-lệchlặp-chữ">1.
+Ứng dụng tự động chuyển sang <code>Preedit</code> (hoặc gõ bị lệch/lặp
+chữ)</h2>
+<p>Trên Linux/Fcitx5, vnchKey tích hợp sẵn
+<strong><code>checkDirectHealth</code></strong>: nếu một ứng dụng không
+phản hồi đúng với <code>deleteSurroundingText</code> (lệch
+<code>surroundingText</code> <strong>3 lần trong 60 giây</strong>),
+addon sẽ tự động chuyển riêng ứng dụng đó sang chế độ
+<code>Preedit</code>.</p>
+<p>Để kiểm tra xem ứng dụng nào đang dùng chế độ gì và lý do:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/.config/fcitx5/conf/vnchkey-status.json</span></code></pre></div>
+<p>Ví dụ nội dung:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;program&quot;</span><span class="fu">:</span> <span class="st">&quot;code&quot;</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mode&quot;</span><span class="fu">:</span> <span class="st">&quot;Preedit&quot;</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;reason&quot;</span><span class="fu">:</span> <span class="st">&quot;auto-learned: 3 surroundingText mismatches in 60s&quot;</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;surrounding_capability&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;surrounding_valid&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;recent_mismatches&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;last_learned&quot;</span><span class="fu">:</span> <span class="st">&quot;code&quot;</span><span class="fu">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;last_learned_at&quot;</span><span class="fu">:</span> <span class="dv">1766420000</span><span class="fu">,</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;updated&quot;</span><span class="fu">:</span> <span class="dv">1766420010</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li>File này được cập nhật nhẹ <strong>khi có thay đổi hoặc tối đa mỗi 5
+giây</strong>.</li>
+<li>Để đổi lại thủ công cho 1 ứng dụng, chỉnh trong menu Fcitx5 tray
+hoặc xóa rule tương ứng trong <code>~/.config/fcitx5/conf/</code>.</li>
+</ul>
+<hr />
+<h2 id="chế-độ-direct-trên-trình-duyệt-electron-wps-office">2. Chế độ
+<code>Direct</code> trên trình duyệt / Electron / WPS Office</h2>
+<ul>
+<li>Một số ứng dụng (Chrome, Electron, Discord, Slack, Notion) có thể xử
+lý bất đồng bộ với <code>deleteSurroundingText</code> tùy phiên bản
+Wayland/X11. Nếu thấy mất chữ khi gõ nhanh, hãy chuyển riêng app đó sang
+<strong><code>Preedit</code></strong>.</li>
+<li>Với <strong>WPS Office</strong>, vnchKey đã tự động bật tooltip
+(<code>AuxUp</code>) khi app ẩn preedit.</li>
+</ul>
+<hr />
+<h2 id="ghi-và-xuất-typing-trace">3. Ghi và xuất
+<code>Typing Trace</code></h2>
+<p>Khi cần gửi báo lỗi mất chữ / lặp chữ mà không muốn bật debug log
+nặng ra đĩa liên tục: 1. Mở
+<strong><code>vnchkey-settings</code></strong> → tab
+<strong>Inspector</strong>. 2. Tích chọn <strong>“Typing Trace in-memory
+(200 phím gần nhất, tự che ô mật khẩu)”</strong>. * Mọi phím gõ trong
+trường mật khẩu / nhạy cảm (<code>Password</code> /
+<code>Sensitive</code>) được tự động che thành <code>key=hidden</code>.
+3. Ngay sau khi tái hiện được lỗi, bấm nút <strong>“Lưu Trace
+ngay”</strong>. * App tạo trigger
+<code>~/.config/fcitx5/conf/vnchkey-save-trace.trigger</code>. * Ở lần
+gõ phím hoặc reload cấu hình kế tiếp, addon sẽ xuất trace ra:
+<code>text      ~/.config/fcitx5/vnchkey-traces/trace-&lt;timestamp&gt;.log</code></p>
+<hr />
+<h2 id="lỗi-môi-trường-wayland-x11-cơ-bản">4. Lỗi môi trường Wayland /
+X11 cơ bản</h2>
+<ul>
+<li><p>Kiểm tra Fcitx5 đang chạy và nạp đúng addon:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">fcitx5</span> <span class="at">-r</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">fcitx5</span> <span class="at">--verbose</span><span class="op">=</span><span class="pp">*</span>:4</span></code></pre></div></li>
+<li><p>Kiểm tra liên kết thư viện:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ldd</span> /usr/lib/fcitx5/fcitx5-vnchkey-addon.so</span></code></pre></div></li>
+<li><p>Đảm bảo các biến môi trường IM được đặt đúng cho phiên làm việc
+(<code>XMODIFIERS=@im=fcitx</code>, <code>GTK_IM_MODULE=fcitx</code>,
+<code>QT_IM_MODULE=fcitx</code> tùy desktop environment / Wayland
+compositor).</p></li>
+</ul>
+<h1 id="hướng-dẫn-phát-triển-kiểm-thử-release">Hướng Dẫn Phát Triển,
+Kiểm Thử &amp; Release</h1>
+<p>Tài liệu này dành cho contributor làm việc trên
+<strong>vnchKey</strong> (và repo song sinh
+<strong>VnCharKey</strong>).</p>
+<hr />
+<h2 id="cấu-trúc-workspace">1. Cấu trúc Workspace</h2>
+<ul>
+<li><code>crates/vnchkey-core/</code> — Engine xử lý tiếng Việt thuần
+Rust (Telex, VNI, Auto, <code>macros.rs</code>,
+<code>dev_code.rs</code>, <code>auto_restore.rs</code>,
+<code>habit_learner.rs</code>, <code>collision.rs</code>,
+<code>vietnamese_dict.rs</code>).</li>
+<li><code>crates/fcitx5-vnchkey-ffi/</code> — C-ABI bridge cho
+Linux/macOS.</li>
+<li><code>crates/vnchkey-host/</code> — Tầng host độc lập OS phục vụ
+integration test.</li>
+<li><code>crates/vnchkey-settings/</code> — Ứng dụng cấu hình native
+Rust (<code>egui</code>).</li>
+<li><code>crates/vnchkey-dev/</code> — Công cụ dev nội bộ, bao gồm
+<code>set-version</code>.</li>
+<li><code>fcitx5-addon/</code> — Frontend C++ cho Fcitx5 trên
+Linux.</li>
+<li><code>macos/</code> — Frontend Swift (<code>CGEventTap</code>,
+<code>AXTextInjector</code>) cho macOS.</li>
+<li><code>windows/</code> — Frontend Rust (<code>SendInput</code>) cho
+Windows.</li>
+</ul>
+<hr />
+<h2 id="build-kiểm-thử-cục-bộ">2. Build &amp; Kiểm thử cục bộ</h2>
+<h3 id="rust-core-tests">Rust core &amp; tests</h3>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> test <span class="at">-p</span> vnchkey-core <span class="at">--lib</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> check <span class="at">-p</span> fcitx5-vnchkey-settings</span></code></pre></div>
+<h3 id="linux-fcitx5-addon-c">Linux Fcitx5 addon (C++)</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build <span class="at">--parallel</span></span></code></pre></div>
+<h3 id="kiểm-tra-toàn-diện-3-tầng-giống-github-actions-ci">Kiểm tra toàn
+diện 3 tầng (giống GitHub Actions CI)</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/verify-release.sh</span></span></code></pre></div>
+<p>Script này kiểm tra: * <strong>Tầng 0/3:</strong> đồng bộ phiên bản
+trên <strong>toàn bộ 10 file cấu hình/packaging</strong>. * <strong>Tầng
+1/3:</strong> Rust unit tests. * <strong>Tầng 2/3:</strong> FFI tests
+với AddressSanitizer (ASan). * <strong>Tầng 3/3:</strong> Fcitx5 Wayland
+addon build.</p>
+<hr />
+<h2 id="quy-trình-release-tránh-lỗi-ci-lệch-version">3. Quy trình
+Release (Tránh lỗi CI lệch version)</h2>
+<blockquote>
+<p><strong>Quan trọng:</strong> Không sửa version thủ công ở riêng
+<code>Cargo.toml</code>! Luôn chạy <code>set-version</code> từ thư mục
+gốc repo:</p>
+</blockquote>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Đồng bộ version mới trên toàn bộ 10 file (Cargo.toml, PKGBUILD, CMakeLists.txt, scripts, macOS, Windows, Cask)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> run <span class="at">--bin</span> set-version 0.7.0</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Cập nhật CHANGELOG.md &amp; README.md / docs nếu cần</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Chạy kiểm chứng cục bộ</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/verify-release.sh</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Sync sang VnCharKey (nếu cần đồng bộ cả hai repo)</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/sync_to_vncharkey.py</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Commit, gắn tag và push</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-am</span> <span class="st">&quot;chore(release): bump version to 0.7.0&quot;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> tag <span class="at">-a</span> v0.7.0 <span class="at">-m</span> <span class="st">&quot;vnchKey v0.7.0&quot;</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push origin main v0.7.0</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. Tạo GitHub Release note</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> release create v0.7.0 <span class="at">--title</span> <span class="st">&quot;vnchKey v0.7.0&quot;</span> <span class="at">--notes-file</span> ...</span></code></pre></div>
+<hr />
+<h2 id="quy-ước-commit">4. Quy ước Commit</h2>
+<p>Dùng định dạng Conventional Commits: * <code>feat(core): ...</code>,
+<code>feat(fcitx5): ...</code>, <code>feat(macos,windows): ...</code> *
+<code>fix(...): ...</code> * <code>docs: ...</code> *
+<code>chore(release): ...</code></p>
+<h1 id="hành-trình-phát-triển-tối-ưu-kiến-trúc-vnchkey">Hành Trình Phát
+Triển &amp; Tối Ưu Kiến Trúc vnchKey</h1>
+<p>Tài liệu này tóm tắt quá trình xây dựng <strong>vnchKey</strong> (và
+repo song sinh <strong>VnCharKey</strong>) từ một addon Fcitx5 đơn giản
+trên Linux thành một bộ gõ tiếng Việt đa nền tảng tối ưu cho lập trình
+viên và <strong>Neovim</strong>.</p>
+<hr />
+<h2 id="giai-đoạn-1-khởi-tạo-core-rust-addon-fcitx5-linux-mvp">Giai đoạn
+1: Khởi tạo Core Rust &amp; Addon Fcitx5 (Linux MVP)</h2>
+<ul>
+<li><strong>Mục tiêu:</strong> Xây dựng engine tiếng Việt thuần Rust
+(<code>vnchkey-core</code>) độc lập hệ điều hành và kết nối vào Fcitx5
+qua C-ABI (<code>fcitx5-vnchkey-ffi</code>).</li>
+<li><strong>Kết quả:</strong> Gõ mượt Telex/VNI/Auto, tách sạch tầng xử
+lý ngôn ngữ khỏi frontend C++.</li>
+</ul>
+<h2 id="giai-đoạn-2-ngôn-ngữ-học-va-chạm-anhviệt-tự-học">Giai đoạn 2:
+Ngôn ngữ học, Va chạm Anh–Việt &amp; Tự học</h2>
+<ul>
+<li><strong>Vấn đề:</strong> Khi gõ song ngữ Anh–Việt hoặc code, bộ gõ
+thường xuyên bỏ dấu nhầm các từ tiếng Anh và định danh kỹ thuật.</li>
+<li><strong>Giải pháp:</strong>
+<ul>
+<li>Thêm từ điển tiếng Việt tích hợp (<code>vietnamese_dict.rs</code>),
+bảng tần suất tiếng Anh (<code>english_frequency.rs</code>), và bộ phân
+giải va chạm (<code>collision.rs</code>).</li>
+<li>Bổ sung <code>auto_restore.rs</code> (kèm hoàn tác 2 bước bằng
+<code>Backspace</code>), <code>habit_learner.rs</code> (tự học thói quen
+người dùng), và <code>developer_mode</code> (<code>dev_code.rs</code>:
+backticks, <code>snake_case</code>, <code>camelCase</code>, từ kỹ
+thuật).</li>
+</ul></li>
+</ul>
+<h2 id="giai-đoạn-3-đa-nền-tảng-macos-windows-host-độc-lập">Giai đoạn 3:
+Đa nền tảng (macOS, Windows) &amp; Host độc lập</h2>
+<ul>
+<li>Tách <code>crates/vnchkey-host</code> độc lập OS để chạy integration
+test headless.</li>
+<li><strong>macOS:</strong> <code>CGEventTap</code>
+(<code>KeyTapManager.swift</code>) kèm <code>AXTextInjector</code> đặc
+trị cho Spotlight / <code>com.apple.campo</code>.</li>
+<li><strong>Windows:</strong> <code>SendInput</code> 2 giai đoạn với
+micro-diff LCP và <code>vk_to_char</code> đồng bộ trạng thái phím
+live.</li>
+<li><strong>Tiện ích người dùng:</strong> <code>vnchkey-settings</code>
+(GUI native Rust bằng <code>egui</code>), macro động
+(<code>$DATE</code>, <code>$TIME</code>, <code>$CLIPBOARD</code>), sửa
+từ đã gõ khi lùi con trỏ (<code>edit_at_caret_diff</code>).</li>
+</ul>
+<h2 id="giai-đoạn-4-kiểm-thử-3-tầng-đồng-bộ-phiên-bản">Giai đoạn 4: Kiểm
+thử 3 tầng &amp; Đồng bộ phiên bản</h2>
+<ul>
+<li>Xây dựng <code>./scripts/verify-release.sh</code> kiểm tra 3 tầng:
+đồng bộ version (<code>set-version</code>), Rust unit tests, FFI tests
+với AddressSanitizer (ASan), và build addon Wayland.</li>
+<li>Tự động đồng bộ mã nguồn &amp; tài liệu sang repo song sinh
+<code>VnCharKey</code> bằng
+<code>scripts/sync_to_vncharkey.py</code>.</li>
+</ul>
+<h2
+id="giai-đoạn-5-v0.7.0-tự-phục-hồi-chẩn-đoán-tối-ưu-developerneovim">Giai
+đoạn 5: v0.7.0 — Tự phục hồi, Chẩn đoán &amp; Tối ưu
+Developer/Neovim</h2>
+<ul>
+<li><strong>Học hỏi từ <code>NexKey</code>:</strong>
+<ul>
+<li><code>checkDirectHealth</code>: tự phát hiện ứng dụng lệch
+<code>surroundingText</code> 3 lần/60s và tự chuyển riêng app đó sang
+<code>Preedit</code>.</li>
+<li><code>publishStatus</code>: ghi snapshot chẩn đoán nhẹ ra
+<code>~/.config/fcitx5/conf/vnchkey-status.json</code>.</li>
+<li>Atomic <code>Space</code> commit cho candidate list.</li>
+</ul></li>
+<li><strong>Học hỏi từ <code>ms-key</code>:</strong>
+<ul>
+<li><code>Typing Trace</code> in-memory (200 phím, tự che ô mật khẩu),
+nối thẳng vào tab <strong>Inspector</strong> của
+<code>vnchkey-settings</code>.</li>
+<li><code>Hold-to-English</code> (<code>Off</code> /
+<code>RightAlt</code> / <code>RightCtrl</code> /
+<code>RightShift</code>) ở tab <strong>Typing</strong>.</li>
+<li>Macro động nâng cao: <code>{clipboard}</code>,
+<code>{date:FORMAT}</code>, và <strong><code>{cursor}</code> /
+<code>$|</code></strong> hoạt động trên cả <strong>Linux, macOS, và
+Windows</strong>.</li>
+<li><code>Smart Code Bypass</code> (<code>is_smart_code_token</code>) mở
+rộng <code>developer_mode</code> cho URL, email, file path, CLI flag và
+chuỗi chữ+số (kèm guard <code>!has_digits</code> bảo vệ VNI).</li>
+</ul></li>
+<li><strong>Tích hợp Neovim:</strong> kết hợp cùng
+<code>vnchkey.lua</code> (tự động theo
+<code>InsertEnter</code>/<code>InsertLeave</code> &amp; focus) và
+<code>Esc</code> pass-through mặc định.</li>
+</ul>
+</body>
+</html>

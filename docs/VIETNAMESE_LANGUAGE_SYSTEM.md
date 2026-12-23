@@ -131,6 +131,75 @@ Trong tiếng Việt, vần `uo` đi với phím râu thông thường sẽ bi�
 
 ---
 
+## 7. Bảng Tra Cứu Hệ Thống Chữ Quốc Ngữ & Phím Gõ
+
+### 7.1. Bảng chữ cái Tiếng Việt (29 chữ) & 4 chữ ngoài bảng
+
+| STT | Chữ hoa | Chữ thường | Tên gọi | STT | Chữ hoa | Chữ thường | Tên gọi |
+| :-: | :-: | :-: | :--- | :-: | :-: | :-: | :--- |
+| 1 | A | a | a | 16 | N | n | en-nờ |
+| 2 | Ă | ă | á | 17 | O | o | o |
+| 3 | Â | â | ớ | 18 | Ô | ô | ô |
+| 4 | B | b | bê | 19 | Ơ | ơ | ơ |
+| 5 | C | c | xê | 20 | P | p | pê |
+| 6 | D | d | dê | 21 | Q | q | cu / quy |
+| 7 | Đ | đ | đê | 22 | R | r | e-rờ |
+| 8 | E | e | e | 23 | S | s | ét-sì |
+| 9 | Ê | ê | ê | 24 | T | t | tê |
+| 10 | G | g | giê | 25 | U | u | u |
+| 11 | H | h | hát | 26 | Ư | ư | ư |
+| 12 | I | i | i | 27 | V | v | vê |
+| 13 | K | k | ca | 28 | X | x | ích-xì |
+| 14 | L | l | e-lờ | 29 | Y | y | i dài |
+| 15 | M | m | em-mờ | | | | |
+
+> **4 chữ cái Latin không có trong bảng chữ cái Tiếng Việt chính thức:** `F`, `J`, `W`, `Z` (chỉ xuất hiện trong từ mượn, tên riêng nước ngoài hoặc biến thể khẩu ngữ/phương ngữ).
+
+### 7.2. Bảng 12 nguyên âm đơn (kèm IPA & độ mở)
+
+| Nguyên âm | IPA | Vị trí lưỡi / Độ mở | Ví dụ |
+| :-: | :-: | :--- | :--- |
+| `a` | `/aː/` | Giữa, mở, dài | ba, ca, ma |
+| `ă` | `/a/` | Giữa, nửa mở, ngắn | ăn, căn, măng |
+| `â` | `/ə/` | Giữa, nửa mở | ân, cân, tân |
+| `e` | `/ɛ/` | Trước, nửa mở | em, len, hen |
+| `ê` | `/e/` | Trước, nửa đóng | ếch, bên, tên |
+| `i` | `/i/` | Trước, đóng | in, kim, tim |
+| `o` | `/ɔ/` | Sau, nửa mở, tròn môi | on, con, lon |
+| `ô` | `/o/` | Sau, nửa đóng, tròn môi | ông, công, bông |
+| `ơ` | `/əː/` | Giữa, nửa đóng, dài | ơn, sơn, đơn |
+| `u` | `/u/` | Sau, đóng, tròn môi | un, cun, bun |
+| `ư` | `/ɨ/` | Giữa, đóng | ưng, dưng, hưng |
+| `y` | `/i/` | Trước, đóng (tương đương `i`) | y tá, ý kiến |
+
+### 7.3. Bảng 10 nguyên âm ba (Triphthongs)
+
+| Nguyên âm ba | IPA | Cấu trúc | Dấu thanh đặt trên | Ví dụ |
+| :-: | :-: | :--- | :-: | :--- |
+| `iêu` | `/iəw/` | `i + ê + u` | `ê` | tiêu, kiều, liêu |
+| `yêu` | `/iəw/` | `y + ê + u` | `ê` | yêu, yếu |
+| `oai` | `/waj/` | `o + a + i` | `a` | ngoài, loại, hoài |
+| `oay` | `/waj/` | `o + a + y` | `a` | xoay, ngoáy |
+| `oeo` | `/wɛw/` | `o + e + o` | `e` | khoèo, ngoẹo |
+| `uây` | `/uəj/` | `u + â + y` | `â` | khuấy, quậy |
+| `uôi` | `/uəj/` | `u + ô + i` | `ô` | cuối, tuổi, buổi |
+| `ươi` | `/ɨəj/` | `ư + ơ + i` | `ơ` | mười, tươi, lười |
+| `ươu` | `/ɨəw/` | `ư + ơ + u` | `ơ` | rượu, hươu, bướu |
+| `uyê` | `/uiə/` | `u + y + ê` | `ê` | khuyên, chuyên, quyền |
+
+### 7.4. Bảng tra cứu nhanh phím gõ Telex & VNI
+
+| Biến đổi / Thanh điệu | Telex | VNI | Ví dụ |
+| :--- | :-: | :-: | :--- |
+| Mũ (`â`, `ê`, `ô`) | `aa`, `ee`, `oo` | `6` | `tên` (`teen` / `te6n`) |
+| Trăng (`ă`) | `aw` | `8` | `ăn` (`awn` / `a8n`) |
+| Râu/Móc (`ơ`, `ư`) | `ow`, `uw` / `w` | `7` | `được` (`dduowcj` / `d9uo75c`) |
+| Chữ `đ` | `dd` | `9` | `đi` (`ddi` / `d9i`) |
+| Sắc / Huyền / Hỏi / Ngã / Nặng | `s` / `f` / `r` / `x` / `j` | `1` / `2` / `3` / `4` / `5` | `á`, `à`, `ả`, `ã`, `ạ` |
+| Bỏ dấu thanh | `z` | `0` | `á` → `a` |
+
+---
+
 > [!TIP]
 > **Tài Liệu Kỹ Thuật Liên Quan:**
 > Để tìm hiểu chi tiết về kiến trúc phần mềm, cơ chế phát phím Micro-Diff, Select-and-Replace trên Web/Electron, khôi phục từ bằng Backspace, Escape to Undo, và hệ thống bảo vệ Macro, xin vui lòng tham khảo:
