@@ -148,8 +148,23 @@
   \stoptikzpicture%
 }
 
+\setupinteraction[
+  state=start,
+  color=darkblue,
+  contrastcolor=darkblue,
+  title={vnchKey v0.7.0 Manual},
+  subtitle={Cẩm Nang Sử Dụng & Tài Liệu Kỹ Thuật Toàn Tập},
+  author={vnchKey Contributors}
+]
+\placebookmarks[section,subsection,subsubsection]
+\setupinteractionscreen[option=bookmark]
+\setuplist[section][interaction=all, style=bold]
+\setuplist[subsection][interaction=all, margin=1.5em]
+\setuplist[subsubsection][interaction=all, margin=3.0em]
+\setupxtable[option=stretch, align=normal, split=yes, offset=3pt]
+
 \def\pagenum#1{\keystroke{#1}}
-\setuppagenumbering[state=start, location={header,middle}, command=\pagenum]
+\setuppagenumbering[state=stop, location={header,middle}, command=\pagenum]
 
 \startluacode
   interfaces.definecommand("keycombo", {
@@ -173,7 +188,10 @@
 Liệu Kỹ Thuật Toàn Tập}
   \bigskip
 \stopalignment
+\page[yes]
+\setuppagenumbering[state=start, location={header,middle}, command=\pagenum]
 \completecontent
+\page[yes]
 
 \startsectionlevel[title={Tài Liệu Kỹ Thuật & Hướng Dẫn Sử Dụng ---
 vnchKey},reference={tài-liệu-kỹ-thuật-hướng-dẫn-sử-dụng-vnchkey}]
@@ -275,7 +293,7 @@ thuật},reference={hiểu-sâu-về-thuật-toán-kỹ-thuật}]
 muốn\ldots{} →
 Đọc\ldots{}}})},reference={bảng-tra-cứu-nhanh-tôi-muốn-đọc}]
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -448,7 +466,7 @@ dụng)},reference={macro-động-snippet-mọi-ứng-dụng}]
 vnchKey hỗ trợ các biến động theo giờ hệ thống local và nội dung
 clipboard:
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -1249,7 +1267,7 @@ coi là lỗi ngữ pháp và bảo vệ an toàn trước cơ chế Auto-Restor
 Suất
 Cao},reference={các-trụ-cột-đột-phá-giúp-vnchkey-đạt-hiệu-suất-cao}]
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -1482,7 +1500,7 @@ Gõ},reference={bảng-tra-cứu-hệ-thống-chữ-quốc-ngữ-phím-gõ}]
 \startsectionlevel[title={7.1. Bảng chữ cái Tiếng Việt (29 chữ) & 4 chữ
 ngoài bảng},reference={bảng-chữ-cái-tiếng-việt-29-chữ-4-chữ-ngoài-bảng}]
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -1668,7 +1686,7 @@ riêng nước ngoài hoặc biến thể khẩu ngữ/phương ngữ).
 \startsectionlevel[title={7.2. Bảng 12 nguyên âm đơn (kèm IPA & độ
 mở)},reference={bảng-12-nguyên-âm-đơn-kèm-ipa-độ-mở}]
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -1766,7 +1784,7 @@ mở)},reference={bảng-12-nguyên-âm-đơn-kèm-ipa-độ-mở}]
 \startsectionlevel[title={7.3. Bảng 10 nguyên âm ba
 (Triphthongs)},reference={bảng-10-nguyên-âm-ba-triphthongs}]
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -1863,7 +1881,7 @@ mở)},reference={bảng-12-nguyên-âm-đơn-kèm-ipa-độ-mở}]
 \startsectionlevel[title={7.4. Bảng tra cứu nhanh phím gõ Telex &
 VNI},reference={bảng-tra-cứu-nhanh-phím-gõ-telex-vni}]
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -1960,7 +1978,7 @@ lớp}, xếp theo đúng thứ tự từ trái sang phải:
 \startsectionlevel[title={8.1. Ví dụ xếp hình từng chữ
 thật},reference={ví-dụ-xếp-hình-từng-chữ-thật}]
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -2112,7 +2130,7 @@ thích dễ hiểu nằm tại
 \startsectionlevel[title={1. Bảng Phụ Âm Đầu (Initial Consonants ---
 $C_1$)},reference={bảng-phụ-âm-đầu-initial-consonants-c_1}]
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -2347,7 +2365,7 @@ dzách \stopxcell
 \startsectionlevel[title={2. Bảng Âm Cuối (Final Consonants / Offglides
 --- $C_2$)},reference={bảng-âm-cuối-final-consonants-offglides-c_2}]
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -2413,7 +2431,7 @@ bạ \stopxcell
 \startsectionlevel[title={3. Ma Trận Nguyên Âm Đôi Hợp Lệ
 (Diphthongs)},reference={ma-trận-nguyên-âm-đôi-hợp-lệ-diphthongs}]
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -2489,7 +2507,7 @@ goòng \stopxcell
 \startsectionlevel[title={4. Ma Trận Nguyên Âm Ba Hợp Lệ
 (Triphthongs)},reference={ma-trận-nguyên-âm-ba-hợp-lệ-triphthongs}]
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
@@ -2591,7 +2609,7 @@ combining: Sắc \type{U+0301}, Huyền \type{U+0300}, Hỏi \type{U+0309},
 Ngã \type{U+0303}, Nặng \type{U+0323}.
 \stopblockquote
 
-\startplacetable[location=none]
+\startplacetable[location={here,force,none,split}]
 \startxtable
 \startxtablehead[head]
 \startxrowgroup[lastrow]
