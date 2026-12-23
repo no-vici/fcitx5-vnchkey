@@ -437,7 +437,7 @@ impl SettingsApp {
         let text_color = if is_selected {
             egui::Color32::WHITE
         } else {
-            egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)
+            egui::Color32::from_rgb(0xf2, 0xf4, 0xff)
         };
 
         // Paint crisp colorful vector icon matching fcitx5-lilypad sidebar icons
@@ -852,7 +852,7 @@ impl SettingsApp {
         ui.label(
             egui::RichText::new("   💡 Tự động chốt từ và dọn sạch bộ đệm khi dừng gõ. Chống kẹt phím lệnh Vim / Neovim.")
                 .size(11.0)
-                .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
+                .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
         );
     }
 
@@ -1047,7 +1047,7 @@ impl SettingsApp {
         ui.label(
             egui::RichText::new("   💡 Khi bỏ chọn (mặc định): Esc thoát lệnh Neovim ngay lập tức; dùng Shift + Esc khi muốn hoàn nguyên.")
                 .size(11.0)
-                .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
+                .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
         );
         ui.add_space(14.0);
 
@@ -1091,7 +1091,7 @@ impl SettingsApp {
         ui.label(
             egui::RichText::new("   💡 Chuyển đổi nhanh giữa: chữ thường → CHỮ HOA → Viết Hoa Đầu Từ cho từ đang gõ hoặc văn bản được bôi đen.")
                 .size(11.0)
-                .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
+                .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
         );
         ui.add_space(10.0);
 
@@ -1249,7 +1249,7 @@ impl SettingsApp {
                                 egui::Align2::LEFT_TOP,
                                 mode_label,
                                 egui::FontId::proportional(11.0),
-                                egui::Color32::from_rgb(0x7f, 0x84, 0x9c),
+                                egui::Color32::from_rgb(0xf2, 0xf4, 0xff),
                             );
 
                             if res.clicked() {
@@ -1263,7 +1263,7 @@ impl SettingsApp {
                                 ui.label(
                                     egui::RichText::new("Chưa có ứng dụng tùy chỉnh")
                                         .size(12.0)
-                                        .color(egui::Color32::from_rgb(0x7f, 0x84, 0x9c)),
+                                        .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
                                 );
                                 ui.add_space(6.0);
                                 ui.label(
@@ -1278,7 +1278,7 @@ impl SettingsApp {
                                 ui.label(
                                     egui::RichText::new("Không tìm thấy ứng dụng")
                                         .size(12.0)
-                                        .color(egui::Color32::from_rgb(0x7f, 0x84, 0x9c)),
+                                        .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
                                 );
                             });
                         }
@@ -1409,7 +1409,7 @@ impl SettingsApp {
                                                 app_name
                                             ))
                                             .size(11.5)
-                                            .color(egui::Color32::from_rgb(0x7f, 0x84, 0x9c)),
+                                            .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
                                         );
                                     });
                                 });
@@ -1496,13 +1496,13 @@ impl SettingsApp {
                                         let galley = col.painter().layout(
                                             mode_desc.to_string(),
                                             egui::FontId::proportional(11.0),
-                                            egui::Color32::from_rgb(0x7f, 0x84, 0x9c),
+                                            egui::Color32::from_rgb(0xf2, 0xf4, 0xff),
                                             card_rect.width() - 24.0,
                                         );
                                         col.painter().galley(
                                             egui::pos2(card_rect.min.x + 12.0, card_rect.min.y + 32.0),
                                             galley,
-                                            egui::Color32::from_rgb(0x7f, 0x84, 0x9c),
+                                            egui::Color32::from_rgb(0xf2, 0xf4, 0xff),
                                         );
 
                                         if card_res.clicked() {
@@ -1536,7 +1536,7 @@ impl SettingsApp {
                                         "Chọn một ứng dụng từ danh sách bên trái hoặc bấm '+ Add Application' để bắt đầu cấu hình.",
                                     )
                                     .size(12.0)
-                                    .color(egui::Color32::from_rgb(0x7f, 0x84, 0x9c)),
+                                    .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
                                 );
                             });
                         });
@@ -1565,7 +1565,7 @@ impl SettingsApp {
                 ui.label(
                     egui::RichText::new("Chọn ứng dụng từ hệ thống hoặc nhập thủ công để gán chế độ gõ riêng.")
                         .size(12.5)
-                        .color(egui::Color32::from_rgb(0x7f, 0x84, 0x9c)),
+                        .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
                 );
                 ui.add_space(8.0);
 
@@ -1660,7 +1660,7 @@ impl SettingsApp {
                                     egui::Align2::LEFT_TOP,
                                     format!("Binary: {}", app.exec_name),
                                     egui::FontId::proportional(11.0),
-                                    egui::Color32::from_rgb(0x7f, 0x84, 0x9c),
+                                    egui::Color32::from_rgb(0xf2, 0xf4, 0xff),
                                 );
 
                                 if res.clicked() {
@@ -1687,7 +1687,7 @@ impl SettingsApp {
                     ui.label(
                         egui::RichText::new("Mẹo: Bạn có thể kiểm tra tên process bằng lệnh 'ps aux' hoặc 'pgrep -l'.")
                             .size(11.5)
-                            .color(egui::Color32::from_rgb(0x7f, 0x84, 0x9c)),
+                            .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
                     );
                 }
 
@@ -1718,7 +1718,7 @@ impl SettingsApp {
                     } else {
                         ui.label(
                             egui::RichText::new("Chưa chọn ứng dụng")
-                                .color(egui::Color32::from_rgb(0x7f, 0x84, 0x9c)),
+                                .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
                         );
                     }
 
@@ -1808,7 +1808,7 @@ impl SettingsApp {
         ui.add_space(6.0);
         ui.label(
             egui::RichText::new("💡 Mẹo: Hỗ trợ biến động ngày giờ như $DATE (ngày), $TIME (giờ), $NOW (ngày giờ), $YEAR trong nội dung thay thế.")
-                .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8))
+                .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff))
                 .size(11.5),
         );
         ui.add_space(8.0);
@@ -2286,7 +2286,7 @@ impl SettingsApp {
                     ui.label(
                         egui::RichText::new("Chưa có từ nào đang được học trong lịch sử gõ. Khi bạn sửa/xoá một từ Tiếng Anh nhiều lần, bộ gõ sẽ tự động theo dõi ở đây.")
                             .size(12.0)
-                            .color(egui::Color32::from_rgb(0x7f, 0x84, 0x9c)),
+                            .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
                     );
                 } else {
                     let threshold = self.config.habit_promote_threshold;
@@ -2358,7 +2358,7 @@ impl SettingsApp {
                     )
                     .monospace()
                     .size(13.0)
-                    .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
+                    .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
                 );
             });
     }
@@ -2519,7 +2519,7 @@ impl SettingsApp {
         ui.label(
             egui::RichText::new("Bao gồm: Cấu hình gõ, Bảng gõ tắt (Macros), Từ điển người dùng và Dữ liệu thói quen học tập (Habit Learner Log) để khi cài lại máy không phải cho bộ gõ học lại từ đầu.")
                 .size(12.0)
-                .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
+                .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
         );
         ui.add_space(8.0);
 
@@ -2624,7 +2624,7 @@ impl SettingsApp {
             ui.label(
                 egui::RichText::new(platform_desc)
                     .size(13.0)
-                    .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
+                    .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
             );
             ui.add_space(6.0);
 
@@ -2664,7 +2664,7 @@ impl SettingsApp {
             ui.label(
                 egui::RichText::new("Developed & Maintained by")
                     .size(13.0)
-                    .color(egui::Color32::from_rgb(0x7f, 0x84, 0x9c)),
+                    .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
             );
             ui.add_space(4.0);
 
@@ -2946,7 +2946,7 @@ impl SettingsApp {
                     ui.label(
                         egui::RichText::new("Gõ thử (Sandbox Engine):")
                             .size(12.5)
-                            .color(egui::Color32::from_rgb(0xc8, 0xd2, 0xe8)),
+                            .color(egui::Color32::from_rgb(0xf2, 0xf4, 0xff)),
                     );
                     ui.add_space(6.0);
                     ui.add(
