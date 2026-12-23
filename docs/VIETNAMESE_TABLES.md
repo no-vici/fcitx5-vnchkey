@@ -13,7 +13,7 @@ Tài liệu phụ lục tra cứu đầy đủ dành cho lập trình viên bộ
 | `k` | Đơn | **Bắt buộc** đứng trước `e`, `ê`, `i`, `y` | kẻ, kiếm, kỳ |
 | `d` | Đơn | Đứng trước mọi nguyên âm | da, dì, dễ |
 | `đ` | Đơn | Đứng trước mọi nguyên âm (`dd` trong Telex / `d9` trong VNI) | đa, đi, được |
-| `g` | Đơn | **Cấm** đứng trước `e`, `ê`, `i` (phải dùng `gh`) | gà, gỗ, gửi |
+| `g` | Đơn | **Cấm** đứng trước `e`, `ê`, `i` (phải dùng `gh`) | gà, gỗ, gởi |
 | `gh` | Ghép | **Bắt buộc** đứng trước `e`, `ê`, `i` | ghe, ghế, ghi |
 | `gi` | Ghép | Khi theo sau là nguyên âm khác, `i` hòa vào âm đầu; `gìn` chỉ có 1 `i` | gió, giữ, gìn |
 | `h` | Đơn | Đứng trước mọi nguyên âm | hà, học, hư |
@@ -56,7 +56,7 @@ Tài liệu phụ lục tra cứu đầy đủ dành cho lập trình viên bộ
 | :--- | :--- | :--- |
 | **Hướng lên (mở)** | `ia`, `ua`, `ưa` | kia, mua, mưa |
 | **Hướng lên (khép)** | `iê`, `yê`, `uô`, `ươ` | tiên, yên, muốn, người |
-| **Hướng xuống (`-i`/`-y`)** | `ai`, `ay`, `ây`, `oi`, `ôi`, `ơi`, `ui`, `ưi`, `iu` | hai, hay, đây, coi, tôi, bơi, núi, gửi, dịu |
+| **Hướng xuống (`-i`/`-y`)** | `ai`, `ay`, `ây`, `oi`, `ôi`, `ơi`, `ui`, `ưi`, `iu` | hai, hay, đây, coi, tôi, bơi, núi, gởi, dịu |
 | **Hướng xuống (`-u`/`-o`)** | `ao`, `au`, `âu`, `êu`, `eo`, `ưu` | cao, sau, đâu, kêu, keo, lưu |
 | **Âm đệm + âm chính** | `oa`, `oă`, `oe`, `uê`, `uy`, `uâ`, `uơ` *(hiếm: thuở, quởn, huơ)* | hoa, xoắn, khoe, huệ, quy, quân, thuở |
 | **Vần đôi `oo` (từ mượn)** | `oo` | xoong, boong, goòng |

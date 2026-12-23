@@ -35,7 +35,7 @@ Chào mừng đến với trung tâm tài liệu của **vnchKey** (**v0.7.0**) 
 | Dùng macro `{cursor}`, `$|`, `{clipboard}`, `{date:FORMAT}` | [USER_GUIDE.md](./USER_GUIDE.md#4-macro-động-snippet-mọi-ứng-dụng) |
 | Bật `Hold-to-English` & `Smart Code Bypass` cho code/Neovim | [USER_GUIDE.md](./USER_GUIDE.md#5-tối-ưu-cho-lập-trình-viên--neovim) |
 | App bị mất chữ / lặp chữ / tự chuyển sang `Preedit` | [COMMON_ISSUES.md](./COMMON_ISSUES.md) |
-| Xuất log `Typing Trace` gửi báo lỗi | [COMMON_ISSUES.md](./COMMON_ISSUES.md#3-ghi-và-xuất-typing-trace) |
+| Xuất log `Typing Trace` gởi báo lỗi | [COMMON_ISSUES.md](./COMMON_ISSUES.md#3-ghi-và-xuất-typing-trace) |
 | Build, chạy test 3 tầng, tạo release mới không lệch version | [DEVELOPMENT.md](./DEVELOPMENT.md) |
 
 ---

@@ -40,7 +40,7 @@ Ví dụ nội dung:
 
 ## 3. Ghi và xuất `Typing Trace`
 
-Khi cần gửi báo lỗi mất chữ / lặp chữ mà không muốn bật debug log nặng ra đĩa liên tục:
+Khi cần gởi báo lỗi mất chữ / lặp chữ mà không muốn bật debug log nặng ra đĩa liên tục:
 1. Mở **`vnchkey-settings`** → tab **Inspector**.
 2. Tích chọn **“Typing Trace in-memory (200 phím gần nhất, tự che ô mật khẩu)”**.
    * Mọi phím gõ trong trường mật khẩu / nhạy cảm (`Password` / `Sensitive`) được tự động che thành `key=hidden`.
