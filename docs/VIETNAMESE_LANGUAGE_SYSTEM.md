@@ -200,6 +200,45 @@ Trong tiếng Việt, vần `uo` đi với phím râu thông thường sẽ bi�
 
 ---
 
+## 8. Giải Thích "Từ Con Số 0" — Hiểu Cấu Trúc Tiếng Việt Như Xếp Hình Lego
+
+Nếu bạn chưa từng học ngữ âm học, hãy tưởng tượng **một tiếng (âm tiết) Tiếng Việt giống như một chiếc bánh mì kẹp** gồm tối đa **5 lớp**, xếp theo đúng thứ tự từ trái sang phải:
+
+```text
+[ 1. Âm đầu ] + [ 2. Âm đệm ] + [ 3. Âm chính ] + [ 4. Âm cuối ] + [ 5. Thanh điệu ]
+   (tùy chọn)     (tùy chọn)      (BẮT BUỘC!)       (tùy chọn)        (BẮT BUỘC*)
+```
+*(*Thanh ngang = không có dấu vẽ lên trên, vẫn được tính là 1 trong 6 thanh điệu.)*
+
+### 8.1. Ví dụ xếp hình từng chữ thật
+
+| Chữ | 1. Âm đầu | 2. Âm đệm | 3. Âm chính | 4. Âm cuối | 5. Thanh điệu |
+| :--- | :-: | :-: | :-: | :-: | :--- |
+| **`ba`** | `b` | *(trống)* | `a` | *(trống)* | Ngang (không dấu) |
+| **`toán`** | `t` | `o` | **`a`** | `n` | Sắc (`´`) đặt trên **`a`** |
+| **`được`** | `đ` | *(trống)* | **`ươ`** | `c` | Nặng (`.`) đặt dưới **`ơ`** |
+| **`người`** | `ng` | *(trống)* | **`ươ`** | `i` | Huyền (`` ` ``) đặt trên **`ơ`** |
+| **`khuỷu`** | `kh` | `u` | **`y`** | `u` | Hỏi (`?`) đặt trên **`y`** |
+| **`áo`** | *(trống)* | *(trống)* | **`a`** | `o` | Sắc (`´`) đặt trên **`a`** |
+
+**Điểm mấu chốt để nhớ ngay:**
+* **Chỉ có 1 lớp bắt buộc phải có chữ:** **Âm chính** (hạt nhân nguyên âm). Không có âm chính thì không bao giờ thành 1 tiếng Tiếng Việt.
+* **Thanh điệu luôn đi tìm "chủ nhà" (Âm chính)** để đậu lên — không đậu bừa lên phụ âm (`b`, `t`, `n`, `m`).
+
+### 8.2. Vì sao máy tính biết ngay `get`, `center`, `city` là Tiếng Anh?
+
+Máy tính (và `vnchKey`) chỉ cần soi **4 mẹo cực đơn giản**:
+1. **Chữ lạ:** thấy `f`, `j`, `w`, `z` (ngoài các biến thể phương ngữ được cho phép) → nghi là Tiếng Anh.
+2. **Đi sai cặp:**
+   * `c` không bao giờ đứng trước `e`, `ê`, `i`, `y` (phải dùng `k`). Nên **`ce`** trong `center`, **`ci`** trong `city` bị loại ngay.
+   * `g` và `ng` không bao giờ đứng trước `e`, `ê`, `i` (phải dùng `gh`, `ngh`). Nên **`ge`** trong `get`, `engine` bị loại ngay.
+3. **Đuôi khép (`-c`, `-ch`, `-p`, `-t`) chỉ đi với dấu Sắc hoặc Nặng:**
+   * Nói thử bằng miệng: bạn nói được *bác*, *bạc*, nhưng không ai nói được *bàc* hay *bảc*.
+4. **Dư ký tự hoặc không khớp khuôn bánh mì 5 lớp:**
+   * Tiếng Anh có cụm phụ âm liền nhau (`str-`, `spl-`, `-ts`, `-ngth`) mà khuôn Tiếng Việt không hề có → máy tính trả lại chữ gốc ngay.
+
+---
+
 > [!TIP]
 > **Tài Liệu Kỹ Thuật Liên Quan:**
 > Để tìm hiểu chi tiết về kiến trúc phần mềm, cơ chế phát phím Micro-Diff, Select-and-Replace trên Web/Electron, khôi phục từ bằng Backspace, Escape to Undo, và hệ thống bảo vệ Macro, xin vui lòng tham khảo:
