@@ -164,7 +164,7 @@
 \setupxtable[option=stretch, align={normal,hyphenated,verytolerant}, split=yes, offset=4pt]
 
 \def\pagenum#1{\keystroke{#1}}
-\setuppagenumbering[state=stop, location={header,middle}, command=\pagenum]
+\setuppagenumbering[state=stop, location=none, command=\pagenum]
 
 \startluacode
   interfaces.definecommand("keycombo", {
@@ -184,20 +184,20 @@
 
 \starttext
 \startalignment[middle]
-  {\tfd\setupinterlinespace vnchKey v0.7.0 --- Cẩm Nang Sử Dụng & Tài
-Liệu Kỹ Thuật Toàn Tập}
+  {\tfd\setupinterlinespace vnchKey v0.7.0 --- Cẩm Nang Sử Dụng \& Tài Liệu Kỹ Thuật Toàn Tập}
   \bigskip
 \stopalignment
 \page[yes]
-\setuppagenumbering[state=start, location={header,middle}, command=\pagenum]
 \completecontent
 \page[yes]
+\setuppagenumbering[state=start, location={footer,middle}, command=\pagenum]
+\setcounter[userpage][1]
 
-\startsectionlevel[title={Tài Liệu Kỹ Thuật & Hướng Dẫn Sử Dụng ---
+\startsectionlevel[title={Tài Liệu Kỹ Thuật \& Hướng Dẫn Sử Dụng ---
 vnchKey},reference={tài-liệu-kỹ-thuật-hướng-dẫn-sử-dụng-vnchkey}]
 
-Chào mừng đến với trung tâm tài liệu của {\bf vnchKey} ({\bf v0.7.0})
---- bộ gõ tiếng Việt đa nền tảng (Linux/Fcitx5, macOS, Windows) với {\bf
+Chào mừng bạn đến với bộ sưu tập tài liệu của {\bf vnchKey} ({\it v0.7.0})
+--- bộ gõ Tiếng Việt đa nền tảng (Linux/Fcitx5, macOS, Windows) với {\bf
 Rust core} chung, tối ưu cho lập trình viên, {\bf Neovim} và gõ song ngữ
 Anh--Việt.
 
@@ -224,12 +224,12 @@ nhanh},reference={điều-hướng-nhanh}]
 
 \stopsectionlevel
 
-\startsectionlevel[title={Lập trình viên &
+\startsectionlevel[title={Lập trình viên \&
 Contributor},reference={lập-trình-viên-contributor}]
 
 \startenumerate[n,packed][start=3,stopper=.]
 \item
-  {\bf \goto{Hướng Dẫn Phát Triển & Release
+  {\bf \goto{Hướng Dẫn Phát Triển \& Release
   (DEVELOPMENT.md)}[url(./DEVELOPMENT.md)]} --- cài đặt môi trường,
   build Rust/C++, kiểm thử 3 tầng (\type{verify-release.sh}), quy trình
   bump version (\type{set-version}), sync sang \type{VnCharKey}.
@@ -246,7 +246,7 @@ Contributor},reference={lập-trình-viên-contributor}]
 
 \stopsectionlevel
 
-\startsectionlevel[title={Hiểu sâu về thuật toán & kỹ
+\startsectionlevel[title={Hiểu sâu về thuật toán \& kỹ
 thuật},reference={hiểu-sâu-về-thuật-toán-kỹ-thuật}]
 
 \startitemize[packed]
@@ -258,7 +258,7 @@ thuật},reference={hiểu-sâu-về-thuật-toán-kỹ-thuật}]
 \item
   {\bf
   \goto{VIETNAMESE_LANGUAGE_SYSTEM.md}[url(./VIETNAMESE_LANGUAGE_SYSTEM.md)]}
-  --- hệ thống âm tiết, chính tả, dấu thanh tiếng Việt & giải thích từ
+  --- hệ thống âm tiết, chính tả, dấu thanh Tiếng Việt \& giải thích từ
   con số 0.
 \item
   {\bf \goto{VIETNAMESE_TABLES.md}[url(./VIETNAMESE_TABLES.md)]} ---
@@ -270,14 +270,14 @@ thuật},reference={hiểu-sâu-về-thuật-toán-kỹ-thuật}]
   --- phân tích gõ không gạch chân trên Wayland/X11.
 \item
   {\bf \goto{MACOS_PORTING_GUIDE.md}[url(./MACOS_PORTING_GUIDE.md)]} ---
-  kiến trúc \type{CGEventTap} & \type{AXTextInjector} trên macOS.
+  kiến trúc \type{CGEventTap} \& \type{AXTextInjector} trên macOS.
 \item
   {\bf
   \goto{BUILDING_LINUX_IME_GUIDE.md}[url(./BUILDING_LINUX_IME_GUIDE.md)]}
   --- kinh nghiệm xây dựng Fcitx5 addon trên Linux.
 \item
   {\bf \goto{DEVELOPMENT_JOURNEY.md}[url(./DEVELOPMENT_JOURNEY.md)]} ---
-  hành trình tiến hóa & các quyết định kiến trúc qua từng giai đoạn.
+  hành trình tiến hóa \& các quyết định kiến trúc qua từng giai đoạn.
 \item
   {\bf \goto{ROADMAP.md}[url(./ROADMAP.md)]} --- lộ trình phát triển dài
   hạn.
@@ -371,7 +371,7 @@ commit/PR: * Thêm/sửa tính năng người dùng → \type{USER_GUIDE.md} và
 \startsectionlevel[title={Hướng Dẫn Sử Dụng vnchKey
 (v0.7.0)},reference={hướng-dẫn-sử-dụng-vnchkey-v0.7.0}]
 
-{\bf vnchKey} là bộ gõ tiếng Việt đa nền tảng sử dụng chung một {\bf
+{\bf vnchKey} là bộ gõ Tiếng Việt đa nền tảng sử dụng chung một {\bf
 Rust core} cho {\bf Linux (Fcitx5)}, {\bf macOS}, và {\bf Windows}, tập
 trung vào tốc độ phản hồi thấp, gõ song ngữ Anh--Việt thông minh và trải
 nghiệm mượt mà trong {\bf Neovim} / terminal.
@@ -555,7 +555,7 @@ Neovim},reference={tối-ưu-cho-lập-trình-viên-neovim}]
   {\bf Neovim Integration (\type{vnchkey.lua}):}
   \startitemize[packed]
   \item
-    Tự động bật/tắt tiếng Việt theo \type{InsertEnter} /
+    Tự động bật/tắt Tiếng Việt theo \type{InsertEnter} /
     \type{InsertLeave} và kiểm tra focus khi quay lại Neovim.
   \stopitemize
 \item
@@ -573,7 +573,7 @@ Neovim},reference={tối-ưu-cho-lập-trình-viên-neovim}]
     \type{RightShift} (hoặc \type{Off}).
   \item
     Giữ phím đã chọn để gõ tạm tiếng Anh (tên biến, lệnh CLI), thả tay
-    ra là tự động quay về tiếng Việt.
+    ra là tự động quay về Tiếng Việt.
   \stopitemize
 \item
   {\bf Smart Code Bypass (\type{is_smart_code_token}):}
@@ -845,7 +845,7 @@ Workspace},reference={cấu-trúc-workspace}]
 
 \startitemize[packed]
 \item
-  \type{crates/vnchkey-core/} --- Engine xử lý tiếng Việt thuần Rust
+  \type{crates/vnchkey-core/} --- Engine xử lý Tiếng Việt thuần Rust
   (Telex, VNI, Auto, \type{macros.rs}, \type{dev_code.rs},
   \type{auto_restore.rs}, \type{habit_learner.rs}, \type{collision.rs},
   \type{vietnamese_dict.rs}).
@@ -961,7 +961,7 @@ vnchKey},reference={hành-trình-phát-triển-tối-ưu-kiến-trúc-vnchkey}]
 
 Tài liệu này tóm tắt quá trình xây dựng {\bf vnchKey} (và repo song sinh
 {\bf VnCharKey}) từ một addon Fcitx5 đơn giản trên Linux thành một bộ gõ
-tiếng Việt đa nền tảng tối ưu cho lập trình viên và {\bf Neovim}.
+Tiếng Việt đa nền tảng tối ưu cho lập trình viên và {\bf Neovim}.
 
 \thinrule
 
@@ -971,7 +971,7 @@ MVP)},reference={giai-đoạn-1-khởi-tạo-core-rust-addon-fcitx5-linux-mvp}]
 
 \startitemize[packed]
 \item
-  {\bf Mục tiêu:} Xây dựng engine tiếng Việt thuần Rust
+  {\bf Mục tiêu:} Xây dựng engine Tiếng Việt thuần Rust
   (\type{vnchkey-core}) độc lập hệ điều hành và kết nối vào Fcitx5 qua
   C-ABI (\type{fcitx5-vnchkey-ffi}).
 \item
@@ -992,7 +992,7 @@ Tự học},reference={giai-đoạn-2-ngôn-ngữ-học-va-chạm-anhviệt-tự
   {\bf Giải pháp:}
   \startitemize[packed]
   \item
-    Thêm từ điển tiếng Việt tích hợp (\type{vietnamese_dict.rs}), bảng
+    Thêm từ điển Tiếng Việt tích hợp (\type{vietnamese_dict.rs}), bảng
     tần suất tiếng Anh (\type{english_frequency.rs}), và bộ phân giải va
     chạm (\type{collision.rs}).
   \item
@@ -1305,7 +1305,7 @@ hình. \stopxcell
 \startxcell[align=right,width={0.33\textwidth}] {\bf Chánh Tả Tích
 Hợp} \stopxcell
 \startxcell[align=right,width={0.33\textwidth}] \lettertilde{}6,750 âm
-tiết tiếng Việt nạp vào \type{OnceLock<}\allowbreak\type{HashSet<}\allowbreak\type{String>>} với độ phức tạp
+tiết Tiếng Việt nạp vào \type{OnceLock<}\allowbreak\type{HashSet<}\allowbreak\type{String>>} với độ phức tạp
 tra cứu $O(1)$. \stopxcell
 \startxcell[align=right,width={0.33\textwidth}] Bắt lỗi chính tả tức thì
 mà không tiêu tốn bộ nhớ hay làm chậm máy. \stopxcell
@@ -1340,14 +1340,14 @@ Cases)},reference={xử-lý-các-góc-khuất-ngữ-âm-kinh-điển-linguistic-
 Trio of
 \type{uơ})},reference={bộ-ba-ngoại-lệ-của-vần-uơ-the-trio-of-uơ}]
 
-Trong tiếng Việt, vần \type{uo} đi với phím râu thông thường sẽ biến
+Trong Tiếng Việt, vần \type{uo} đi với phím râu thông thường sẽ biến
 thành nguyên âm đôi \type{ươ} (\type{duoc} $\to$ \type{được},
 \type{nuoc} $\to$ \type{nước}). Tuy nhiên, {\bf chỉ có duy nhất 3 trường
 hợp} chữ \type{u} đóng vai trò âm đệm và {\bf chỉ có chữ \type{o} được
 nhận dấu móc \type{ơ}}: 1. {\bf \type{thuở}} {\em (muôn thuở, thuở ấy)}:
 \type{thuo} + \type{w}/\type{7} $\to$ \type{thuơ} $\to$ \type{thuở} {\em
 (tuyệt đối không thành \type{thưở})}. 2. {\bf \type{quởn} / \type{quỡn}
-/ \type{quơ}} {\em (quởn đời, quơ tay)}: Trong tiếng Việt, phụ âm
+/ \type{quơ}} {\em (quởn đời, quơ tay)}: Trong Tiếng Việt, phụ âm
 \type{q} {\bf không bao giờ đi với \type{ư}} (không tồn tại \type{qư}
 hay \type{qươn}). Do đó \type{quon} + \type{w}/\type{7} $\to$
 \type{quơn} $\to$ \type{quởn} {\em (chữ \type{u} giữ nguyên)}. 3. {\bf
@@ -1469,7 +1469,7 @@ Space},reference={cơ-chế-gõ-dấu-trung-gian-tự-do-khôi-phục-raw-text-k
   \item
     Khi đứng trước phụ âm cuối, các nguyên âm đôi \type{uo}, \type{ie},
     \type{ye} chưa có dấu mũ/móc (\type{ươ}, \type{uô}, \type{iê},
-    \type{yê}) {\bf không thể mang dấu thanh} trong ngữ âm tiếng Việt
+    \type{yê}) {\bf không thể mang dấu thanh} trong ngữ âm Tiếng Việt
     chuẩn.
   \item
     Tuy nhiên, để tối ưu trải nghiệm gõ phím linh hoạt, vnchKey cho phép
@@ -1480,7 +1480,7 @@ Space},reference={cơ-chế-gõ-dấu-trung-gian-tự-do-khôi-phục-raw-text-k
   \item
     {\bf Cơ chế khôi phục Raw Text}: Nếu người dùng nhấn phím
     \type{Space} khi từ vẫn đang ở trạng thái trung gian chưa hoàn tất
-    (chưa có dấu thứ 2 để tạo thành từ có nghĩa tiếng Việt như
+    (chưa có dấu thứ 2 để tạo thành từ có nghĩa Tiếng Việt như
     \type{duong2}, \type{tuongf}, \type{nuoc1}, \type{tiens},
     \type{Huyèn}), engine sẽ {\bf tự động hoàn nguyên về raw strokes}
     (\type{duong2}, \type{tuongf}, \type{Huyen2}), ngăn chặn tuyệt đối
