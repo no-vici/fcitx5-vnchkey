@@ -134,6 +134,4 @@ Trong tiếng Việt, vần `uo` đi với phím râu thông thường sẽ bi�
 > [!TIP]
 > **Tài Liệu Kỹ Thuật Liên Quan:**
 > Để tìm hiểu chi tiết về kiến trúc phần mềm, cơ chế phát phím Micro-Diff, Select-and-Replace trên Web/Electron, khôi phục từ bằng Backspace, Escape to Undo, và hệ thống bảo vệ Macro, xin vui lòng tham khảo:
-> 👉 **[INPUT_ENGINEERING_AND_INNOVATIONS.md](file:///home/codegpt/antigravity/vnchKey/docs/INPUT_ENGINEERING_AND_INNOVATIONS.md)**
-
-
+> 👉 **[INPUT_ENGINEERING_AND_INNOVATIONS.md](./INPUT_ENGINEERING_AND_INNOVATIONS.md)**

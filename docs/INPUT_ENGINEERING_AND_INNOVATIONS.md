@@ -5,7 +5,7 @@
 
 ## 1. Giới Thiệu & Triết Lý Thiết Kế
 
-Khác với tài liệu [VIETNAMESE_LANGUAGE_SYSTEM.md](file:///home/codegpt/antigravity/vnchKey/docs/VIETNAMESE_LANGUAGE_SYSTEM.md) tập trung vào nền tảng ngữ âm học và cấu trúc âm tiết Tiếng Việt, tài liệu này tập trung giải quyết bài toán: **Làm thế nào để đưa các ký tự tiếng Việt vào hệ điều hành Linux (X11 & Wayland) một cách tức thì, không xung đột với các ứng dụng hiện đại (Web DOM, Electron, Terminal, IDE) và mang lại trải nghiệm gõ tự nhiên, thông minh nhất.**
+Khác với tài liệu [VIETNAMESE_LANGUAGE_SYSTEM.md](./VIETNAMESE_LANGUAGE_SYSTEM.md) tập trung vào nền tảng ngữ âm học và cấu trúc âm tiết Tiếng Việt, tài liệu này tập trung giải quyết bài toán: **Làm thế nào để đưa các ký tự tiếng Việt vào hệ điều hành Linux (X11 & Wayland) một cách tức thì, không xung đột với các ứng dụng hiện đại (Web DOM, Electron, Terminal, IDE) và mang lại trải nghiệm gõ tự nhiên, thông minh nhất.**
 
 vnchKey áp dụng triết lý:
 1. **Zero-Friction**: Độ trễ xử lý $\le 0.1\text{ms}$, không can thiệp thô bạo vào tiến trình ứng dụng.
