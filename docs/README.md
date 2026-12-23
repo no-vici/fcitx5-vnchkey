@@ -17,7 +17,8 @@ Chào mừng đến với trung tâm tài liệu của **vnchKey** (**v0.7.0**) 
 
 ### Hiểu sâu về thuật toán & kỹ thuật
 * **[INPUT_ENGINEERING_AND_INNOVATIONS.md](./INPUT_ENGINEERING_AND_INNOVATIONS.md)** — micro-diff LCP, select-and-replace cho web, hồi sinh từ sau dấu cách, `edit_at_caret`.
-* **[VIETNAMESE_LANGUAGE_SYSTEM.md](./VIETNAMESE_LANGUAGE_SYSTEM.md)** — hệ thống âm tiết, chính tả, dấu thanh tiếng Việt.
+* **[VIETNAMESE_LANGUAGE_SYSTEM.md](./VIETNAMESE_LANGUAGE_SYSTEM.md)** — hệ thống âm tiết, chính tả, dấu thanh tiếng Việt & giải thích từ con số 0.
+* **[VIETNAMESE_TABLES.md](./VIETNAMESE_TABLES.md)** — bảng tra cứu đầy đủ phụ âm đầu/cuối, ma trận nguyên âm đôi/ba, và mã Unicode NFC/NFD.
 * **[NON_PREEDIT_WAYLAND_ANALYSIS.md](./NON_PREEDIT_WAYLAND_ANALYSIS.md)** — phân tích gõ không gạch chân trên Wayland/X11.
 * **[MACOS_PORTING_GUIDE.md](./MACOS_PORTING_GUIDE.md)** — kiến trúc `CGEventTap` & `AXTextInjector` trên macOS.
 * **[BUILDING_LINUX_IME_GUIDE.md](./BUILDING_LINUX_IME_GUIDE.md)** — kinh nghiệm xây dựng Fcitx5 addon trên Linux.

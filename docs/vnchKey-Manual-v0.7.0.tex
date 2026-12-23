@@ -2,7 +2,8 @@
 % Enable hyperlinks
 \setupinteraction
   [state=start,
-  title={vnchKey v0.7.0 --- Tài Liệu Kỹ Thuật & Hướng Dẫn Sử Dụng},
+  title={vnchKey v0.7.0 --- Cẩm Nang Sử Dụng & Tài Liệu Kỹ Thuật Toàn
+Tập},
   style=,
   color=,
   contrastcolor=]
@@ -109,10 +110,11 @@
 \define[1]\VerbatimStringTok{\colored[r=0.25,g=0.44,b=0.63]{#1}}
 \define[1]\WarningTok{\colored[r=0.38,g=0.63,b=0.69]{\bf \em #1}}
 
+\setupbodyfont[modern]
 \starttext
 \startalignment[middle]
-  {\tfd\setupinterlinespace vnchKey v0.7.0 --- Tài Liệu Kỹ Thuật & Hướng
-Dẫn Sử Dụng}
+  {\tfd\setupinterlinespace vnchKey v0.7.0 --- Cẩm Nang Sử Dụng & Tài
+Liệu Kỹ Thuật Toàn Tập}
   \bigskip
 \stopalignment
 \completecontent
@@ -182,7 +184,12 @@ thuật},reference={hiểu-sâu-về-thuật-toán-kỹ-thuật}]
 \item
   {\bf
   \goto{VIETNAMESE_LANGUAGE_SYSTEM.md}[url(./VIETNAMESE_LANGUAGE_SYSTEM.md)]}
-  --- hệ thống âm tiết, chính tả, dấu thanh tiếng Việt.
+  --- hệ thống âm tiết, chính tả, dấu thanh tiếng Việt & giải thích từ
+  con số 0.
+\item
+  {\bf \goto{VIETNAMESE_TABLES.md}[url(./VIETNAMESE_TABLES.md)]} ---
+  bảng tra cứu đầy đủ phụ âm đầu/cuối, ma trận nguyên âm đôi/ba, và mã
+  Unicode NFC/NFD.
 \item
   {\bf
   \goto{NON_PREEDIT_WAYLAND_ANALYSIS.md}[url(./NON_PREEDIT_WAYLAND_ANALYSIS.md)]}
@@ -891,6 +898,1751 @@ Developer/Neovim},reference={giai-đoạn-5-v0.7.0-tự-phục-hồi-chẩn-đo�
   \type{InsertEnter}/\type{InsertLeave} & focus) và \type{Esc}
   pass-through mặc định.
 \stopitemize
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Nền Tảng Ngôn Ngữ Học & Cơ Chế Hoạt Động của
+vnchKey},reference={nền-tảng-ngôn-ngữ-học-cơ-chế-hoạt-động-của-vnchkey}]
+
+Tài liệu này phân tích chi tiết nền tảng ngữ âm học Tiếng Việt (dựa trên
+các nghiên cứu ngôn ngữ học Tiếng Việt truyền thống, tài liệu
+\type{vietnamese-language-system.md} từ dự án Gõ Nhanh, và kho tàng ngữ
+liệu {\em e-cadao.com/Ngonngu}) cùng cơ chế chuyển đổi âm tiết tốc độ
+cao, thông minh và an toàn của {\bf vnchKey (Tự Do Edition)}.
+
+\thinrule
+
+\startsectionlevel[title={1. Cấu Trúc Âm Tiết Tiếng Việt (Vietnamese
+Syllable
+Structure)},reference={cấu-trúc-âm-tiết-tiếng-việt-vietnamese-syllable-structure}]
+
+Tiếng Việt là ngôn ngữ đơn lập (isolating language), đơn vị cơ sở là
+{\bf âm tiết} (tiếng). Mỗi âm tiết toàn vẹn tuân theo công thức cấu âm 5
+thành phần:
+
+\startformula \text{Âm tiết} = C_1 + G + V + C_2 + T \stopformula
+
+Trong đó: 1. {\bf $C_1$ (Âm đầu - Initial Consonant)}: - Các phụ âm đơn:
+\type{b}, \type{c}, \type{d}, \type{đ}, \type{g}, \type{h}, \type{k},
+\type{l}, \type{m}, \type{n}, \type{p}, \type{r}, \type{s}, \type{t},
+\type{v}, \type{x}. - Các phụ âm ghép: \type{ch}, \type{gh}, \type{gi},
+\type{kh}, \type{nh}, \type{ng}, \type{ngh}, \type{ph}, \type{qu},
+\type{th}, \type{tr}. - Khuyết âm đầu: ví dụ \type{áo}, \type{em},
+\type{út}. 2. {\bf $G$ (Âm đệm - Glide / Onset Glide)}: - Thể hiện bằng
+ký tự \type{u} hoặc \type{o} (ví dụ: \type{oa}, \type{oe}, \type{uê},
+\type{uy}). Trong từ có âm đầu \type{qu-}, chữ \type{u} đóng vai trò âm
+đệm; trong \type{gi-}, chữ \type{i} là bán nguyên âm hoặc phụ âm mặt
+lưỡi kết hợp. 3. {\bf $V$ (Âm chính / Hạt nhân - Vowel Nucleus)}: -
+Nguyên âm đơn ngắn & dài: \type{a}, \type{ă}, \type{â}, \type{e},
+\type{ê}, \type{i}, \type{y}, \type{o}, \type{ô}, \type{ơ}, \type{u},
+\type{ư}. - Nguyên âm đôi: \type{ia}/\type{iê}/\type{yê},
+\type{ua}/\type{uô}, \type{ưa}/\type{ươ}. - Nguyên âm ba: \type{iêu},
+\type{oay}, \type{ươu}, \type{uôi}, \type{uyê}. 4. {\bf $C_2$ (Âm cuối -
+Final Consonant / Offglide)}: - Bán âm cuối: \type{-i}, \type{-y},
+\type{-u}, \type{-o} (ví dụ: \type{mai}, \type{mây}, \type{cau},
+\type{mèo}). - Phụ âm tắc/khép (Stop finals): \type{-c}, \type{-ch},
+\type{-p}, \type{-t}. - Phụ âm vang (Nasal finals): \type{-m},
+\type{-n}, \type{-ng}, \type{-nh}. - Khuyết âm cuối (âm tiết mở): ví dụ
+\type{ba}, \type{mẹ}, \type{nhà}. 5. {\bf $T$ (Thanh điệu - Tone)}: - 6
+thanh: {\bf Ngang} (Không dấu), {\bf Huyền} (Grave), {\bf Sắc} (Acute),
+{\bf Hỏi} (Hook above), {\bf Ngã} (Tilde), {\bf Nặng} (Dot below).
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={2. Quy Tắc Ngữ Âm Học (Phonology
+Constraints)},reference={quy-tắc-ngữ-âm-học-phonology-constraints}]
+
+Khác với Tiếng Anh, cấu tạo âm tiết Tiếng Việt tuân thủ các định luật
+ngữ âm cực kỳ nghiêm ngặt:
+
+\startsectionlevel[title={Quy tắc 1: Cặp chính tả
+\type{c/k}},reference={quy-tắc-1-cặp-chính-tả-ck}]
+
+\startitemize[packed]
+\item
+  Phụ âm \type{c} {\bf không bao giờ} đi trước các nguyên âm dòng trước
+  \type{e}, \type{ê}, \type{i}, \type{y}.
+\item
+  Nếu âm chính là \type{e}, \type{ê}, \type{i}, \type{y}, chữ viết bắt
+  buộc dùng phụ âm \type{k} (\type{kẻ}, \type{kiếm}, \type{kỳ}). Do đó
+  các tổ hợp như \type{center}, \type{city}, \type{cell}, \type{circle}
+  lập tức bị nhận diện là tiếng nước ngoài và không bị bỏ dấu nhầm.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={Quy tắc 2: Cặp chính tả \type{g/gh} &
+\type{ng/ngh}},reference={quy-tắc-2-cặp-chính-tả-ggh-ngngh}]
+
+\startitemize[packed]
+\item
+  \type{g} và \type{ng} {\bf không bao giờ} đứng trực tiếp trước
+  \type{e}, \type{ê}, \type{i}. Bắt buộc phải thêm \type{h} thành
+  \type{gh} (\type{ghế}, \type{ghi}) và \type{ngh} (\type{nghe},
+  \type{nghệ}, \type{nghĩ}).
+\item
+  Do đó các từ như \type{get}, \type{general}, \type{gear},
+  \type{danger}, \type{engine} không bao giờ tạo thành âm tiết tiếng
+  Việt hợp lệ.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={Quy tắc 3: Luật Thanh Tắc (Checked Tone
+Rule)},reference={quy-tắc-3-luật-thanh-tắc-checked-tone-rule}]
+
+\startitemize[packed]
+\item
+  Các âm tiết kết thúc bằng phụ âm tắc vô thanh ($-c, -ch, -p, -t$) {\bf
+  chỉ có thể mang 2 thanh}: thanh {\bf Sắc} (Tone 1) hoặc thanh {\bf
+  Nặng} (Tone 5).
+\item
+  Nghiêm cấm mang thanh Huyền, Hỏi, Ngã. Ví dụ: \type{bác}, \type{bạc},
+  \type{mát}, \type{mạt} là hợp lệ; \type{bàc}, \type{thỉch}, \type{bẽp}
+  là sai ngữ âm 100\letterpercent{}.
+\stopitemize
+
+\thinrule
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={3. Quy Ước Bỏ Dấu Thanh: Dấu Mới (Modern) vs
+Dấu Cũ
+(Classic)},reference={quy-ước-bỏ-dấu-thanh-dấu-mới-modern-vs-dấu-cũ-classic}]
+
+vnchKey hỗ trợ cả 2 phong cách bỏ dấu thanh:
+
+\startenumerate[n,packed][stopper=.]
+\item
+  {\bf Chuẩn Mới (Modern Standard)}:
+  \startitemize[packed]
+  \item
+    Đặt dấu thanh vào {\bf nguyên âm chính} (hạt nhân âm tiết mang trọng
+    âm thực sự).
+  \item
+    Ví dụ: \type{hoà} (o là âm đệm, a là âm chính), \type{toán},
+    \type{thuỷ} (u là âm đệm, y là âm chính), \type{thuế}, \type{khoẻ}.
+  \stopitemize
+\item
+  {\bf Chuẩn Cũ (Classic Standard)}:
+  \startitemize[packed]
+  \item
+    Đặt dấu thanh vào nguyên âm đệm đứng trước hoặc theo thói quen in ấn
+    từ điển thời trước 1980.
+  \item
+    Ví dụ: \type{hòa}, \type{thủy}, \type{khỏe}.
+  \stopitemize
+\stopenumerate
+
+{\bf Bảng mã chuẩn}: vnchKey sử dụng thuần túy {\bf Unicode Dựng Sẵn
+(NFC)} chuẩn quốc tế, loại bỏ hoàn toàn các bảng mã lỗi thời như
+TCVN3/VNI-Windows để đạt độ tương thích 100\letterpercent{} trên mọi ứng
+dụng hiện đại.
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={4. Đặc Thù Ngữ Liệu Phương Ngữ Miền Nam &
+Tiếng Lóng},reference={đặc-thù-ngữ-liệu-phương-ngữ-miền-nam-tiếng-lóng}]
+
+Theo khảo sát ngôn ngữ học dân gian miền Nam (nguồn {\em e-cadao.com} và
+tuyển tập {\em \quotation{Gom góp từ ngữ của miền Nam và Saigon xưa}}
+của tác giả Nguyễn Cao Trường): - Phương ngữ Nam Bộ bảo tồn nhiều từ cổ
+mang tính văn hóa và phát âm đặc trưng: - \type{chánh} (trong chánh
+trực, chánh quyền, chánh tả) - \type{nhứt} (nhứt quán, số nhứt) -
+\type{thiệt} (thật thà $\rightarrow$ thiệt thà) - Đại từ xưng hô địa
+phương: \type{ảnh} (anh ấy), \type{bả} (bà ấy), \type{ổng} (ông ấy),
+\type{cổ} (cô ấy) - Thán từ/trợ từ: \type{nghen}, \type{hổng} (không),
+\type{bển} (bên ấy), \type{trển} (trên ấy), \type{mèn ơi},
+\type{mèn đéc ơi} - Từ ngữ sinh hoạt & khẩu ngữ trứ danh: \type{quởn} /
+\type{quỡn} (rảnh rỗi, thong thả), \type{số dzách}, \type{trớt quớt},
+\type{cà chớn}, \type{bá cháy bù chét}, \type{hết xí quách},
+\type{bảnh tỏn}, \type{làm nư}, \type{chùm hum}, \type{quỉ tha ma bắt},
+\type{thọc cù lét}, \type{xề xòa}\ldots{} - {\bf Từ lóng hiện đại Nam
+Bộ}: - Âm xát \type{d/gi} trong phương ngữ Nam Bộ phát âm tự nhiên tương
+tự âm \type{dz}. Người dùng thường gõ tiếng lóng: \type{dzìa} (về /
+dìa), \type{dzô} (vào / vô), \type{dzí} (với / dí), \type{dzậy} (vậy),
+\type{dza} (da). - {\bf Quy tắc của vnchKey}: Hệ thống kiểm tra chánh tả
+nhận diện và cho phép toàn bộ các biến thể này đi qua mượt mà, không bị
+coi là lỗi ngữ pháp và bảo vệ an toàn trước cơ chế Auto-Restore English.
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={5. Các Trụ Cột Đột Phá Giúp vnchKey Đạt Hiệu
+Suất
+Cao},reference={các-trụ-cột-đột-phá-giúp-vnchkey-đạt-hiệu-suất-cao}]
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] Tính năng \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Giải pháp kỹ thuật trong
+vnchKey \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Lợi ích cho người
+dùng \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] {\bf Micro-Diff LCP
+Replacement} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Thuật toán so khớp tiền
+tố chung dài nhất (Longest Common Prefix). Chỉ gởi số lượng Backspace
+tối thiểu cho đúng hậu tố bị thay đổi. \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Triệt tiêu hoàn toàn
+hiện tượng nhấp nháy chữ (flicker) trên Wayland/X11. \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] {\bf Restore English Tức
+Thời} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Bộ từ điển
+\lettertilde{}360 từ khóa lập trình & thuật ngữ tiếng Anh thông dụng kết
+hợp kiểm tra luật ngữ âm. \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Gõ \type{text},
+\type{user}, \type{filters}, \type{windows} không bị biến thành
+\type{têt}, \type{úẻ}, \type{ưindoưs}. Tự khôi phục ngay trên màn
+hình. \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] {\bf Chánh Tả Tích
+Hợp} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \lettertilde{}6,750 âm
+tiết tiếng Việt nạp vào \type{OnceLock<HashSet<String>>} với độ phức tạp
+tra cứu $O(1)$. \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Bắt lỗi chính tả tức thì
+mà không tiêu tốn bộ nhớ hay làm chậm máy. \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] {\bf 100\letterpercent{}
+Native Rust & C-ABI} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Lõi logic viết bằng Safe
+Rust (\type{forbid(unsafe_code)}), giao tiếp C-ABI siêu mỏng với Fcitx5
+C++. \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Khởi động tức thì (<
+2ms), tiêu thụ RAM < 10MB, an toàn tuyệt đối trước memory
+leak. \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={6. Xử Lý Các Góc Khuất Ngữ Âm Kinh Điển
+(Linguistic Edge
+Cases)},reference={xử-lý-các-góc-khuất-ngữ-âm-kinh-điển-linguistic-edge-cases}]
+
+\startsectionlevel[title={6.1. Bộ Ba Ngoại Lệ Của Vần \type{uơ} (The
+Trio of
+\type{uơ})},reference={bộ-ba-ngoại-lệ-của-vần-uơ-the-trio-of-uơ}]
+
+Trong tiếng Việt, vần \type{uo} đi với phím râu thông thường sẽ biến
+thành nguyên âm đôi \type{ươ} (\type{duoc} $\to$ \type{được},
+\type{nuoc} $\to$ \type{nước}). Tuy nhiên, {\bf chỉ có duy nhất 3 trường
+hợp} chữ \type{u} đóng vai trò âm đệm và {\bf chỉ có chữ \type{o} được
+nhận dấu móc \type{ơ}}: 1. {\bf \type{thuở}} {\em (muôn thuở, thuở ấy)}:
+\type{thuo} + \type{w}/\type{7} $\to$ \type{thuơ} $\to$ \type{thuở} {\em
+(tuyệt đối không thành \type{thưở})}. 2. {\bf \type{quởn} / \type{quỡn}
+/ \type{quơ}} {\em (quởn đời, quơ tay)}: Trong tiếng Việt, phụ âm
+\type{q} {\bf không bao giờ đi với \type{ư}} (không tồn tại \type{qư}
+hay \type{qươn}). Do đó \type{quon} + \type{w}/\type{7} $\to$
+\type{quơn} $\to$ \type{quởn} {\em (chữ \type{u} giữ nguyên)}. 3. {\bf
+\type{huơ}} {\em (huơ tay, huơ dao)}: Tiếng Việt không có từ \type{hươ}
+đơn lẻ (chỉ có con \type{hươu} có âm cuối \type{u}). Khi kết thúc bằng
+\type{o}, từ đúng phải là \type{huơ} (\type{huo} + \type{w}/\type{7}
+$\to$ \type{huơ}).
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.2. Cụm Nguyên Âm Ba Dị Biệt: \type{khuỷu} và
+\type{ngoèo}},reference={cụm-nguyên-âm-ba-dị-biệt-khuỷu-và-ngoèo}]
+
+\startitemize[packed]
+\item
+  {\bf \type{khuỷu}} {\em (khuỷu tay)}: Cấu tạo Onset \type{kh} + Glide
+  \type{u} + Nucleus \type{y} + Coda \type{u}. Dấu hỏi bắt buộc phải nằm
+  trên chữ \type{y} hạt nhân $\to$ \type{khuỷu} {\em (chống lỗi rớt dấu
+  thành \type{khủyu} hay \type{khuyủ})}.
+\item
+  {\bf \type{ngoèo} / \type{khoèo}} {\em (ngoằn ngoèo)}: Cấu tạo Onset
+  \type{ng} + Glide \type{o} + Nucleus \type{e} + Coda \type{o}. Dấu
+  huyền bắt buộc phải nằm trên \type{e} ở giữa $\to$ \type{ngoèo}.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.3. Sự Biến Ảo Của Chữ Cái \type{i} Trong Âm
+Đầu \type{gi}},reference={sự-biến-ảo-của-chữ-cái-i-trong-âm-đầu-gi}]
+
+\startitemize[packed]
+\item
+  Đi cùng nguyên âm khác: \type{gió}, \type{giúp}, \type{giữa},
+  \type{giết}, \type{gieo} (chữ \type{i} hòa vào phụ âm đầu \type{gi},
+  dấu đặt lên nguyên âm sau).
+\item
+  Đi cùng âm cuối phụ âm: \type{gìn} {\em (giữ gìn)}, \type{gịt},
+  \type{gíp} (chỉ có 1 chữ \type{i} làm hạt nhân âm tiết mang dấu, không
+  sinh lỗi \type{giìn}).
+\item
+  Đứng một mình: \type{gì}, \type{gí} (chữ \type{i} chính là âm chính
+  mang dấu).
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.4. Vần Đôi \type{oo} Gốc Pháp: \type{xoong},
+\type{boong},
+\type{goòng}},reference={vần-đôi-oo-gốc-pháp-xoong-boong-goòng}]
+
+\startitemize[packed]
+\item
+  Các từ mượn gốc Pháp (\type{casserole} $\to$ cái xoong, \type{pont}
+  $\to$ boong tàu, \type{wagon} $\to$ xe goòng) được công nhận trong
+  chính tả chuẩn.
+\item
+  Khi người dùng gõ \type{xoong} hay \type{boong}, engine không tự ý gộp
+  thành \type{xông} hay \type{bông}. Khi bỏ dấu (\type{goong} + huyền)
+  $\to$ đặt dấu trên chữ \type{o} thứ hai thành \type{goòng}.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.5. Cụm \type{qu} Và Âm Chính \type{y}:
+\type{quý}, \type{suýt},
+\type{chuyện}},reference={cụm-qu-và-âm-chính-y-quý-suýt-chuyện}]
+
+\startitemize[packed]
+\item
+  \type{quý}, \type{quỳ}, \type{quỷ}: Chữ \type{u} trong \type{qu} là âm
+  đệm, dấu thanh luôn luôn nằm trên \type{y} {\em (không bao giờ trên
+  \type{u})}.
+\item
+  \type{suýt}: Dấu sắc bắt buộc nằm trên \type{y} $\to$ \type{suýt}.
+\item
+  Cụm \type{u-y-ê} (\type{chuyện}, \type{khuyên}, \type{quyết}): Dù theo
+  chuẩn Mới hay Cổ Điển, nguyên âm \type{ê} có độ ưu tiên tuyệt đối
+  $\to$ \type{chuyện}, \type{quyết}.
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.6. Độ Ưu Tiên Tuyệt Đối Của Nguyên Âm Có Dấu
+Phụ (\type{ê, ơ, â, ă, ô}) Trong Phong Cách Cổ Điển
+(Classic)},reference={độ-ưu-tiên-tuyệt-đối-của-nguyên-âm-có-dấu-phụ-ê-ơ-â-ă-ô-trong-phong-cách-cổ-điển-classic}]
+
+\startitemize[packed]
+\item
+  {\bf Quy tắc phân biệt}: Trong phong cách Cổ Điển (Classic), các nhị
+  trùng âm mở không có phụ âm cuối như \type{oa}, \type{oe}, \type{uy}
+  đặt dấu thanh lên âm đệm đi trước (\type{hòa}, \type{khỏe},
+  \type{thủy}).
+\item
+  {\bf Ngoại lệ hạt nhân có dấu phụ}: Khi âm chính là nguyên âm mang dấu
+  phụ/mũ (\type{ê}, \type{ơ}, \type{â}, \type{ă}, \type{ô}) như trong
+  \type{thuê}, \type{huê}, \type{quê}, \type{thuở}, \type{huơ}:
+  \startitemize[packed]
+  \item
+    Trọng âm ngữ âm tập trung toàn bộ vào hạt nhân mang mũ/móc.
+  \item
+    Do đó, dấu thanh {\bf luôn luôn rơi vào hạt nhân} mang mũ/móc:
+    \type{thue61} $\to$ \type{thuế}, \type{hue61} $\to$ \type{huế} {\em
+    (tuyệt đối không bị lỗi rớt dấu lên âm đệm thành \type{thúê},
+    \type{húê})}.
+  \stopitemize
+\stopitemize
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.7. Cơ Chế Gõ Dấu Trung Gian Tự Do & Khôi
+Phục Raw Text Khi Nhấn
+Space},reference={cơ-chế-gõ-dấu-trung-gian-tự-do-khôi-phục-raw-text-khi-nhấn-space}]
+
+\startitemize[packed]
+\item
+  {\bf Quy tắc ngữ âm chuẩn cho nguyên âm đôi khép kín (\type{uo},
+  \type{ie}, \type{ye})}:
+  \startitemize[packed]
+  \item
+    Khi đứng trước phụ âm cuối, các nguyên âm đôi \type{uo}, \type{ie},
+    \type{ye} chưa có dấu mũ/móc (\type{ươ}, \type{uô}, \type{iê},
+    \type{yê}) {\bf không thể mang dấu thanh} trong ngữ âm tiếng Việt
+    chuẩn.
+  \item
+    Tuy nhiên, để tối ưu trải nghiệm gõ phím linh hoạt, vnchKey cho phép
+    người dùng {\bf gõ dấu nào trước cũng được} (ví dụ: gõ phím thanh
+    trước phím mũ/móc: \type{duong} $\to$ \type{duong2} $\to$
+    \type{duong27} $\to$ \type{dường}, hoặc \type{Huyen} $\to$
+    \type{Huyèn} $\to$ \type{Huyền}).
+  \item
+    {\bf Cơ chế khôi phục Raw Text}: Nếu người dùng nhấn phím
+    \type{Space} khi từ vẫn đang ở trạng thái trung gian chưa hoàn tất
+    (chưa có dấu thứ 2 để tạo thành từ có nghĩa tiếng Việt như
+    \type{duong2}, \type{tuongf}, \type{nuoc1}, \type{tiens},
+    \type{Huyèn}), engine sẽ {\bf tự động hoàn nguyên về raw strokes}
+    (\type{duong2}, \type{tuongf}, \type{Huyen2}), ngăn chặn tuyệt đối
+    lỗi nuốt số trong tài khoản/tên biến hoặc xuất từ vô nghĩa.
+  \stopitemize
+\stopitemize
+
+\thinrule
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={7. Bảng Tra Cứu Hệ Thống Chữ Quốc Ngữ & Phím
+Gõ},reference={bảng-tra-cứu-hệ-thống-chữ-quốc-ngữ-phím-gõ}]
+
+\startsectionlevel[title={7.1. Bảng chữ cái Tiếng Việt (29 chữ) & 4 chữ
+ngoài bảng},reference={bảng-chữ-cái-tiếng-việt-29-chữ-4-chữ-ngoài-bảng}]
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] STT \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Chữ hoa \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Chữ thường \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] Tên gọi \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] STT \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Chữ hoa \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Chữ thường \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] Tên gọi \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 1 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] A \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] a \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] a \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 16 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] N \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] n \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] en-nờ \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 2 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Ă \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] ă \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] á \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 17 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] O \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] o \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] o \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 3 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Â \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] â \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] ớ \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 18 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Ô \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] ô \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] ô \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 4 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] B \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] b \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] bê \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 19 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Ơ \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] ơ \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] ơ \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 5 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] C \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] c \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] xê \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 20 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] P \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] p \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] pê \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 6 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] D \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] d \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] dê \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 21 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Q \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] q \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] cu / quy \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 7 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Đ \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] đ \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] đê \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 22 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] R \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] r \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] e-rờ \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 8 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] E \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] e \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] e \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 23 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] S \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] s \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] ét-sì \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 9 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Ê \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] ê \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] ê \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 24 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] T \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] t \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] tê \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 10 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] G \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] g \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] giê \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 25 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] U \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] u \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] u \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 11 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] H \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] h \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] hát \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 26 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Ư \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] ư \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] ư \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 12 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] I \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] i \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] i \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 27 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] V \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] v \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] vê \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 13 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] K \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] k \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] ca \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 28 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] X \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] x \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] ích-xì \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 14 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] L \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] l \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] e-lờ \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] 29 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] Y \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] y \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] i dài \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle,width={0.12\textwidth}] 15 \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] M \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}] m \stopxcell
+\startxcell[align=right,width={0.15\textwidth}] em-mờ \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}]  \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}]  \stopxcell
+\startxcell[align=middle,width={0.12\textwidth}]  \stopxcell
+\startxcell[align=right,width={0.15\textwidth}]  \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+\startblockquote
+{\bf 4 chữ cái Latin không có trong bảng chữ cái Tiếng Việt chính thức:}
+\type{F}, \type{J}, \type{W}, \type{Z} (chỉ xuất hiện trong từ mượn, tên
+riêng nước ngoài hoặc biến thể khẩu ngữ/phương ngữ).
+\stopblockquote
+
+\stopsectionlevel
+
+\startsectionlevel[title={7.2. Bảng 12 nguyên âm đơn (kèm IPA & độ
+mở)},reference={bảng-12-nguyên-âm-đơn-kèm-ipa-độ-mở}]
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle] Nguyên âm \stopxcell
+\startxcell[align=middle] IPA \stopxcell
+\startxcell[align=right] Vị trí lưỡi / Độ mở \stopxcell
+\startxcell[align=right] Ví dụ \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=middle] \type{a} \stopxcell
+\startxcell[align=middle] \type{/aː/} \stopxcell
+\startxcell[align=right] Giữa, mở, dài \stopxcell
+\startxcell[align=right] ba, ca, ma \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{ă} \stopxcell
+\startxcell[align=middle] \type{/a/} \stopxcell
+\startxcell[align=right] Giữa, nửa mở, ngắn \stopxcell
+\startxcell[align=right] ăn, căn, măng \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{â} \stopxcell
+\startxcell[align=middle] \type{/ə/} \stopxcell
+\startxcell[align=right] Giữa, nửa mở \stopxcell
+\startxcell[align=right] ân, cân, tân \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{e} \stopxcell
+\startxcell[align=middle] \type{/ɛ/} \stopxcell
+\startxcell[align=right] Trước, nửa mở \stopxcell
+\startxcell[align=right] em, len, hen \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{ê} \stopxcell
+\startxcell[align=middle] \type{/e/} \stopxcell
+\startxcell[align=right] Trước, nửa đóng \stopxcell
+\startxcell[align=right] ếch, bên, tên \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{i} \stopxcell
+\startxcell[align=middle] \type{/i/} \stopxcell
+\startxcell[align=right] Trước, đóng \stopxcell
+\startxcell[align=right] in, kim, tim \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{o} \stopxcell
+\startxcell[align=middle] \type{/ɔ/} \stopxcell
+\startxcell[align=right] Sau, nửa mở, tròn môi \stopxcell
+\startxcell[align=right] on, con, lon \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{ô} \stopxcell
+\startxcell[align=middle] \type{/o/} \stopxcell
+\startxcell[align=right] Sau, nửa đóng, tròn môi \stopxcell
+\startxcell[align=right] ông, công, bông \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{ơ} \stopxcell
+\startxcell[align=middle] \type{/əː/} \stopxcell
+\startxcell[align=right] Giữa, nửa đóng, dài \stopxcell
+\startxcell[align=right] ơn, sơn, đơn \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{u} \stopxcell
+\startxcell[align=middle] \type{/u/} \stopxcell
+\startxcell[align=right] Sau, đóng, tròn môi \stopxcell
+\startxcell[align=right] un, cun, bun \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{ư} \stopxcell
+\startxcell[align=middle] \type{/ɨ/} \stopxcell
+\startxcell[align=right] Giữa, đóng \stopxcell
+\startxcell[align=right] ưng, dưng, hưng \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle] \type{y} \stopxcell
+\startxcell[align=middle] \type{/i/} \stopxcell
+\startxcell[align=right] Trước, đóng (tương đương \type{i}) \stopxcell
+\startxcell[align=right] y tá, ý kiến \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+\stopsectionlevel
+
+\startsectionlevel[title={7.3. Bảng 10 nguyên âm ba
+(Triphthongs)},reference={bảng-10-nguyên-âm-ba-triphthongs}]
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle] Nguyên âm ba \stopxcell
+\startxcell[align=middle] IPA \stopxcell
+\startxcell[align=right] Cấu trúc \stopxcell
+\startxcell[align=middle] Dấu thanh đặt trên \stopxcell
+\startxcell[align=right] Ví dụ \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=middle] \type{iêu} \stopxcell
+\startxcell[align=middle] \type{/iəw/} \stopxcell
+\startxcell[align=right] \type{i + ê + u} \stopxcell
+\startxcell[align=middle] \type{ê} \stopxcell
+\startxcell[align=right] tiêu, kiều, liêu \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{yêu} \stopxcell
+\startxcell[align=middle] \type{/iəw/} \stopxcell
+\startxcell[align=right] \type{y + ê + u} \stopxcell
+\startxcell[align=middle] \type{ê} \stopxcell
+\startxcell[align=right] yêu, yếu \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{oai} \stopxcell
+\startxcell[align=middle] \type{/waj/} \stopxcell
+\startxcell[align=right] \type{o + a + i} \stopxcell
+\startxcell[align=middle] \type{a} \stopxcell
+\startxcell[align=right] ngoài, loại, hoài \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{oay} \stopxcell
+\startxcell[align=middle] \type{/waj/} \stopxcell
+\startxcell[align=right] \type{o + a + y} \stopxcell
+\startxcell[align=middle] \type{a} \stopxcell
+\startxcell[align=right] xoay, ngoáy \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{oeo} \stopxcell
+\startxcell[align=middle] \type{/wɛw/} \stopxcell
+\startxcell[align=right] \type{o + e + o} \stopxcell
+\startxcell[align=middle] \type{e} \stopxcell
+\startxcell[align=right] khoèo, ngoẹo \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{uây} \stopxcell
+\startxcell[align=middle] \type{/uəj/} \stopxcell
+\startxcell[align=right] \type{u + â + y} \stopxcell
+\startxcell[align=middle] \type{â} \stopxcell
+\startxcell[align=right] khuấy, quậy \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{uôi} \stopxcell
+\startxcell[align=middle] \type{/uəj/} \stopxcell
+\startxcell[align=right] \type{u + ô + i} \stopxcell
+\startxcell[align=middle] \type{ô} \stopxcell
+\startxcell[align=right] cuối, tuổi, buổi \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{ươi} \stopxcell
+\startxcell[align=middle] \type{/ɨəj/} \stopxcell
+\startxcell[align=right] \type{ư + ơ + i} \stopxcell
+\startxcell[align=middle] \type{ơ} \stopxcell
+\startxcell[align=right] mười, tươi, lười \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{ươu} \stopxcell
+\startxcell[align=middle] \type{/ɨəw/} \stopxcell
+\startxcell[align=right] \type{ư + ơ + u} \stopxcell
+\startxcell[align=middle] \type{ơ} \stopxcell
+\startxcell[align=right] rượu, hươu, bướu \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle] \type{uyê} \stopxcell
+\startxcell[align=middle] \type{/uiə/} \stopxcell
+\startxcell[align=right] \type{u + y + ê} \stopxcell
+\startxcell[align=middle] \type{ê} \stopxcell
+\startxcell[align=right] khuyên, chuyên, quyền \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+\stopsectionlevel
+
+\startsectionlevel[title={7.4. Bảng tra cứu nhanh phím gõ Telex &
+VNI},reference={bảng-tra-cứu-nhanh-phím-gõ-telex-vni}]
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Biến đổi / Thanh
+điệu \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] Telex \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] VNI \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] Ví dụ \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Mũ (\type{â}, \type{ê},
+\type{ô}) \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{aa}, \type{ee},
+\type{oo} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{6} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{tên} (\type{teen}
+/ \type{te6n}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Trăng
+(\type{ă}) \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{aw} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{8} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{ăn} (\type{awn} /
+\type{a8n}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Râu/Móc (\type{ơ},
+\type{ư}) \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{ow}, \type{uw} /
+\type{w} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{7} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{được}
+(\type{dduowcj} / \type{d9uo75c}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Chữ \type{đ} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{dd} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{9} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{đi} (\type{ddi} /
+\type{d9i}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Sắc / Huyền / Hỏi / Ngã
+/ Nặng \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{s} / \type{f} /
+\type{r} / \type{x} / \type{j} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{1} / \type{2} /
+\type{3} / \type{4} / \type{5} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{á}, \type{à},
+\type{ả}, \type{ã}, \type{ạ} \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Bỏ dấu thanh \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{z} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{0} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] \type{á} →
+\type{a} \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+\thinrule
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={8. Giải Thích \quotation{Từ Con Số 0} --- Hiểu
+Cấu Trúc Tiếng Việt Như Xếp Hình
+Lego},reference={giải-thích-từ-con-số-0-hiểu-cấu-trúc-tiếng-việt-như-xếp-hình-lego}]
+
+Nếu bạn chưa từng học ngữ âm học, hãy tưởng tượng {\bf một tiếng (âm
+tiết) Tiếng Việt giống như một chiếc bánh mì kẹp} gồm tối đa {\bf 5
+lớp}, xếp theo đúng thứ tự từ trái sang phải:
+
+\starttyping
+[ 1. Âm đầu ] + [ 2. Âm đệm ] + [ 3. Âm chính ] + [ 4. Âm cuối ] + [ 5. Thanh điệu ]
+   (tùy chọn)     (tùy chọn)      (BẮT BUỘC!)       (tùy chọn)        (BẮT BUỘC*)
+\stoptyping
+
+{\em (}Thanh ngang = không có dấu vẽ lên trên, vẫn được tính là 1 trong
+6 thanh điệu.)*
+
+\startsectionlevel[title={8.1. Ví dụ xếp hình từng chữ
+thật},reference={ví-dụ-xếp-hình-từng-chữ-thật}]
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.20\textwidth}] Chữ \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] 1. Âm đầu \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] 2. Âm đệm \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] 3. Âm chính \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] 4. Âm cuối \stopxcell
+\startxcell[align=right,width={0.20\textwidth}] 5. Thanh điệu \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right,width={0.20\textwidth}] {\bf
+\type{ba}} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{b} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] {\em
+(trống)} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{a} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] {\em
+(trống)} \stopxcell
+\startxcell[align=right,width={0.20\textwidth}] Ngang (không
+dấu) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.20\textwidth}] {\bf
+\type{toán}} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{t} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{o} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] {\bf
+\type{a}} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{n} \stopxcell
+\startxcell[align=right,width={0.20\textwidth}] Sắc (\type{´}) đặt trên
+{\bf \type{a}} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.20\textwidth}] {\bf
+\type{được}} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{đ} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] {\em
+(trống)} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] {\bf
+\type{ươ}} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{c} \stopxcell
+\startxcell[align=right,width={0.20\textwidth}] Nặng (\type{.}) đặt dưới
+{\bf \type{ơ}} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.20\textwidth}] {\bf
+\type{người}} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{ng} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] {\em
+(trống)} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] {\bf
+\type{ươ}} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{i} \stopxcell
+\startxcell[align=right,width={0.20\textwidth}] Huyền (\type{`}) đặt
+trên {\bf \type{ơ}} \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.20\textwidth}] {\bf
+\type{khuỷu}} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{kh} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{u} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] {\bf
+\type{y}} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{u} \stopxcell
+\startxcell[align=right,width={0.20\textwidth}] Hỏi (\type{?}) đặt trên
+{\bf \type{y}} \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.20\textwidth}] {\bf
+\type{áo}} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] {\em
+(trống)} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] {\em
+(trống)} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] {\bf
+\type{a}} \stopxcell
+\startxcell[align=middle,width={0.15\textwidth}] \type{o} \stopxcell
+\startxcell[align=right,width={0.20\textwidth}] Sắc (\type{´}) đặt trên
+{\bf \type{a}} \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+{\bf Điểm mấu chốt để nhớ ngay:} * {\bf Chỉ có 1 lớp bắt buộc phải có
+chữ:} {\bf Âm chính} (hạt nhân nguyên âm). Không có âm chính thì không
+bao giờ thành 1 tiếng Tiếng Việt. * {\bf Thanh điệu luôn đi tìm
+\quotation{chủ nhà} (Âm chính)} để đậu lên --- không đậu bừa lên phụ âm
+(\type{b}, \type{t}, \type{n}, \type{m}).
+
+\stopsectionlevel
+
+\startsectionlevel[title={8.2. Vì sao máy tính biết ngay \type{get},
+\type{center}, \type{city} là Tiếng
+Anh?},reference={vì-sao-máy-tính-biết-ngay-get-center-city-là-tiếng-anh}]
+
+Máy tính (và \type{vnchKey}) chỉ cần soi {\bf 4 mẹo cực đơn giản}: 1.
+{\bf Chữ lạ:} thấy \type{f}, \type{j}, \type{w}, \type{z} (ngoài các
+biến thể phương ngữ được cho phép) → nghi là Tiếng Anh. 2. {\bf Đi sai
+cặp:} * \type{c} không bao giờ đứng trước \type{e}, \type{ê}, \type{i},
+\type{y} (phải dùng \type{k}). Nên {\bf \type{ce}} trong \type{center},
+{\bf \type{ci}} trong \type{city} bị loại ngay. * \type{g} và \type{ng}
+không bao giờ đứng trước \type{e}, \type{ê}, \type{i} (phải dùng
+\type{gh}, \type{ngh}). Nên {\bf \type{ge}} trong \type{get},
+\type{engine} bị loại ngay. 3. {\bf Đuôi khép (\type{-c}, \type{-ch},
+\type{-p}, \type{-t}) chỉ đi với dấu Sắc hoặc Nặng:} * Nói thử bằng
+miệng: bạn nói được {\em bác}, {\em bạc}, nhưng không ai nói được {\em
+bàc} hay {\em bảc}. 4. {\bf Dư ký tự hoặc không khớp khuôn bánh mì 5
+lớp:} * Tiếng Anh có cụm phụ âm liền nhau (\type{str-}, \type{spl-},
+\type{-ts}, \type{-ngth}) mà khuôn Tiếng Việt không hề có → máy tính trả
+lại chữ gốc ngay.
+
+\thinrule
+
+\startblockquote
+{[}!TIP{]} {\bf Tài Liệu Kỹ Thuật Liên Quan:} Để tìm hiểu chi tiết về
+kiến trúc phần mềm, cơ chế phát phím Micro-Diff, Select-and-Replace trên
+Web/Electron, khôi phục từ bằng Backspace, Escape to Undo, và hệ thống
+bảo vệ Macro, xin vui lòng tham khảo: 👉 {\bf
+\goto{INPUT_ENGINEERING_AND_INNOVATIONS.md}[url(./INPUT_ENGINEERING_AND_INNOVATIONS.md)]}
+\stopblockquote
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Bảng Tra Cứu Chi Tiết Ngữ Âm & Unicode Tiếng
+Việt},reference={bảng-tra-cứu-chi-tiết-ngữ-âm-unicode-tiếng-việt}]
+
+Tài liệu phụ lục tra cứu đầy đủ dành cho lập trình viên bộ gõ và người
+dùng muốn kiểm tra chính xác từng tổ hợp phụ âm, nguyên âm, thanh điệu
+và mã Unicode NFC/NFD trong Tiếng Việt. {\em (Bản đọc nhanh và giải
+thích dễ hiểu nằm tại
+\goto{VIETNAMESE_LANGUAGE_SYSTEM.md}[url(./VIETNAMESE_LANGUAGE_SYSTEM.md)].)}
+
+\thinrule
+
+\startsectionlevel[title={1. Bảng Phụ Âm Đầu (Initial Consonants ---
+$C_1$)},reference={bảng-phụ-âm-đầu-initial-consonants-c_1}]
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] Phụ âm đầu \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Loại \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Kết hợp đặc biệt / Ràng
+buộc chính tả \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ví dụ \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{b} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] ba, bé, bò \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{c} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] {\bf Cấm} đứng trước
+\type{e}, \type{ê}, \type{i}, \type{y} (phải dùng \type{k}) \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] ca, cô, cú \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{k} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] {\bf Bắt buộc} đứng
+trước \type{e}, \type{ê}, \type{i}, \type{y} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] kẻ, kiếm, kỳ \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{d} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] da, dì, dễ \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{đ} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên âm
+(\type{dd} trong Telex / \type{d9} trong VNI) \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] đa, đi, được \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{g} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] {\bf Cấm} đứng trước
+\type{e}, \type{ê}, \type{i} (phải dùng \type{gh}) \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] gà, gỗ, gửi \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{gh} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ghép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] {\bf Bắt buộc} đứng
+trước \type{e}, \type{ê}, \type{i} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] ghe, ghế, ghi \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{gi} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ghép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Khi theo sau là nguyên
+âm khác, \type{i} hòa vào âm đầu; \type{gìn} chỉ có 1
+\type{i} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] gió, giữ, gìn \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{h} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] hà, học, hư \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{ch} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ghép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] cha, chè, chữ \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{kh} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ghép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] kho, khuỷu,
+không \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{l} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] la, lê, lửa \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{m} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] ma, mẹ, mưa \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{n} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] na, nói, nước \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{ng} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ghép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] {\bf Cấm} đứng trước
+\type{e}, \type{ê}, \type{i} (phải dùng \type{ngh}) \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] nga, ngô,
+người \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{ngh} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ghép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] {\bf Bắt buộc} đứng
+trước \type{e}, \type{ê}, \type{i} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] nghe, nghệ,
+nghĩ \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{nh} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ghép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] nhà, nhớ, nhẹ \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{p} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ít gặp ở đầu âm tiết
+thuần Việt (chủ yếu từ mượn) \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] pin, pa-tê \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{ph} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ghép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] phở, phim,
+phía \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{qu} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ghép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] \type{u} luôn là âm đệm
+--- dấu thanh đặt trên nguyên âm sau (\type{quý}, \type{quả}) \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] qua, quý,
+quyền \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{r} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] ra, rõ, rượu \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{s} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] sa, sớm, sữa \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{t} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] ta, toán,
+tươi \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{th} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ghép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] thả, thuở,
+thuyền \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{tr} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ghép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] trà, trăng,
+trước \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{v} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] và, về, viết \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{x} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đơn \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đứng trước mọi nguyên
+âm \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] xa, xem, xuân \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle,width={0.20\textwidth}] \type{dz} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Phương ngữ \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Biến thể khẩu ngữ Nam Bộ
+được \type{vnchKey} cho phép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] dzìa, dzô,
+dzách \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={2. Bảng Âm Cuối (Final Consonants / Offglides
+--- $C_2$)},reference={bảng-âm-cuối-final-consonants-offglides-c_2}]
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.27\textwidth}] Nhóm \stopxcell
+\startxcell[align=middle,width={0.20\textwidth}] Ký tự \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Thanh điệu cho
+phép \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Ví dụ \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right,width={0.27\textwidth}] {\bf Tắc vô thanh
+(Checked)} \stopxcell
+\startxcell[align=middle,width={0.20\textwidth}] \type{-c}, \type{-ch},
+\type{-p}, \type{-t} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] {\bf Chỉ Sắc hoặc
+Nặng} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] bác, bạc, thích, lịch,
+đẹp, mát, mạt \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.27\textwidth}] {\bf Vang mũi
+(Nasal)} \stopxcell
+\startxcell[align=middle,width={0.20\textwidth}] \type{-m}, \type{-n},
+\type{-ng}, \type{-nh} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đủ 6 thanh \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] cam, cảm, bạn, sang,
+xanh, tình \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.27\textwidth}] {\bf Bán nguyên âm
+(Offglide)} \stopxcell
+\startxcell[align=middle,width={0.20\textwidth}] \type{-i}, \type{-y},
+\type{-u}, \type{-o} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đủ 6 thanh \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] mai, mây, cau, mèo, núi,
+rượu \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.27\textwidth}] {\bf Âm tiết mở
+(Trống)} \stopxcell
+\startxcell[align=middle,width={0.20\textwidth}] {\em (không
+có)} \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] Đủ 6 thanh \stopxcell
+\startxcell[align=right,width={0.27\textwidth}] ba, bà, bả, bã,
+bạ \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={3. Ma Trận Nguyên Âm Đôi Hợp Lệ
+(Diphthongs)},reference={ma-trận-nguyên-âm-đôi-hợp-lệ-diphthongs}]
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] Nhóm \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Các tổ hợp hợp
+lệ \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] Ví dụ \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] {\bf Hướng lên
+(mở)} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type{ia}, \type{ua},
+\type{ưa} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] kia, mua, mưa \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] {\bf Hướng lên
+(khép)} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type{iê}, \type{yê},
+\type{uô}, \type{ươ} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] tiên, yên, muốn,
+người \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] {\bf Hướng xuống
+(\type{-i}/\type{-y})} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type{ai}, \type{ay},
+\type{ây}, \type{oi}, \type{ôi}, \type{ơi}, \type{ui}, \type{ưi},
+\type{iu} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] hai, hay, đây, coi, tôi,
+bơi, núi, gửi, dịu \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] {\bf Hướng xuống
+(\type{-u}/\type{-o})} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type{ao}, \type{au},
+\type{âu}, \type{êu}, \type{eo}, \type{ưu} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] cao, sau, đâu, kêu, keo,
+lưu \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] {\bf Âm đệm + âm
+chính} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type{oa}, \type{oă},
+\type{oe}, \type{uê}, \type{uy}, \type{uâ}, \type{uơ} {\em (hiếm: thuở,
+quởn, huơ)} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] hoa, xoắn, khoe, huệ,
+quy, quân, thuở \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.33\textwidth}] {\bf Vần đôi \type{oo}
+(từ mượn)} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] \type{oo} \stopxcell
+\startxcell[align=right,width={0.33\textwidth}] xoong, boong,
+goòng \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={4. Ma Trận Nguyên Âm Ba Hợp Lệ
+(Triphthongs)},reference={ma-trận-nguyên-âm-ba-hợp-lệ-triphthongs}]
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle] Tổ hợp \stopxcell
+\startxcell[align=middle] Cấu trúc \stopxcell
+\startxcell[align=middle] Vị trí dấu thanh \stopxcell
+\startxcell[align=right] Ví dụ \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=middle] \type{iêu} \stopxcell
+\startxcell[align=middle] \type{i + ê + u} \stopxcell
+\startxcell[align=middle] \type{ê} \stopxcell
+\startxcell[align=right] tiêu, kiều \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{yêu} \stopxcell
+\startxcell[align=middle] \type{y + ê + u} \stopxcell
+\startxcell[align=middle] \type{ê} \stopxcell
+\startxcell[align=right] yêu, yếu \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{oai} \stopxcell
+\startxcell[align=middle] \type{o + a + i} \stopxcell
+\startxcell[align=middle] \type{a} \stopxcell
+\startxcell[align=right] ngoài, loại \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{oay} \stopxcell
+\startxcell[align=middle] \type{o + a + y} \stopxcell
+\startxcell[align=middle] \type{a} \stopxcell
+\startxcell[align=right] xoay, ngoáy \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{oeo} \stopxcell
+\startxcell[align=middle] \type{o + e + o} \stopxcell
+\startxcell[align=middle] \type{e} \stopxcell
+\startxcell[align=right] khoèo, ngoẹo \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{uây} \stopxcell
+\startxcell[align=middle] \type{u + â + y} \stopxcell
+\startxcell[align=middle] \type{â} \stopxcell
+\startxcell[align=right] khuấy, quậy \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{uôi} \stopxcell
+\startxcell[align=middle] \type{u + ô + i} \stopxcell
+\startxcell[align=middle] \type{ô} \stopxcell
+\startxcell[align=right] cuối, tuổi \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{ươi} \stopxcell
+\startxcell[align=middle] \type{ư + ơ + i} \stopxcell
+\startxcell[align=middle] \type{ơ} \stopxcell
+\startxcell[align=right] mười, tươi \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{ươu} \stopxcell
+\startxcell[align=middle] \type{ư + ơ + u} \stopxcell
+\startxcell[align=middle] \type{ơ} \stopxcell
+\startxcell[align=right] rượu, hươu \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle] \type{uyê} \stopxcell
+\startxcell[align=middle] \type{u + y + ê} \stopxcell
+\startxcell[align=middle] \type{ê} \stopxcell
+\startxcell[align=right] khuyên, chuyên \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle] \type{uy} + \type{u} \stopxcell
+\startxcell[align=middle] \type{u + y + u} \stopxcell
+\startxcell[align=middle] \type{y} \stopxcell
+\startxcell[align=right] khuỷu \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+\thinrule
+
+\stopsectionlevel
+
+\startsectionlevel[title={5. Bảng Mã Unicode NFC (Dựng Sẵn) Của 12
+Nguyên Âm Có
+Dấu},reference={bảng-mã-unicode-nfc-dựng-sẵn-của-12-nguyên-âm-có-dấu}]
+
+\startblockquote
+{\bf Ghi chú:} \type{vnchKey} mặc định xuất chuẩn {\bf Unicode NFC} (1
+codepoint mỗi chữ cái). Chuẩn {\bf NFD} (Tổ hợp) ghép chữ gốc với dấu
+combining: Sắc \type{U+0301}, Huyền \type{U+0300}, Hỏi \type{U+0309},
+Ngã \type{U+0303}, Nặng \type{U+0323}.
+\stopblockquote
+
+\startplacetable[location=none]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] Gốc \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] Ngang \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] Sắc
+(\type{U+0301}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] Huyền
+(\type{U+0300}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] Hỏi
+(\type{U+0309}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] Ngã
+(\type{U+0303}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] Nặng
+(\type{U+0323}) \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{a} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{a}
+(\type{0061}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{á}
+(\type{00E1}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{à}
+(\type{00E0}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ả}
+(\type{1EA3}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ã}
+(\type{00E3}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ạ}
+(\type{1EA1}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{ă} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ă}
+(\type{0103}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ắ}
+(\type{1EAF}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ằ}
+(\type{1EB1}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ẳ}
+(\type{1EB3}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ẵ}
+(\type{1EB5}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ặ}
+(\type{1EB7}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{â} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{â}
+(\type{00E2}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ấ}
+(\type{1EA5}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ầ}
+(\type{1EA7}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ẩ}
+(\type{1EA9}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ẫ}
+(\type{1EAB}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ậ}
+(\type{1EAD}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{e} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{e}
+(\type{0065}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{é}
+(\type{00E9}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{è}
+(\type{00E8}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ẻ}
+(\type{1EBB}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ẽ}
+(\type{1EBD}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ẹ}
+(\type{1EB9}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{ê} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ê}
+(\type{00EA}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ế}
+(\type{1EBF}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ề}
+(\type{1EC1}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ể}
+(\type{1EC3}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ễ}
+(\type{1EC5}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ệ}
+(\type{1EC7}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{i} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{i}
+(\type{0069}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{í}
+(\type{00ED}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ì}
+(\type{00EC}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ỉ}
+(\type{1EC9}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ĩ}
+(\type{0129}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ị}
+(\type{1ECB}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{o} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{o}
+(\type{006F}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ó}
+(\type{00F3}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ò}
+(\type{00F2}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ỏ}
+(\type{1ECF}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{õ}
+(\type{00F5}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ọ}
+(\type{1ECD}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{ô} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ô}
+(\type{00F4}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ố}
+(\type{1ED1}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ồ}
+(\type{1ED3}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ổ}
+(\type{1ED5}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ỗ}
+(\type{1ED7}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ộ}
+(\type{1ED9}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{ơ} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ơ}
+(\type{01A1}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ớ}
+(\type{1EDB}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ờ}
+(\type{1EDD}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ở}
+(\type{1EDF}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ỡ}
+(\type{1EE1}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ợ}
+(\type{1EE3}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{u} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{u}
+(\type{0075}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ú}
+(\type{00FA}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ù}
+(\type{00F9}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ủ}
+(\type{1EE7}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ũ}
+(\type{0169}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ụ}
+(\type{1EE5}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{ư} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ư}
+(\type{01B0}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ứ}
+(\type{1EE9}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ừ}
+(\type{1EEB}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ử}
+(\type{1EED}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ữ}
+(\type{1EEF}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ự}
+(\type{1EF1}) \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{y} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{y}
+(\type{0079}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ý}
+(\type{00FD}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ỳ}
+(\type{1EF3}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ỷ}
+(\type{1EF7}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ỹ}
+(\type{1EF9}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{ỵ}
+(\type{1EF5}) \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=middle,width={0.14\textwidth}] \type{đ} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{đ}
+(\type{0111}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] \type{Đ}
+(\type{0110}) \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}] {\em (phụ âm đặc biệt
+--- không mang dấu thanh)} \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}]  \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}]  \stopxcell
+\startxcell[align=middle,width={0.14\textwidth}]  \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
 
 \stopsectionlevel
 
