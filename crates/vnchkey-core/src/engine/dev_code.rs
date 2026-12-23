@@ -300,7 +300,6 @@ pub fn is_dev_tech_collision_word(raw_lower: &str) -> bool {
         raw_lower,
         "bash"
             | "cast"
-            | "char"
             | "cons"
             | "cors"
             | "cost"
@@ -376,7 +375,6 @@ pub fn is_dev_tech_collision_word(raw_lower: &str) -> bool {
             | "rest"
             | "root"
             | "rule"
-            | "rust"
             | "save"
             | "scan"
             | "seed"

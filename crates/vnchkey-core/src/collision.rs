@@ -223,6 +223,10 @@ fn lookup_tier1_specific_en(word: &str) -> Option<&'static [&'static str]> {
             "a", "black", "blue", "by", "drive", "electric", "fast", "new", "old", "park",
             "police", "red", "rent", "sports", "white",
         ]),
+        "char" => Some(&[
+            "a", "array", "ascii", "const", "in", "let", "mut", "null", "of", "pointer", "type",
+            "unsigned", "utf8",
+        ]),
         "chef" => Some(&[
             "a", "executive", "french", "good", "great", "head", "italian", "master", "pastry",
             "personal", "private", "sous",
@@ -253,6 +257,10 @@ fn lookup_tier1_specific_en(word: &str) -> Option<&'static [&'static str]> {
         "row" => Some(&[
             "a", "add", "column", "delete", "first", "front", "get", "in", "last", "new", "next",
             "per", "second", "select", "single", "table", "third",
+        ]),
+        "rust" => Some(&[
+            "a", "cargo", "code", "compiler", "in", "is", "learn", "programming", "use", "using",
+            "with", "write",
         ]),
         "sir" => Some(&[
             "dear", "excuse", "good", "hello", "hi", "mr", "no", "thank", "thanks", "yes",

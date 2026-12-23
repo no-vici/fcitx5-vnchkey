@@ -1337,8 +1337,9 @@
         assert!(!out_space.auto_restored);
         assert_eq!(out_space.commit_text, " ");
 
-        // 5. Typing any other key after Space clears temporary auto-restore undo state
-        assert_eq!(type_word(&mut engine, "rust "), "rust ");
+        // 5. Typing any other key after Space clears temporary auto-restore undo state;
+        //    "rust" is Tier-1 Vietnamese-preferred ("rút") in Vietnamese context.
+        assert_eq!(type_word(&mut engine, "rust "), "rút ");
         let _ = engine.process_key('a', 0.0);
         assert_eq!(engine.undo_macro_expansion(), None);
     }
