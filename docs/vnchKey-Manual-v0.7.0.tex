@@ -161,7 +161,7 @@
 \setuplist[section][interaction=all, style=bold]
 \setuplist[subsection][interaction=all, margin=1.5em]
 \setuplist[subsubsection][interaction=all, margin=3.0em]
-\setupxtable[option=stretch, align=normal, split=yes, offset=3pt]
+\setupxtable[option=stretch, align={normal,hyphenated,verytolerant}, split=yes, offset=4pt]
 
 \def\pagenum#1{\keystroke{#1}}
 \setuppagenumbering[state=stop, location={header,middle}, command=\pagenum]
@@ -1305,7 +1305,7 @@ hình. \stopxcell
 \startxcell[align=right,width={0.33\textwidth}] {\bf Chánh Tả Tích
 Hợp} \stopxcell
 \startxcell[align=right,width={0.33\textwidth}] \lettertilde{}6,750 âm
-tiết tiếng Việt nạp vào \type{OnceLock<HashSet<String>>} với độ phức tạp
+tiết tiếng Việt nạp vào \type{OnceLock<}\allowbreak\type{HashSet<}\allowbreak\type{String>>} với độ phức tạp
 tra cứu $O(1)$. \stopxcell
 \startxcell[align=right,width={0.33\textwidth}] Bắt lỗi chính tả tức thì
 mà không tiêu tốn bộ nhớ hay làm chậm máy. \stopxcell
