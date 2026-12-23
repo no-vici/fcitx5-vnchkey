@@ -125,9 +125,9 @@
 \setuphead[section][style=\bfa, page=yes]
 \setupitemize[each][indentnext=no]
 
-% Keycaps following Dirkey/Foliokey/Sioyek TikZ macro
+% Keycaps & flowcharts using ConTeXt TikZ module
 \usemodule[tikz]
-\usetikzlibrary[backgrounds,calc]
+\usetikzlibrary[backgrounds,calc,arrows.meta,positioning]
 
 \def\keystroke#1{%
   \starttikzpicture[baseline=(key.base), very thin, line cap=round, black, rounded corners=0pt]%
@@ -247,9 +247,28 @@ Hãy tưởng tượng bạn đang gõ chữ {\bf \type{t}}, {\bf \type{i}}, {\b
 \type{e}}, {\bf \type{e}}, {\bf \type{s}}, {\bf \type{n}}, {\bf
 \type{g}} trong một cửa sổ trình duyệt hay terminal:
 
-\starttyping
-[ Bàn phím ] ──► [ Hệ điều hành / Fcitx5 ] ──► [ vnchKey Core (Rust) ] ──► [ Ứng dụng ]
-\stoptyping
+\blank[small]
+\midaligned{
+\starttikzpicture[
+  node distance=0.35cm and 0.4cm,
+  box/.style={draw, rounded corners=3pt, fill=gray!8, align=center, font=\ss\tfx, inner sep=4pt, minimum height=1.15cm, text width=2.4cm},
+  core/.style={draw, thick, rounded corners=3pt, fill=blue!10, align=center, font=\ss\tfx\bf, inner sep=4pt, minimum height=1.15cm, text width=2.55cm},
+  arr/.style={-{Stealth[length=4pt]}, thick, darkgray}
+]
+  \node[box] (kb) {1. Bàn phím\crlf{\tfxx(\type{key_sym})}};
+  \node[box, right=of kb] (os) {2. Fcitx5 / OS\crlf{\tfxx(Direct / Preedit)}};
+  \node[box, below=0.55cm of os] (guard) {Guard \& Health\crlf{\tfxx\type{checkDirectHealth}\crlf\type{isSensitiveContext}}};
+  \node[core, left=of guard] (core) {3. vnchKey Core\crlf{\tfxx(Rust: Telex/VNI,\crlf Collision, Macro)}};
+  \node[box, below=0.55cm of core] (diff) {Micro-Diff LCP\crlf{\tfxx(xóa N, chèn M)}};
+  \node[box, right=of diff] (app) {4. Ứng dụng\crlf{\tfxx(Neovim, VS Code,\crlf Chrome, Terminal)}};
+  \draw[arr] (kb) -- (os);
+  \draw[arr] (os) -- (guard);
+  \draw[arr] (guard) -- (core);
+  \draw[arr] (core) -- (diff);
+  \draw[arr] (diff) -- (app);
+\stoptikzpicture
+}
+\blank[small]
 
 \startenumerate[n,packed][stopper=.]
 \item
@@ -415,10 +434,22 @@ lớp}},reference={khuôn-bánh-mì-kẹp-5-lớp}]
 Hãy tưởng tượng mỗi âm tiết (một tiếng) Tiếng Việt giống một ổ bánh mì
 kẹp tối đa {\bf 5 lớp} từ trái sang phải:
 
-\starttyping
-[ 1. Âm đầu ] + [ 2. Âm đệm ] + [ 3. Âm chính ] + [ 4. Âm cuối ] + [ 5. Thanh điệu ]
-   (tùy chọn)     (tùy chọn)      (BẮT BUỘC!)       (tùy chọn)        (BẮT BUỘC*)
-\stoptyping
+\blank[small]
+\midaligned{
+\starttikzpicture[
+  node distance=0.16cm,
+  opt/.style={draw, rounded corners=2pt, fill=gray!10, align=center, font=\ss\tfx, inner sep=3pt, minimum height=1.15cm, text width=1.85cm},
+  req/.style={draw, thick, rounded corners=2pt, fill=blue!12, align=center, font=\ss\tfx\bf, inner sep=3pt, minimum height=1.15cm, text width=2.05cm}
+]
+  \node[opt] (c1) {1. Âm đầu\crlf{\tfxx(tùy chọn)}\crlf{\tt kh}};
+  \node[opt, right=of c1] (g) {2. Âm đệm\crlf{\tfxx(tùy chọn)}\crlf{\tt u}};
+  \node[req, right=of g] (v) {3. Âm chính\crlf{\tfxx(BẮT BUỘC!)}\crlf{\tt y}};
+  \node[opt, right=of v] (c2) {4. Âm cuối\crlf{\tfxx(tùy chọn)}\crlf{\tt u}};
+  \node[req, right=of c2] (t) {5. Thanh điệu\crlf{\tfxx(BẮT BUỘC*)}\crlf{\tt hỏi (?)}};
+  \node[below=0.22cm of v, font=\ss\tfx] {Ví dụ ghép lại: {\bf khuỷu}};
+\stoptikzpicture
+}
+\blank[small]
 
 {\em (}Thanh ngang là không vẽ dấu, vẫn tính là 1 trong 6 thanh điệu.)*
 
@@ -1853,6 +1884,87 @@ bạn chủ động dùng {\bf Flip Word} hoặc {\bf Backspace sửa lại} cù
 từ lặp đi lặp lại, \type{vnchKey} sẽ tự ghi nhớ sở thích cá nhân của
 bạn. Tới ngưỡng đã cấu hình (\type{habit_promote_threshold}), từ đó sẽ
 được ưu tiên đúng theo ý bạn mà không cần mở file từ điển sửa tay!
+
+\stopsectionlevel
+
+\startsectionlevel[title={6.4. Case study thực tế: Vụ \type{rust}
+(\type{rút}) và \type{char}
+(\type{chả})},reference={case-study-thực-tế-vụ-rust-rút-và-char-chả}]
+
+Hồi trước trong \type{vnchKey}, có một bug ngoài đời rất thú vị mà người
+dùng phát hiện ra ngay khi gõ câu Tiếng Việt bình thường: {\bf gõ
+\type{rust} lại bị tự động đổi thành \type{rust} thay vì \type{rút}!}
+
+Khi mở bảng tần suất \type{crates/vnchkey-core/src/english_frequency.rs}
+ra kiểm tra, con số nói lên tất cả:
+
+\startplacetable[location={here,force,none,split}]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] Từ \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] Điểm Tiếng Anh
+(\type{EN}) \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] Điểm Tiếng Việt
+(\type{VN}) \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] Từ Tiếng Việt tương
+ứng \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] {\bf
+\type{rust}} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{89} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] {\bf
+\type{152}} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] {\bf
+\type{rút}} \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.29\textwidth}] {\bf
+\type{char}} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] \type{76} \stopxcell
+\startxcell[align=middle,width={0.21\textwidth}] {\bf
+\type{156}} \stopxcell
+\startxcell[align=right,width={0.29\textwidth}] {\bf
+\type{chả}} \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
+
+{\bf Nguyên nhân gốc rễ:} trước đây cả \type{"rust"} lẫn \type{"char"}
+đều bị xếp cứng vào danh sách \type{is_dev_tech_collision_word} (ưu tiên
+Tiếng Anh tuyệt đối khi bật \type{Developer Mode}), nên dù điểm Tiếng
+Việt cao gần gấp đôi Tiếng Anh, chúng vẫn bị Auto-Restore trả về Tiếng
+Anh.
+
+{\bf Cách \type{vnchKey} sửa dứt điểm (v0.7.0):} 1. Gỡ \type{"rust"} và
+\type{"char"} khỏi danh sách ép Tiếng Anh trong
+\type{crates/vnchkey-core/src/engine/dev_code.rs}. 2. Dời cả hai vào
+bảng {\bf Tier-1 Vietnamese-preferred} trong
+\type{crates/vnchkey-core/src/collision.rs}: * Gõ trong câu Tiếng Việt
+bình thường (\type{rút tiền}, \type{chả cá}) → mặc định ra {\bf
+\type{rút}} và {\bf \type{chả}}. * Chỉ chuyển về Tiếng Anh {\bf
+\type{rust}} / {\bf \type{char}} khi đi ngay sau ngữ cảnh Tiếng Anh hoặc
+bigram kỹ thuật (\type{in rust}, \type{cargo rust}, \type{learn rust},
+\type{programming rust}, \type{const char}, \type{utf8 char}\ldots{}).
+3. Khóa hành vi bằng unit test
+\type{test_auto_restore_two_step_backspace_undo_and_suppress} (kiểm
+chứng \type{94 passed; 0 failed}).
+
+{\bf Bài học rút ra:} khi một từ bị đụng giữa Tiếng Anh và Tiếng Việt,
+{\bf đừng ép cứng một chiều} --- hãy dựa vào {\bf điểm tần suất
+(\type{EN} vs \type{VN})} kết hợp {\bf ngữ cảnh từ đứng trước (bigram
+Tier-1 / Tier-2)} để vừa tự nhiên cho người gõ Tiếng Việt, vừa thông
+minh khi lập trình!
 
 \stopsectionlevel
 
@@ -3931,7 +4043,7 @@ phải dùng 2 thuộc tính:
 
 \startitemize[packed]
 \item
-  \type{#[no_mangle]}: Giữ nguyên tên hàm \type{fcitx5_vnchkey_init}
+  \type{\letterhash[no_mangle]}: Giữ nguyên tên hàm \type{fcitx5_vnchkey_init}
   trong bảng symbol của file binary.
 \item
   \type{extern "C"}: Sử dụng quy ước truyền tham số qua thanh ghi/stack
@@ -7867,6 +7979,166 @@ Ngã \type{U+0303}, Nặng \type{U+0323}.
 \stopplacetable
 
 \stopsectionlevel
+
+\stopsectionlevel
+
+\startsectionlevel[title={Thuật Ngữ
+(Glossary)},reference={thuật-ngữ-glossary}]
+
+Bảng giải thích ngắn gọn các thuật ngữ kỹ thuật thường gặp trong {\em
+Cẩm Nang Toàn Tập vnchKey}, viết dễ hiểu cho người mới bắt đầu.
+
+\startplacetable[location={here,force,none,split}]
+\startxtable
+\startxtablehead[head]
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] Thuật ngữ \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Giải thích ngắn
+gọn \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablehead
+\startxtablebody[body]
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf ASan
+(AddressSanitizer)} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Công cụ phát hiện lỗi bộ
+nhớ (tràn bộ đệm, dùng sau khi giải phóng, rò rỉ) khi chạy test C++/FFI
+trong \type{verify-release.sh}. \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf
+Auto-Restore} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Cơ chế tự động khôi phục
+từ Tiếng Anh khi gõ trong chế độ Tiếng Việt (ví dụ \type{windows} không
+bị biến thành \type{ưindoưs}). \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf
+AXTextInjector} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Bộ chèn chữ qua
+Accessibility API của macOS, dùng riêng cho Spotlight và
+\type{com.apple.campo} để tránh lỗi mất/lặp chữ. \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf Bigram} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Cặp 2 từ liền nhau
+(\type{từ trước} + \type{từ hiện tại}), giúp \type{collision.rs} phân
+biệt \type{in rust} (Tiếng Anh) với \type{rút tiền} (Tiếng
+Việt). \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf C-ABI} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Chuẩn giao tiếp nhị phân
+mức ngôn ngữ C, giúp code {\bf Rust} nói chuyện trực tiếp với {\bf C++}
+(Fcitx5) và {\bf Swift} (macOS). \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf
+CGEventTap} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Cơ chế của macOS để bắt
+và lọc sự kiện bàn phím ở mức hệ thống. \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf
+\type{checkDirectHealth}} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Cơ chế tự kiểm tra
+\type{surroundingText} trên Linux/Fcitx5; nếu lệch 3 lần trong 60 giây ở
+Direct Mode thì tự chuyển riêng app đó sang \type{Preedit}. \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf Collision (Va
+chạm)} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Trường hợp một chuỗi
+phím vừa có thể là từ Tiếng Anh hợp lệ vừa khớp quy tắc bỏ dấu Tiếng
+Việt (\type{rust}/\type{rút}, \type{char}/\type{chả},
+\type{test}/\type{tết}). \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf Direct Mode
+(Non-preedit)} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Chế độ gõ trực tiếp
+không có gạch chân dưới từ đang soạn; khi đổi dấu, addon xóa ký tự cũ
+rồi chèn phần mới. \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf FFI (Foreign
+Function Interface)} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Cầu nối cho phép mã
+nguồn viết bằng ngôn ngữ này gọi hàm của ngôn ngữ khác (vd: C++ gọi
+Rust). \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf
+Hold-to-English} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Tính năng giữ một phím
+modifier (\type{RightAlt}, \type{RightCtrl}, \type{RightShift}) để gõ
+tạm Tiếng Anh, thả tay ra tự về lại Tiếng Việt. \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf IPC (Inter-Process
+Communication)} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Cơ chế trao đổi dữ liệu
+giữa 2 tiến trình riêng biệt (vd: Neovim \type{vnchkey.lua} nói chuyện
+với bộ gõ qua Unix socket). \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf Micro-Diff
+LCP} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Thuật toán so sánh tiền
+tố chung dài nhất giữa chữ cũ và chữ mới để chỉ gửi số lần
+\type{Backspace} tối thiểu. \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf NFC /
+NFD} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Hai cách lưu chữ có dấu
+trong Unicode: {\bf NFC} (dựng sẵn, 1 codepoint/chữ --- mặc định của
+\type{vnchKey}) và {\bf NFD} (tổ hợp, tách chữ gốc và dấu thành nhiều
+mảnh). \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf Preedit} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Vùng chữ nháp có gạch
+chân do Fcitx5/IME giữ tạm trước khi chốt (\type{commitString}) vào ứng
+dụng. \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf
+SendInput} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] API của Windows dùng để
+giả lập phím \type{Backspace}, \type{VK_LEFT}, và chèn ký tự Unicode
+UTF-16. \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf Smart Code
+Bypass} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Cơ chế tự động giữ
+nguyên Tiếng Anh cho URL, email, đường dẫn file, cờ CLI và chuỗi chữ+số
+(\type{sha256}, \type{utf8}). \stopxcell
+\stopxrow
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf
+SurroundingText} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Giao diện của Fcitx5 cho
+phép bộ gõ đọc và xóa văn bản ngay xung quanh con trỏ trong ứng
+dụng. \stopxcell
+\stopxrow
+\startxrowgroup[lastrow]
+\startxrow
+\startxcell[align=right,width={0.50\textwidth}] {\bf Typing
+Trace} \stopxcell
+\startxcell[align=right,width={0.50\textwidth}] Bộ đệm vòng
+(ring-buffer) lưu 200 sự kiện phím gần nhất trong RAM (tự che ô mật khẩu
+thành \type{key=hidden}) để xuất log gỡ lỗi. \stopxcell
+\stopxrow
+\stopxrowgroup
+\stopxtablebody
+\startxtablefoot[foot]
+\stopxtablefoot
+\stopxtable
+\stopplacetable
 
 \stopsectionlevel
 
